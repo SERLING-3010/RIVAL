@@ -16,6 +16,7 @@ import Svg, {
 import type { TierBg, TierFx } from '../../domain/tierFx';
 import { FRAME_COLOR } from '../../domain/tierFx';
 import { useSvgId } from './ShapeFx';
+import { SpinRim } from './SpinRim';
 import { stopPaint } from './svgStop';
 
 const FRAME_SCALE: Record<TierFx['frame'], number> = { plain: 0, gold: 2.5, white: 2, spin: 2.5, neon: 1.5 };
@@ -104,7 +105,9 @@ export function TierBgLayer({ shape, bg, frame, frameWidth, frameColors }: Props
             fill={`url(#${fill}b${i})`}
           />
         ))}
-        {width > 0 ? (
+        {frame === 'spin' && !frameColors ? (
+          <SpinRim shape={shape} colors={SPIN_FRAME} width={width} />
+        ) : width > 0 ? (
           <Polygon
             points={shape}
             fill="none"

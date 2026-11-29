@@ -74,6 +74,7 @@ Hasta ahora solo avisaban las especiales (Sprint 26). Con tres familias nuevas, 
 
 - **El brillo que se estancaba** (Jugador del Mes, Once del Año y las láminas con brillo): la franja inclinada terminaba todavía dentro de la carta y se quedaba quieta durante la pausa. Ahora arranca y termina fuera de la carta (`ShapeFx.tsx`), así que cruza entera y desaparece, como en el lienzo.
 - **El brillo se veía como una franja gruesa** (segunda revisión del dueño): `react-native-svg` descarta la transparencia de los colores `rgba(...)` en los degradados y solo usa `stopOpacity` [VERIFICADO EN FUENTE: `extractGradient.ts`]. Por eso la franja salía pareja en vez de transparente en los bordes y algo más visible en el centro, como en el lienzo. `svgStop.ts` separa el color de su transparencia y se usa en todos los degradados de las cartas (brillo, fondos, marcos, auroras y hazañas). Prueba: `tests/svgStop.test.ts`.
+- **El marco de Galaxia gira** como en el lienzo (`rv-spin`, una vuelta cada 5 s): `SpinRim.tsx` arma el degradado cónico con 36 gajos y lo recorta con una máscara del trazo del marco. Con movimiento reducido queda quieto. Revisado en el iPhone por el dueño el brillo transparente [VERIFICADO EN ENTORNO]; el marco que gira, POR VERIFICAR.
 - **El reverso sigue el diseño del frente** (`ShowcaseFoil.tsx`): si se muestra una carta de evento, el reverso lleva su fondo, su tinta y su filo (dorado en Once del Año); si es una hazaña, el degradado de su familia (neón en Luz); si es una carta de nivel, esa lámina. Aplica a la ficha y a la carta pequeña de la plantilla. Las animaciones quedan solo en el frente, para que los datos del reverso se lean bien.
 
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)
@@ -81,7 +82,7 @@ Hasta ahora solo avisaban las especiales (Sprint 26). Con tres familias nuevas, 
 | Verificación | Resultado |
 | --- | --- |
 | `pytest` en SQLite | 413 aprobadas, 10 omitidas (las de PostgreSQL), con los avisos |
-| `pytest` completo en PostgreSQL 16 local | 422 aprobadas, 0 omitidas (corrida de antes de los avisos de cartas nuevas) |
+| `pytest` completo en PostgreSQL 16 local | 423 aprobadas, 0 omitidas, con los avisos de cartas nuevas y todos los ajustes (17 min 53 s) |
 | `alembic upgrade head` + `alembic check` | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
 | Pruebas de la app (`node --test` / `jest`) | 87 / 95 aprobadas, con los avisos |
