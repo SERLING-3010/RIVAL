@@ -9,6 +9,7 @@ import { Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from './CardLoops';
+import { stopPaint } from './svgStop';
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 // La franja (45 de ancho, de y = −20 a 120) va inclinada 18°: abajo corre 39 a la izquierda y arriba 6,5 a la
@@ -81,7 +82,7 @@ export function ShapeBand({ shape, mode, colors, seconds, opacity = 1 }: Props) 
         </ClipPath>
         <LinearGradient id={grad} x1="0" y1="0" x2="1" y2="0">
           {stops.map((c, i) => (
-            <Stop key={`${c}-${i}`} offset={i / Math.max(stops.length - 1, 1)} stopColor={c} />
+            <Stop key={`${c}-${i}`} offset={i / Math.max(stops.length - 1, 1)} {...stopPaint(c)} />
           ))}
         </LinearGradient>
       </Defs>

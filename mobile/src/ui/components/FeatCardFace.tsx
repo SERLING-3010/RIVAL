@@ -7,6 +7,7 @@ import { featLook } from '../../domain/featLooks';
 import { featName } from '../../domain/featModels';
 import { Pulse } from './CardLoops';
 import { FeatEmblem } from './FeatEmblem';
+import { stopPaint } from './svgStop';
 
 export const FEAT_W = 200;
 export const FEAT_H = 290;
@@ -41,7 +42,11 @@ export function FeatCardFace({ code, player, media, position, stats }: Props) {
         <Defs>
           <LinearGradient id={`feat-${code}`} x1="0" y1="0" x2="1" y2="1">
             {stops.map((c, i) => (
-              <Stop key={`${c}-${i}`} offset={stops.length > 1 ? i / (stops.length - 1) : 0} stopColor={c} />
+              <Stop
+                key={`${c}-${i}`}
+                offset={stops.length > 1 ? i / (stops.length - 1) : 0}
+                {...stopPaint(c)}
+              />
             ))}
           </LinearGradient>
         </Defs>

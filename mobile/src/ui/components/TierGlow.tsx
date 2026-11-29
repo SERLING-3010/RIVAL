@@ -9,6 +9,7 @@ import type { TierFx } from '../../domain/tierFx';
 import { useReduceMotion } from './CardLoops';
 import { useSvgId } from './ShapeFx';
 import { BgGradient } from './TierBg';
+import { stopPaint } from './svgStop';
 
 const FILL = StyleSheet.absoluteFill;
 const AnimatedG = Animated.createAnimatedComponent(G);
@@ -91,8 +92,8 @@ export function Aurora({ shape }: { shape: string }) {
         </ClipPath>
         {AURORA.map(([, , , , color], i) => (
           <RadialGradient key={color} id={`${grad}${i}`} cx={0.5} cy={0.5} rx={0.5} ry={0.5}>
-            <Stop offset={0} stopColor={color} />
-            <Stop offset={1} stopColor={color} stopOpacity={0} />
+            <Stop offset={0} {...stopPaint(color)} />
+            <Stop offset={1} stopColor={stopPaint(color).stopColor} stopOpacity={0} />
           </RadialGradient>
         ))}
       </Defs>

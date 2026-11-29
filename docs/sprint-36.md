@@ -73,6 +73,7 @@ Hasta ahora solo avisaban las especiales (Sprint 26). Con tres familias nuevas, 
 ## Ajustes de animación y reverso (pedido del dueño, 29/11/2026)
 
 - **El brillo que se estancaba** (Jugador del Mes, Once del Año y las láminas con brillo): la franja inclinada terminaba todavía dentro de la carta y se quedaba quieta durante la pausa. Ahora arranca y termina fuera de la carta (`ShapeFx.tsx`), así que cruza entera y desaparece, como en el lienzo.
+- **El brillo se veía como una franja gruesa** (segunda revisión del dueño): `react-native-svg` descarta la transparencia de los colores `rgba(...)` en los degradados y solo usa `stopOpacity` [VERIFICADO EN FUENTE: `extractGradient.ts`]. Por eso la franja salía pareja en vez de transparente en los bordes y algo más visible en el centro, como en el lienzo. `svgStop.ts` separa el color de su transparencia y se usa en todos los degradados de las cartas (brillo, fondos, marcos, auroras y hazañas). Prueba: `tests/svgStop.test.ts`.
 - **El reverso sigue el diseño del frente** (`ShowcaseFoil.tsx`): si se muestra una carta de evento, el reverso lleva su fondo, su tinta y su filo (dorado en Once del Año); si es una hazaña, el degradado de su familia (neón en Luz); si es una carta de nivel, esa lámina. Aplica a la ficha y a la carta pequeña de la plantilla. Las animaciones quedan solo en el frente, para que los datos del reverso se lean bien.
 
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)

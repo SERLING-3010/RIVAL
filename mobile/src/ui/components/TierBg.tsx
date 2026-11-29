@@ -16,6 +16,7 @@ import Svg, {
 import type { TierBg, TierFx } from '../../domain/tierFx';
 import { FRAME_COLOR } from '../../domain/tierFx';
 import { useSvgId } from './ShapeFx';
+import { stopPaint } from './svgStop';
 
 const FRAME_SCALE: Record<TierFx['frame'], number> = { plain: 0, gold: 2.5, white: 2, spin: 2.5, neon: 1.5 };
 const GOLD_FRAME = ['#FFF3C4', '#B8892E', '#FBE7A1', '#8C6418', '#F1D27A'];
@@ -32,7 +33,7 @@ export function cssAngle(angle: number) {
 /** La definición de un degradado del lienzo, para usar con `fill="url(#id)"`. */
 export function BgGradient({ id, bg }: { id: string; bg: TierBg }) {
   const stops = bg.stops.map(([color, offset], i) => (
-    <Stop key={`${color}-${i}`} offset={offset} stopColor={color} />
+    <Stop key={`${color}-${i}`} offset={offset} {...stopPaint(color)} />
   ));
   if (bg.kind === 'radial') {
     const [cx, cy] = bg.center ?? [0.5, 0.5];
@@ -79,14 +80,14 @@ export function TierBgLayer({ shape, bg, frame, frameWidth, frameColors }: Props
         </ClipPath>
         {bg.blobs?.map((b, i) => (
           <RadialGradient key={`blob-${i}`} id={`${fill}b${i}`} cx={0.5} cy={0.5} rx={0.5} ry={0.5}>
-            <Stop offset={0} stopColor={b.color} />
-            <Stop offset={1} stopColor={b.color} stopOpacity={0} />
+            <Stop offset={0} {...stopPaint(b.color)} />
+            <Stop offset={1} stopColor={stopPaint(b.color).stopColor} stopOpacity={0} />
           </RadialGradient>
         ))}
         {colors ? (
           <LinearGradient id={rim} x1="0" y1="0" x2="1" y2="1">
             {colors.map((c, i) => (
-              <Stop key={`${c}-${i}`} offset={i / (colors.length - 1)} stopColor={c} />
+              <Stop key={`${c}-${i}`} offset={i / (colors.length - 1)} {...stopPaint(c)} />
             ))}
           </LinearGradient>
         ) : null}
