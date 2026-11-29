@@ -15,7 +15,7 @@ from app.domain.special_cards import validate_kinds
 from app.persistence.models_cards import GoalClaim
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
-from app.services import card_awards, loan_service
+from app.services import card_awards, coach_history, loan_service
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.contract_queries import load_contract
@@ -52,6 +52,7 @@ def record(ctx: ServiceContext, actor: UserAccount, contract_id: int, entries: l
             ctx.db.add(GoalClaim(contract_id=contract.id, team_id=team.id, user_id=user_id, kind=kind,
                                  status="PENDING", claimed_by=actor.id, claimed_at=now))
     ctx.db.flush()
+    coach_history.mark(ctx, contract.id, team)  # Sprint 33: el DT de este partido
     record_event(ctx, action="LINEUP_RECORDED", entity="match_contract", entity_id=contract.id,
                  initiated_by=actor.id, before=before,
                  after={"team_id": team.id, "players": {str(u): g for u, g in entries},

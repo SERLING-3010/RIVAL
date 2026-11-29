@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import type { Route } from '../controllers/useNavigator';
+import { CoachCardRoute, RateCoachRoute } from './CoachFlow';
 import { Activity, ContractDetail, Contracts, ProposeContract } from './ContractFlow';
 import { CreateLeague, CupRoute, LeagueDetail, Leagues, RefereeMatches, Season } from './LeagueFlow';
 import { Badges, Lineup, Manager, Market, PlayerCardRoute, SquadRoute, TransferOffers } from './ManagerFlow';
@@ -124,6 +125,10 @@ export function renderMatchRoute(route: Route, ctx: MatchCtx): ReactNode | null 
       return <ContractGuests {...ctx} contractId={route.contractId} sport={route.sport} city={route.city} />;
     case 'guestInvites':
       return <MyGuestInvites {...ctx} />;
+    case 'coachCard':
+      return <CoachCardRoute {...ctx} userId={route.userId} />;
+    case 'rateCoach':
+      return <RateCoachRoute {...ctx} contractId={route.contractId} />;
     case 'chat':
       return <MatchChat {...ctx} contractId={route.contractId} />;
     case 'checkIn':

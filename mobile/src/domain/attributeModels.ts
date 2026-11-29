@@ -1,6 +1,6 @@
 // Atributos del jugador (Sprint 30): siglas propias en inglés; la media sale de ellos según la posición.
 
-export type AttributeKind = 'GK' | 'DEF' | 'MID' | 'FWD';
+export type AttributeKind = 'GK' | 'DEF' | 'MID' | 'FWD' | 'COACH'; // COACH: carta del DT (Sprint 33)
 
 export interface Attribute {
   code: string; // SPD, FIN, PAS, CTL, TKL, STR o, el arquero, SAV, CTH, 1V1, AIR, DST, COM
@@ -21,6 +21,12 @@ export const ATTRIBUTE_NAME: Record<string, string> = {
   AIR: 'Juego aéreo',
   DST: 'Saque',
   COM: 'Mando del área',
+  WIN: 'Ganar',
+  ATK: 'Ataque',
+  DEF: 'Defensa',
+  DEV: 'Desarrollo',
+  LEA: 'Liderazgo',
+  ORG: 'Organización',
 };
 
 export const KIND_LABEL: Record<AttributeKind, string> = {
@@ -28,6 +34,7 @@ export const KIND_LABEL: Record<AttributeKind, string> = {
   DEF: 'Defensa',
   MID: 'Mediocampista',
   FWD: 'Delantero',
+  COACH: 'DT',
 };
 
 export const STAR_HINT = ['Mucho peor que su nivel', 'Peor', 'Normal', 'Mejor', 'Mucho mejor'] as const;

@@ -57,6 +57,8 @@ function HomeContainer({ user, token, navigator }: Ctx) {
       onModeration={() => navigator.push({ name: 'moderation' })}
       onOpenTeam={(teamId) => navigator.push({ name: 'team', teamId })}
       onAccount={() => navigator.push({ name: 'myData' })}
+      onMyCard={() => navigator.push({ name: 'playerCard', userId: user.id })}
+      onMyCoachCard={() => navigator.push({ name: 'coachCard', userId: user.id })}
     />
   );
 }

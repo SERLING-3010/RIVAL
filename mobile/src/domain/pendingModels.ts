@@ -9,6 +9,7 @@ export type PendingTarget =
   | 'referee'
   | 'loans'
   | 'guests'
+  | 'coachRating'
   | 'feed' // Sprint 25: te retaron (id = tu equipo)
   | 'offers'; // Sprint 25: ofertas para tu búsqueda (id = la búsqueda)
 

@@ -58,6 +58,8 @@ export type Route =
   | { name: 'loans' }
   | { name: 'contractGuests'; contractId: number; sport: string; city: string } // Sprint 32
   | { name: 'guestInvites' }
+  | { name: 'coachCard'; userId: number } // Sprint 33
+  | { name: 'rateCoach'; contractId: number }
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

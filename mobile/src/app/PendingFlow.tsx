@@ -26,6 +26,8 @@ export function routeFor(item: PendingItem): Route | null {
       return { name: 'loans' };
     case 'guests':
       return { name: 'guestInvites' };
+    case 'coachRating':
+      return id === null ? null : { name: 'rateCoach', contractId: id };
     case 'feed': // te retaron: se responde con una oferta desde las búsquedas del equipo
       return id === null ? null : { name: 'matchFeed', teamId: id, isAdmin: true };
     case 'offers': // ofertas para tu búsqueda: el dueño de la búsqueda decide

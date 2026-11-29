@@ -61,6 +61,7 @@ def load_models() -> None:
         models_audit,
         models_cards,
         models_chat,
+        models_coach,
         models_contracts,
         models_cup,
         models_guests,

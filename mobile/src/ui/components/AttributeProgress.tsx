@@ -10,15 +10,16 @@ interface Props {
   kind: AttributeKind;
   attributes: Attribute[];
   calibrationLeft: number;
+  note?: string; // la carta del DT explica sus propias reglas
 }
 
-export function AttributeProgress({ kind, attributes, calibrationLeft }: Props) {
+export function AttributeProgress({ kind, attributes, calibrationLeft, note }: Props) {
   return (
     <View style={styles.box}>
       <Text style={styles.title}>Atributos · {KIND_LABEL[kind]}</Text>
       <Text style={styles.note}>
-        Suben despacio: victoria +4 %, empate +1 %, derrota −2 %, y lo que te califica un compañero en cada
-        partido, de −16 % a +16 %. Con media 75 o más sube a la mitad de ritmo, y con 85 o más, a un cuarto.
+        {note ??
+          'Suben despacio: victoria +4 %, empate +1 %, derrota −2 %, y lo que te califica un compañero en cada partido, de −16 % a +16 %. Con media 75 o más sube a la mitad de ritmo, y con 85 o más, a un cuarto.'}
         {calibrationLeft > 0 ? ` Te quedan ${calibrationLeft} partidos de calibración: cuentan ×3.` : ''}
       </Text>
       {attributes.map((a) => (

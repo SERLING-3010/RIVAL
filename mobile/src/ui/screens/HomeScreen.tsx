@@ -8,6 +8,7 @@ import { pendingCardTitle } from '../../domain/pendingModels';
 import type { MyTeam, User } from '../../domain/models';
 import type { ViewState } from '../../domain/viewState';
 import { Card } from '../components/Card';
+import { MyCardShortcuts, OtherRoleCards } from '../components/HomeShortcuts';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -33,6 +34,8 @@ interface Props {
   onModeration: () => void;
   onOpenTeam: (teamId: number) => void;
   onAccount: () => void; // Sprint 27: Mis datos, privacidad y cerrar sesión
+  onMyCard: () => void; // Sprint 33: la ficha va primero
+  onMyCoachCard: () => void;
 }
 
 export function HomeScreen({
@@ -54,6 +57,8 @@ export function HomeScreen({
   onModeration,
   onOpenTeam,
   onAccount,
+  onMyCard,
+  onMyCoachCard,
 }: Props) {
   const plays = user.roles.includes('PLAYER') || user.roles.includes('COACH');
   const hasTeam = myTeams.kind === 'success';
@@ -62,6 +67,7 @@ export function HomeScreen({
       <Text style={styles.lead}>
         {user.roles.map(roleTitle).join(' · ')} · {user.neighborhood}, {user.city}
       </Text>
+      <MyCardShortcuts user={user} onMyCard={onMyCard} onMyCoachCard={onMyCoachCard} />
       <TrustCards me={moderation} onMySanctions={onMySanctions} onModeration={onModeration} />
       <Card
         title={pendingCardTitle(pendingCount)}
@@ -124,20 +130,7 @@ export function HomeScreen({
           onPress={onLeagues}
         />
       ) : null}
-      {user.roles.includes('REFEREE') ? (
-        <Card
-          title="Mis partidos como árbitro"
-          subtitle="Acepta partidos de tus ligas y fija el resultado"
-          onPress={onRefereeMatches}
-        />
-      ) : null}
-      {user.roles.includes('VENUE_OWNER') ? (
-        <Card
-          title="Mi establecimiento"
-          subtitle="Registra canchas, publica franjas y confirma reservas"
-          onPress={onMyVenues}
-        />
-      ) : null}
+      <OtherRoleCards user={user} onRefereeMatches={onRefereeMatches} onMyVenues={onMyVenues} />
       <Card title="Mi cuenta" subtitle="Mis datos, privacidad y cerrar sesión" onPress={onAccount} />
     </Screen>
   );
