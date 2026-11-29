@@ -3,13 +3,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Loader } from '../../controllers/useLoader';
+import type { NewExtraController } from '../../controllers/useNewExtra';
 import type { CoachCard } from '../../domain/coachModels';
-import { COACH_TIER_LABEL, COACH_TIER_METAL, coachFeatName } from '../../domain/coachFeatModels';
+import { COACH_FEATS, COACH_TIER_LABEL, COACH_TIER_METAL, coachFeatName } from '../../domain/coachFeatModels';
 import { COACH_NOTE, coachFace, coachFacts } from '../../domain/coachModels';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CoachFeatGallery } from '../components/CoachFeatGallery';
 import { FeatList } from '../components/FeatList';
 import { FormationBoard } from '../components/FormationBoard';
+import { NewCardReveal } from '../components/NewCardReveal';
 import { PizarraFace } from '../components/PizarraFace';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -18,14 +20,34 @@ import { font } from '../theme';
 interface Props {
   controller: Loader<CoachCard>;
   onBack: () => void;
+  newExtra?: NewExtraController; // Sprint 36: hazañas de DT recién ganadas
 }
 
-export function CoachCardScreen({ controller, onBack }: Props) {
+export function CoachCardScreen({ controller, onBack, newExtra }: Props) {
   return (
     <Screen title="Carta de DT" tone="dark" onBack={onBack}>
       <StateView state={controller.state} onRetry={controller.handleReload}>
         {(card) => (
           <>
+            {newExtra?.reveal ? (
+              <NewCardReveal tier={null} info={newExtra.reveal} owner="tuya" onDone={newExtra.handleDone}>
+                <PizarraFace
+                  id="reveal"
+                  media={card.media}
+                  formation={card.formation}
+                  name={card.display_name}
+                  stats={coachFace(card).stats}
+                  frame={{ kind: 'wood' }}
+                  accent={newExtra.reveal.color}
+                  emblem={COACH_FEATS[newExtra.reveal.code]?.emblem}
+                  tab={{
+                    text: newExtra.reveal.title.toUpperCase(),
+                    bg: newExtra.reveal.color,
+                    ink: '#1E2A25',
+                  }}
+                />
+              </NewCardReveal>
+            ) : null}
             <View style={styles.center}>
               <PizarraFace
                 id="main"

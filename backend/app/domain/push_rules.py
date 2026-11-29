@@ -12,6 +12,7 @@ from app.domain.errors import DomainError
 # Tipo de pendiente → aviso. Solo frases genéricas, sin datos.
 MESSAGES: dict[str, str] = {
     "NEW_CARD": "¡Ganaste una carta nueva!",
+    "NEW_COACH_CARD": "¡Ganaste una carta nueva de DT!",  # Sprint 36
     "TEAM_NEW_CARD": "Tu equipo ganó una carta nueva.",
     "CHALLENGE_RECEIVED": "Tienes un reto nuevo.",
     "OFFERS_RECEIVED": "Hay ofertas nuevas para tu búsqueda.",
@@ -27,7 +28,9 @@ MESSAGES: dict[str, str] = {
     "REFEREE_ASSIGNMENT": "Tienes un partido para arbitrar.",
     "REFEREE_RESULT": "Hay un resultado por registrar como árbitro.",
     "CONFIRM_BOOKING": "Hay una reserva por confirmar.",
-    "RATE_TEAMMATES": "Ya puedes valorar a tus compañeros.",
+    "RATE_TEAMMATES": "Ya puedes calificar a tu compañero.",  # Sprint 30: uno sorteado
+    "RATE_COACH": "Ya puedes calificar a tu DT.",  # Sprint 33
+    "GUEST_INVITE": "Te invitaron a jugar un partido como refuerzo.",  # Sprint 32
     "LOAN_PLAYER": "Tienes una propuesta de préstamo.",
     "LOAN_OWNER": "Hay una propuesta de préstamo en tu equipo.",
 }
@@ -60,10 +63,13 @@ def body_for(kinds: list[str]) -> str:
 
 
 def open_for(kinds: list[str]) -> str:
-    """Pantalla que abre el aviso (Sprint 26): la ficha propia si es solo una carta tuya, el inicio si es
-    solo del equipo, y «Pendientes» en el resto. Es un nombre de pantalla, no un dato personal."""
+    """Pantalla que abre el aviso (Sprint 26): la ficha propia si es solo una carta tuya, la carta de DT si es
+    solo una de DT (Sprint 36), el inicio si es solo del equipo, y «Pendientes» en el resto. Es un nombre de
+    pantalla, no un dato personal."""
     if set(kinds) == {"NEW_CARD"}:
         return "myCard"
+    if set(kinds) == {"NEW_COACH_CARD"}:
+        return "coachCard"  # Sprint 36
     if set(kinds) == {"TEAM_NEW_CARD"}:
         return "home"
     return "pending"

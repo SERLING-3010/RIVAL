@@ -31,4 +31,21 @@ describe('NewCardReveal', () => {
     );
     expect(screen.queryByText('¡SUBISTE DE CARTA!')).toBeNull();
   });
+
+  test('también revela una carta de hazaña o de evento (Sprint 36)', async () => {
+    const done = jest.fn();
+    await render(
+      <NewCardReveal
+        tier={null}
+        info={{ title: 'Peak', color: '#FF3B3B', rarity: 'CARTA DE HAZAÑA · +2' }}
+        owner="tuya"
+        onDone={done}
+      >
+        <Text>carta</Text>
+      </NewCardReveal>,
+    );
+    expect(screen.getByText('¡GANASTE UNA CARTA!')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Revelar la carta nueva'));
+    expect(screen.getByText('CARTA DE HAZAÑA · +2')).toBeTruthy();
+  });
 });

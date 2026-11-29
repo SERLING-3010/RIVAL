@@ -12,22 +12,30 @@ import { Pulse } from './CardLoops';
 import { PrimaryButton } from './PrimaryButton';
 import { RevealRays } from './RevealRays';
 
+/** Sprint 36: para hazañas, eventos y cartas de DT, en vez de un nivel. */
+export interface RevealInfo {
+  title: string;
+  color: string;
+  rarity: string;
+}
+
 interface Props {
   tier: SpecialTier | null;
+  info?: RevealInfo | null;
   owner: string; // "tu carta" o "Chuchuwaza"
   children: ReactNode; // la carta ya revelada
   onDone: () => void;
 }
 
-export function NewCardReveal({ tier, owner, children, onDone }: Props) {
+export function NewCardReveal({ tier, info, owner, children, onDone }: Props) {
   const [open, setOpen] = useState(false);
   const pop = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     setOpen(false);
     pop.setValue(0);
-  }, [pop, tier]);
-  if (tier === null) return null;
-  const look = TIERS[tier];
+  }, [pop, tier, info]);
+  if (tier === null && !info) return null;
+  const look = info ? { label: info.title, swatch: info.color, rarity: info.rarity } : TIERS[tier ?? 'RUBI'];
   const reveal = () => {
     setOpen(true);
     Animated.timing(pop, {
@@ -60,7 +68,7 @@ export function NewCardReveal({ tier, owner, children, onDone }: Props) {
           </>
         ) : (
           <>
-            <Text style={styles.kicker}>¡SUBISTE DE CARTA!</Text>
+            <Text style={styles.kicker}>{info ? '¡GANASTE UNA CARTA!' : '¡SUBISTE DE CARTA!'}</Text>
             <Pressable
               onPress={reveal}
               accessibilityRole="button"

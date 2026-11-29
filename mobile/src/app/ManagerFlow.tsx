@@ -2,8 +2,10 @@
 
 import { useBadges } from '../controllers/useBadges';
 import { useNewCard } from '../controllers/useNewCard';
+import { useNewExtra } from '../controllers/useNewExtra';
 import { useSquad } from '../controllers/useSquad';
 import { seenKey } from '../domain/newCards';
+import { extraKey, playerItems } from '../domain/newExtras';
 import { useLineup } from '../controllers/useLineup';
 import { useMarket, useMyTransferOffers, usePlayerCard, useTeamManager } from '../controllers/useManager';
 import type { SquadMember } from '../domain/managerModels';
@@ -56,6 +58,9 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
   const own = userId === user.id; // la celebración es solo para la carta propia
   const specials = controller.state.kind === 'success' ? controller.state.data.card.specials : null;
   const newCard = useNewCard(own ? seenKey('player', userId, user.id) : null, specials);
+  const data = controller.state.kind === 'success' ? controller.state.data : null;
+  const items = data ? playerItems(data.card.feats, data.events ?? []) : null; // Sprint 36
+  const newExtra = useNewExtra(own ? extraKey('player', userId, user.id) : null, items);
   return (
     <PlayerCardScreen
       controller={controller}
@@ -67,6 +72,7 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
       onBack={navigator.goBack}
       onEditProfile={own ? () => navigator.push({ name: 'editCardProfile' }) : undefined}
       onChooseCard={own ? () => navigator.push({ name: 'showcase' }) : undefined}
+      newExtra={newExtra}
     />
   );
 }

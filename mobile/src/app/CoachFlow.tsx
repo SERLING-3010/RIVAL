@@ -1,6 +1,8 @@
 // Composición de los Sprints 33 a 36: carta del DT, calificar al DT, editar la ficha y elegir la carta.
 
 import { useCoachCard, useCoachRating } from '../controllers/useCoach';
+import { useNewExtra } from '../controllers/useNewExtra';
+import { coachItems, extraKey } from '../domain/newExtras';
 import { profileFromUser } from '../domain/cardProfileModels';
 import { accountApi } from '../services/accountApi';
 import { CardProfileScreen } from '../ui/screens/CardProfileScreen';
@@ -12,8 +14,15 @@ import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
 import type { Route } from '../controllers/useNavigator';
 import type { MatchCtx } from './MatchFlow';
 
-export function CoachCardRoute({ token, navigator, userId }: MatchCtx & { userId: number }) {
-  return <CoachCardScreen controller={useCoachCard(token, userId)} onBack={navigator.goBack} />;
+export function CoachCardRoute({ token, navigator, userId, user }: MatchCtx & { userId: number }) {
+  const controller = useCoachCard(token, userId);
+  const card = controller.state.kind === 'success' ? controller.state.data : null;
+  const own = userId === user.id; // Sprint 36: la celebración es solo para la carta propia
+  const newExtra = useNewExtra(
+    own ? extraKey('coach', userId, user.id) : null,
+    card ? coachItems(card.feats) : null,
+  );
+  return <CoachCardScreen controller={controller} onBack={navigator.goBack} newExtra={newExtra} />;
 }
 
 export function RateCoachRoute({ token, navigator, contractId }: MatchCtx & { contractId: number }) {

@@ -26,6 +26,7 @@ function Root() {
   const me = session.user?.id ?? null;
   usePushRegistration(session.status === 'signedIn' ? session.token : null, (screen) => {
     if (screen === 'myCard' && me !== null) push({ name: 'playerCard', userId: me });
+    else if (screen === 'coachCard' && me !== null) push({ name: 'coachCard', userId: me }); // Sprint 36
     else if (screen === 'home') reset({ name: 'home' });
     else push({ name: 'pending' });
   });

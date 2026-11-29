@@ -55,14 +55,29 @@
 - Muesca en Dupla.
 - Sepia con grano en Leyenda del Barrio.
 
+## Avisos de cartas nuevas (pedido del dueño, 29/11/2026)
+
+Hasta ahora solo avisaban las especiales (Sprint 26). Con tres familias nuevas, el jugador no se enteraba de que había ganado una carta si no entraba a su ficha.
+
+- **Backend** (`push_service.py`): el trabajador de avisos revisa también las hazañas del jugador, sus cartas de evento y las hazañas del DT.
+  - Las del jugador dicen «¡Ganaste una carta nueva!» y abren su ficha.
+  - Las del DT dicen «¡Ganaste una carta nueva de DT!» y abren su carta de DT (`coachCard`).
+  - Como siempre, cada carta avisa una sola vez, sin nombres ni datos.
+  - Se agregaron los textos que faltaban: «Te invitaron a jugar un partido como refuerzo» (Sprint 32), «Ya puedes calificar a tu DT» (Sprint 33) y «Ya puedes calificar a tu compañero» (Sprint 30).
+- **App:**
+  - La presentación «¡Nueva carta!» (sobre sellado que se toca para revelar) sale también para las hazañas y las cartas de evento en la ficha propia, y para las hazañas en la carta de DT propia.
+  - Se revela primero la carta de evento más reciente; las demás nuevas quedan vistas a la vez, como con las especiales.
+  - El teléfono recuerda cuáles ya se mostraron (`newExtras.ts`, `useNewExtra`).
+  - Quien ya tenía estas cartas verá su presentación una vez.
+
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)
 
 | Verificación | Resultado |
 | --- | --- |
-| `pytest` en SQLite | 412 aprobadas, 10 omitidas (las de PostgreSQL) |
-| `pytest` completo en PostgreSQL 16 local | POR VERIFICAR |
+| `pytest` en SQLite | 413 aprobadas, 10 omitidas (las de PostgreSQL), con los avisos |
+| `pytest` completo en PostgreSQL 16 local | 422 aprobadas, 0 omitidas (corrida de antes de los avisos de cartas nuevas) |
 | `alembic upgrade head` + `alembic check` | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
-| Pruebas de la app (`node --test` / `jest`) | 85 / 94 aprobadas |
+| Pruebas de la app (`node --test` / `jest`) | 87 / 95 aprobadas, con los avisos |
 | Simulación de punta a punta | Aprobada: el mejor del partido gana «Duelo», la elige y se ve en la ficha y en la plantilla |
 | En el iPhone | POR VERIFICAR |

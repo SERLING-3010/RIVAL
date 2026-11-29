@@ -45,14 +45,14 @@ export function registeredToken(): string | null {
   return lastToken;
 }
 
-export type NoticeScreen = 'pending' | 'myCard' | 'home';
+export type NoticeScreen = 'pending' | 'myCard' | 'coachCard' | 'home'; // coachCard: Sprint 36
 
 /** Al tocar un aviso se abre la pantalla que trae (Sprint 26): tu ficha, el inicio o «Pendientes». */
 export function onNoticeTapped(open: (screen: NoticeScreen) => void): () => void {
   const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
     const data: unknown = response.notification.request.content.data;
     const screen = typeof data === 'object' && data !== null && 'open' in data ? data.open : null;
-    open(screen === 'myCard' || screen === 'home' ? screen : 'pending');
+    open(screen === 'myCard' || screen === 'coachCard' || screen === 'home' ? screen : 'pending');
   });
   return () => subscription.remove();
 }

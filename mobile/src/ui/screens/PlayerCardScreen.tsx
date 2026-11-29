@@ -5,10 +5,13 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { Loader } from '../../controllers/useLoader';
 import type { NewCardController } from '../../controllers/useNewCard';
+import type { NewExtraController } from '../../controllers/useNewExtra';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
+import { revealShowcase } from '../../domain/newExtras';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
+import { ShowcaseFront } from '../components/ShowcaseFront';
 import { CardProgress } from '../components/CardProgress';
 import { EventGallery } from '../components/EventGallery';
 import { FeatGallery } from '../components/FeatGallery';
@@ -29,6 +32,7 @@ interface Props {
   newCard: NewCardController; // Sprint 23: «¡Nueva carta!» solo en la ficha propia
   onEditProfile?: () => void; // Sprint 35: solo en la ficha propia
   onChooseCard?: () => void; // Sprint 36: mantener presionada la carta propia
+  newExtra?: NewExtraController; // Sprint 36: hazañas y eventos recién ganados
 }
 
 export function PlayerCardScreen({
@@ -39,6 +43,7 @@ export function PlayerCardScreen({
   newCard,
   onEditProfile,
   onChooseCard,
+  newExtra,
 }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
@@ -49,6 +54,13 @@ export function PlayerCardScreen({
               <NewCardReveal tier={newCard.reveal} owner="tuya" onDone={newCard.handleDone}>
                 <ScaledCard width={210}>
                   <CardFront face={{ ...faceFromPlayer(card), tier: newCard.reveal }} />
+                </ScaledCard>
+              </NewCardReveal>
+            ) : null}
+            {!newCard.reveal && newExtra?.reveal ? (
+              <NewCardReveal tier={null} info={newExtra.reveal} owner="tuya" onDone={newExtra.handleDone}>
+                <ScaledCard width={210}>
+                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} />
                 </ScaledCard>
               </NewCardReveal>
             ) : null}

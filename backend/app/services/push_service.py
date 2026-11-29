@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from app.domain import push_rules
 from app.domain.errors import ConflictError
 from app.persistence.models_identity import UserAccount
-from app.persistence.models_cards import SpecialCard, TeamSpecialCard
+from app.persistence.models_cards import EventCard, FeatCard, SpecialCard, TeamSpecialCard
 from app.persistence.models_push import PushDevice, PushSent
 from app.persistence.models_teams import TeamMembership
 from app.services import pending_service
@@ -29,9 +29,14 @@ class Outgoing:
 
 
 def _card_keys(ctx: ServiceContext, user: UserAccount) -> list[tuple[str, str]]:
-    """Sprint 26: especiales ganadas por la persona y por sus equipos."""
+    """Sprint 26: especiales ganadas por la persona y por sus equipos. Sprint 36: también sus hazañas,
+    sus cartas de evento y las hazañas del DT (las del DT abren su carta de DT)."""
     mine = [(f"CARD:{code}", "NEW_CARD") for code in ctx.db.scalars(
         select(SpecialCard.code).where(SpecialCard.user_id == user.id))]
+    mine += [(f"FEAT:{code}", "NEW_COACH_CARD" if code.startswith("DT_") else "NEW_CARD") for code in ctx.db.scalars(
+        select(FeatCard.code).where(FeatCard.user_id == user.id))]
+    mine += [(f"EVENT:{card_id}", "NEW_CARD") for card_id in ctx.db.scalars(
+        select(EventCard.id).where(EventCard.user_id == user.id))]
     teams = select(TeamMembership.team_id).where(TeamMembership.user_id == user.id)
     team_cards = [(f"TEAMCARD:{team_id}:{code}", "TEAM_NEW_CARD") for team_id, code in ctx.db.execute(
         select(TeamSpecialCard.team_id, TeamSpecialCard.code).where(TeamSpecialCard.team_id.in_(teams)))]

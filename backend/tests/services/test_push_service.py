@@ -54,3 +54,21 @@ def test_expo_send_batches_and_reports_dead_tokens():
     assert dead == ["ExponentPushToken[muerto]"]
     assert seen[0][0] == {"to": "ExponentPushToken[vivo]", "title": "RIVAL", "body": "Hola.", "sound": "default",
                           "data": {"open": "pending"}}
+
+
+def test_new_feat_event_and_coach_cards_notify_once(ctx, clock):
+    """Sprint 36: hazañas, cartas de evento y hazañas del DT avisan una sola vez y abren su pantalla."""
+    from app.domain.push_rules import open_for
+    from app.services import event_card_service, feat_card_service
+
+    s = matched_scene(ctx)
+    host = s["host_owner"]
+    push_service.register(ctx, host, TOKEN)
+    event_card_service.award(ctx, host.id, "DUELO", "C1", "Águilas vs Bravos")
+    [notice] = push_service.collect(ctx)
+    assert (notice.body, notice.open) == ("¡Ganaste una carta nueva!", "myCard")
+    feat_card_service.award(ctx, host.id, "DT_MURO")
+    [coach] = push_service.collect(ctx)
+    assert (coach.body, coach.open) == ("¡Ganaste una carta nueva de DT!", "coachCard")
+    assert push_service.collect(ctx) == []
+    assert open_for(["NEW_CARD", "NEW_COACH_CARD"]) == "pending"
