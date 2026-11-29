@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.persistence.database import Base, UtcDateTime
@@ -58,4 +58,21 @@ class FeatCard(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"), index=True)
     code: Mapped[str] = mapped_column(String(20))
+    earned_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class EventCard(Base):
+    """Carta de evento ganada (Sprint 36): una por edición, con la foto de la carta en ese momento."""
+
+    __tablename__ = "event_card"
+    __table_args__ = (UniqueConstraint("user_id", "code", "period_key", name="uq_event_card"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"), index=True)
+    code: Mapped[str] = mapped_column(String(20))
+    period_key: Mapped[str] = mapped_column(String(40))  # 2026-W48, 2026-11, L3, C12-MANITA…
+    label: Mapped[str] = mapped_column(String(80))  # «Fecha 48», «Manita vs Bravos»…
+    city: Mapped[str] = mapped_column(String(60))
+    media: Mapped[int]
+    snapshot: Mapped[dict[str, object]] = mapped_column(JSON)  # atributos y hechos al ganarla
     earned_at: Mapped[datetime] = mapped_column(UtcDateTime)

@@ -6,10 +6,12 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CtxDep, UserDep
+from app.api.schemas_cards import ShowcaseOut, showcase_out
 from app.api.schemas_manager import AttributeOut, SpecialCardOut
 from app.api.schemas_teams import TeamSummaryOut
 from app.api.schemas_auth import StrictModel
-from app.services import squad_queries, team_look_service
+from app.persistence.models_identity import UserAccount
+from app.services import showcase_service, squad_queries, team_look_service
 
 router = APIRouter(prefix="/api/v1")
 
@@ -29,6 +31,7 @@ class SquadCardOut(BaseModel):
     badges: int
     attributes: list[AttributeOut]
     nickname: str | None = None
+    showcase: ShowcaseOut | None = None  # Sprint 36: la carta que eligió mostrar
 
 
 class StarterOut(BaseModel):
@@ -71,7 +74,15 @@ class SquadOut(BaseModel):
 
 @router.get("/teams/{team_id}/squad")
 def team_squad(team_id: int, ctx: CtxDep, user: UserDep) -> SquadOut:
-    return SquadOut.model_validate(asdict(squad_queries.squad(ctx, user, team_id)))
+    return _with_showcases(ctx, SquadOut.model_validate(asdict(squad_queries.squad(ctx, user, team_id))))
+
+
+def _with_showcases(ctx: CtxDep, out: SquadOut) -> SquadOut:
+    """Sprint 36: cada carta de la plantilla se dibuja como la eligió su dueño."""
+    for member in out.members:
+        owner = ctx.db.get(UserAccount, member.user_id)
+        member.showcase = showcase_out(showcase_service.current(ctx, owner)) if owner else None
+    return out
 
 
 class CardChoiceBody(StrictModel):

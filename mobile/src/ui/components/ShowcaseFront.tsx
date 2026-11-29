@@ -1,0 +1,68 @@
+// El frente de la carta que el jugador eligió mostrar (Sprint 36), en el tamaño de la carta grande
+// (270 × 392): su básica o una especial, una de hazaña o una de evento. Sin elección, su mejor carta.
+
+import { StyleSheet, View } from 'react-native';
+
+import type { CardFaceData } from '../../domain/cardModels';
+import type { CardTier } from '../../domain/cardTiers';
+import { TIERS } from '../../domain/cardTiers';
+import type { Showcase } from '../../domain/eventModels';
+import { CardFront } from './CardFront';
+import { EVENT_H, EVENT_W, EventCardFace } from './EventCardFace';
+import { FEAT_H, FEAT_W, FeatCardFace } from './FeatCardFace';
+import { CARD_H, CARD_W } from './ScaledCard';
+
+/** Dibuja `children` (de `w` × `h`) a lo ancho de la carta grande, centrado. */
+function Fit({ w, h, children }: { w: number; h: number; children: React.ReactNode }) {
+  const scale = CARD_W / w;
+  return (
+    <View style={styles.box}>
+      <View
+        style={[
+          styles.inner,
+          { width: w, height: h, left: (CARD_W - w) / 2, top: (CARD_H - h) / 2, transform: [{ scale }] },
+        ]}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
+
+export function ShowcaseFront({
+  face,
+  showcase,
+}: {
+  face: CardFaceData;
+  showcase: Showcase | null | undefined;
+}) {
+  if (showcase?.kind === 'EVENT' && showcase.event) {
+    return (
+      <Fit w={EVENT_W} h={EVENT_H}>
+        <EventCardFace card={showcase.event} player={face.name} position={face.position} />
+      </Fit>
+    );
+  }
+  if (showcase?.kind === 'FEAT') {
+    return (
+      <Fit w={FEAT_W} h={FEAT_H}>
+        <FeatCardFace
+          code={showcase.ref}
+          player={face.name}
+          media={face.media}
+          position={face.position}
+          stats={face.stats}
+        />
+      </Fit>
+    );
+  }
+  if (showcase?.kind === 'TIER' && showcase.ref in TIERS) {
+    return <CardFront face={{ ...face, tier: showcase.ref as CardTier }} />;
+  }
+  return <CardFront face={face} />;
+}
+
+const styles = StyleSheet.create({
+  box: { width: CARD_W, height: CARD_H },
+  inner: { position: 'absolute' },
+});

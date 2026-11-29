@@ -61,6 +61,7 @@ export type Route =
   | { name: 'coachCard'; userId: number } // Sprint 33
   | { name: 'rateCoach'; contractId: number }
   | { name: 'editCardProfile' } // Sprint 35
+  | { name: 'showcase' } // Sprint 36: elegir la carta que se muestra
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

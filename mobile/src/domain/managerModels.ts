@@ -1,6 +1,7 @@
 // Modo manager (Sprint 7): fichas, monedas RIVAL y mercado de fichajes.
 
 import type { CardFace } from './cardModels.ts';
+import type { EventCard, Showcase } from './eventModels.ts';
 import type { TeamSummary } from './models';
 
 export type TransferStatus =
@@ -21,6 +22,8 @@ export interface PlayerCard {
   rating_votes: number;
   card: CardFace; // Sprint 20
   card_name?: string | null; // Sprint 35: nombre completo o apodo, según eligió
+  events?: EventCard[]; // Sprint 36: sus cartas de evento
+  showcase?: Showcase | null; // la carta que eligió mostrar
 }
 
 export interface MarketItem {

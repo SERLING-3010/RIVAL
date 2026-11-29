@@ -10,6 +10,7 @@ import type { PlayerCard } from '../../domain/managerModels';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
 import { CardProgress } from '../components/CardProgress';
+import { EventGallery } from '../components/EventGallery';
 import { FeatGallery } from '../components/FeatGallery';
 import { FeatList } from '../components/FeatList';
 import { NewCardReveal } from '../components/NewCardReveal';
@@ -27,9 +28,18 @@ interface Props {
   onBack: () => void;
   newCard: NewCardController; // Sprint 23: «¡Nueva carta!» solo en la ficha propia
   onEditProfile?: () => void; // Sprint 35: solo en la ficha propia
+  onChooseCard?: () => void; // Sprint 36: mantener presionada la carta propia
 }
 
-export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCard, onEditProfile }: Props) {
+export function PlayerCardScreen({
+  controller,
+  onReport,
+  onBadges,
+  onBack,
+  newCard,
+  onEditProfile,
+  onChooseCard,
+}: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
       <StateView state={controller.state} onRetry={controller.handleReload}>
@@ -42,8 +52,11 @@ export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCa
                 </ScaledCard>
               </NewCardReveal>
             ) : null}
-            <PlayerCardFoil player={card} />
-            <Text style={styles.hint}>Toca la carta para ver la ficha completa.</Text>
+            <PlayerCardFoil player={card} onLongPress={onChooseCard} />
+            <Text style={styles.hint}>
+              Toca la carta para ver la ficha completa
+              {onChooseCard ? '; mantenla presionada para elegir cuál mostrar' : ''}.
+            </Text>
             {onEditProfile ? (
               <PrimaryButton label="Editar mi ficha" variant="secondary" onPress={onEditProfile} />
             ) : null}
@@ -52,6 +65,7 @@ export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCa
               attributes={card.card.attributes}
               calibrationLeft={card.card.calibration_left}
             />
+            <EventGallery player={card} />
             <FeatGallery player={card} />
             <FeatList feats={card.card.feats} bonus={card.card.feat_bonus} />
             <CardProgress card={card.card} />

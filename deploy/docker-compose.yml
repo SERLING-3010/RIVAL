@@ -52,9 +52,9 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  mantenimiento:  # borra sesiones vencidas una vez al día
+  mantenimiento:  # una vez al día: borra sesiones vencidas y otorga las cartas de evento (Sprint 36)
     <<: *backend
-    command: ["sh", "-c", "while true; do python -m app.tools.purge_sessions; sleep 86400; done"]
+    command: ["sh", "-c", "while true; do python -m app.tools.purge_sessions; python -m app.tools.event_cards; sleep 86400; done"]
     depends_on:
       migrate:
         condition: service_completed_successfully

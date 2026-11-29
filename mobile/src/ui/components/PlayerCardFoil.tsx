@@ -6,9 +6,9 @@ import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
 import { CardBack } from './CardBack';
-import { CardFront } from './CardFront';
+import { ShowcaseFront } from './ShowcaseFront';
 
-export function PlayerCardFoil({ player }: { player: PlayerCard }) {
+export function PlayerCardFoil({ player, onLongPress }: { player: PlayerCard; onLongPress?: () => void }) {
   const turn = useRef(new Animated.Value(0)).current;
   const [flipped, setFlipped] = useState(false);
   const flip = () => {
@@ -26,6 +26,8 @@ export function PlayerCardFoil({ player }: { player: PlayerCard }) {
   return (
     <Pressable
       onPress={flip}
+      onLongPress={onLongPress} // Sprint 36: en la carta propia, elegir cuál mostrar
+      delayLongPress={450}
       accessibilityRole="button"
       accessibilityLabel={
         flipped
@@ -35,7 +37,7 @@ export function PlayerCardFoil({ player }: { player: PlayerCard }) {
       style={styles.card}
     >
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: front }] }]}>
-        <CardFront face={faceFromPlayer(player)} />
+        <ShowcaseFront face={faceFromPlayer(player)} showcase={player.showcase} />
       </Animated.View>
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: back }] }]}>
         <CardBack player={player} />

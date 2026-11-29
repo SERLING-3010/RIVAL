@@ -14,6 +14,7 @@ from app.domain.special_cards import CLAIM_WINDOW
 from app.persistence.models_cards import GoalClaim
 from app.persistence.models_contracts import MatchContract
 from app.persistence.models_identity import UserAccount
+from app.persistence.models_manager import MatchAppearance
 from app.services import card_awards
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
@@ -89,6 +90,11 @@ def decide(ctx: ServiceContext, actor: UserAccount, claim_id: int, accept: bool)
                  after={"claim_id": claim.id, "user_id": claim.user_id, "kind": claim.kind, "status": claim.status})
     if accept:
         card_awards.refresh_players(ctx, [claim.user_id])  # Sprint 26: puede completar una hazaña
+        from app.services import event_match  # Sprint 36: chilena u olímpico dan la carta Momento
+
+        goals = ctx.db.scalar(select(MatchAppearance.goals).where(MatchAppearance.contract_id == claim.contract_id,
+                                                                  MatchAppearance.user_id == claim.user_id)) or 0
+        event_match.moments(ctx, load_contract(ctx, claim.contract_id), claim.user_id, goals, False)
     return claim
 
 

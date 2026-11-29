@@ -6,11 +6,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import CtxDep, UserDep
+from app.api.schemas_cards import ShowcaseBody, ShowcaseOut, event_out, showcase_out
 from app.api.schemas_manager import (
     LineupBody, ListingBody, MarketItemOut, PlayerCardOut, TeamManagerOut, TransferOfferBody, TransferOfferOut,
 )
 from app.persistence.models_identity import UserAccount
-from app.services import lineup_service, manager_queries, transfer_listing_service, transfer_service
+from app.services import (event_card_service, lineup_service, manager_queries, showcase_service,
+                          transfer_listing_service, transfer_service)
 from app.services.context import ServiceContext
 
 router = APIRouter(prefix="/api/v1")
@@ -26,7 +28,18 @@ def _offer(ctx: ServiceContext, offer_id: int) -> TransferOfferOut:
 
 @router.get("/players/{user_id}/card")
 def player_card(user_id: int, ctx: CtxDep, user: UserDep) -> PlayerCardOut:
-    return PlayerCardOut.model_validate(asdict(manager_queries.player_card(ctx, user, user_id)))
+    out = PlayerCardOut.model_validate(asdict(manager_queries.player_card(ctx, user, user_id)))
+    owner = ctx.db.get(UserAccount, user_id)  # Sprint 36: sus cartas de evento y la que eligió mostrar
+    if owner is not None:
+        out.events = [event_out(v) for v in event_card_service.owned(ctx, user_id)]
+        out.showcase = showcase_out(showcase_service.current(ctx, owner))
+    return out
+
+
+@router.post("/me/showcase")
+def choose_showcase(body: ShowcaseBody, ctx: CtxDep, user: UserDep) -> ShowcaseOut | None:
+    """Sprint 36: elegir la carta que se muestra (manteniéndola presionada en la ficha)."""
+    return showcase_out(showcase_service.choose(ctx, user, body.kind, body.ref))
 
 
 @router.get("/teams/{team_id}/manager")

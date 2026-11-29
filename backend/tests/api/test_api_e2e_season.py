@@ -96,3 +96,14 @@ def test_a_whole_match_from_card_to_progress(client):
     coach = client.get(f"/api/v1/coaches/{dt['user']['id']}/card", headers=auth(nueve["token"])).json()
     assert (coach["matches"], coach["wins"], coach["rating_votes"]) == (1, 1, 1)
     assert coach["attributes"][0]["progress"] == 24  # WIN: victoria +8 × 3 de calibración
+    # 6. Sprint 36: el mejor del partido gana «Duelo» y la puede elegir para mostrarla.
+    events = card["events"]
+    assert [e["code"] for e in events] == ["DUELO"] and events[0]["label"] == "Águilas vs Bravos"
+    shown = client.post("/api/v1/me/showcase", headers=auth(nueve["token"]),
+                        json={"kind": "EVENT", "ref": str(events[0]["id"])})
+    assert shown.status_code == 200, shown.text
+    again = client.get(f"/api/v1/players/{nueve['user']['id']}/card", headers=auth(dt["token"])).json()
+    assert again["showcase"]["event"]["code"] == "DUELO"
+    squad = client.get(f"/api/v1/teams/{team_a}/squad", headers=auth(nueve["token"])).json()
+    mine = next(m for m in squad["members"] if m["user_id"] == nueve["user"]["id"])
+    assert mine["showcase"]["kind"] == "EVENT"

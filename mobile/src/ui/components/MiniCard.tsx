@@ -5,8 +5,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 
 import type { SquadCard } from '../../domain/squadModels';
 import { roleMark, squadFace } from '../../domain/squadModels';
-import { CardFront } from './CardFront';
 import { MiniCardBack } from './MiniCardBack';
+import { ShowcaseFront } from './ShowcaseFront';
 import { CARD_H, CARD_W, ScaledCard } from './ScaledCard';
 
 export const MINI_W = 78;
@@ -53,7 +53,7 @@ export function MiniCard({ card, teamName, tag, onOpen }: Props) {
       >
         <Animated.View style={[styles.side, { transform: [{ perspective: 600 }, { rotateY: front }] }]}>
           <ScaledCard width={MINI_W}>
-            <CardFront face={squadFace(card, teamName)} />
+            <ShowcaseFront face={squadFace(card, teamName)} showcase={card.showcase} />
           </ScaledCard>
           {mark ? (
             <View style={styles.mark}>

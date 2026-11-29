@@ -2,6 +2,7 @@
 
 import type { Attribute } from './attributeModels.ts';
 import type { CardFaceData, CardTier } from './cardModels.ts';
+import type { Showcase } from './eventModels.ts';
 import { faceFromSquad } from './cardModels.ts';
 import type { PlayerCard } from './managerModels.ts';
 import type { TeamSummary } from './models.ts';
@@ -22,6 +23,7 @@ export interface SquadCard {
   badges: number;
   attributes: Attribute[]; // Sprint 30: el frente de la carta
   nickname?: string | null; // Sprint 35: el nombre de la carta (nombre completo o apodo)
+  showcase?: Showcase | null; // Sprint 36: la carta que eligió mostrar
 }
 
 export interface Starter {

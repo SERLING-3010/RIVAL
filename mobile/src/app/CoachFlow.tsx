@@ -1,9 +1,12 @@
-// Composición de los Sprints 33 y 35: carta del DT, calificar al DT y editar la ficha.
+// Composición de los Sprints 33 a 36: carta del DT, calificar al DT, editar la ficha y elegir la carta.
 
 import { useCoachCard, useCoachRating } from '../controllers/useCoach';
 import { profileFromUser } from '../domain/cardProfileModels';
 import { accountApi } from '../services/accountApi';
 import { CardProfileScreen } from '../ui/screens/CardProfileScreen';
+import { ShowcaseScreen } from '../ui/screens/ShowcaseScreen';
+import { usePlayerCard } from '../controllers/useManager';
+import { showcaseApi } from '../services/showcaseApi';
 import { CoachCardScreen } from '../ui/screens/CoachCardScreen';
 import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
 import type { Route } from '../controllers/useNavigator';
@@ -36,5 +39,19 @@ export function coachRoute(route: Route, ctx: MatchCtx) {
   if (route.name === 'coachCard') return <CoachCardRoute {...ctx} userId={route.userId} />;
   if (route.name === 'rateCoach') return <RateCoachRoute {...ctx} contractId={route.contractId} />;
   if (route.name === 'editCardProfile') return <EditCardProfileRoute {...ctx} />;
+  if (route.name === 'showcase') return <ShowcaseRoute {...ctx} />;
   return null;
+}
+
+function ShowcaseRoute({ token, navigator, user }: MatchCtx) {
+  return (
+    <ShowcaseScreen
+      controller={usePlayerCard(token, user.id)}
+      onChoose={async (option) => {
+        await showcaseApi.choose(token, option?.kind ?? null, option?.ref ?? null);
+        navigator.goBack(); // la ficha se vuelve a cargar con la carta elegida
+      }}
+      onBack={navigator.goBack}
+    />
+  );
 }

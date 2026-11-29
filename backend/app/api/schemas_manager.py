@@ -3,6 +3,7 @@
 from pydantic import AwareDatetime, BaseModel, Field
 
 from app.api.schemas_auth import StrictModel
+from app.api.schemas_cards import EventCardOut, ShowcaseOut
 from app.api.schemas_teams import TeamSummaryOut
 
 
@@ -90,6 +91,8 @@ class PlayerCardOut(BaseModel):
     nickname: str | None = None
     preferred_foot: str | None = None
     card_name: str | None = None
+    events: list[EventCardOut] = []  # Sprint 36
+    showcase: ShowcaseOut | None = None
 
 
 class MarketItemOut(BaseModel):
