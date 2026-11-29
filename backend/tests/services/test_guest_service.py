@@ -72,6 +72,12 @@ def test_card_profile_for_player_and_coach(ctx):
         card_profile_service.save(ctx, player, CardProfileInput(position="XX", foot="LEFT"))
     card_profile_service.save(ctx, player, CardProfileInput(position="MED", foot="LEFT", nickname="  El Pibe "))
     assert (player.position, player.preferred_foot, player.card_nickname) == ("Mediocampista", "LEFT", "El Pibe")
+    assert player.card_name_choice == "FULL"  # Sprint 35: por defecto, nombre completo
+    with pytest.raises(DomainError):  # mostrar apodo sin apodo
+        card_profile_service.save(ctx, player, CardProfileInput(position="MED", foot="LEFT", name_choice="NICKNAME"))
+    card_profile_service.save(ctx, player, CardProfileInput(position="MED", foot="LEFT", nickname="El Pibe",
+                                                            name_choice="NICKNAME"))
+    assert player.card_name_choice == "NICKNAME"
     coach = new_user(ctx, "pizarra@r.test", role=UserRole.COACH)
     with pytest.raises(DomainError):
         card_profile_service.save(ctx, coach, CardProfileInput(formation="9-9", style="BALANCED"))

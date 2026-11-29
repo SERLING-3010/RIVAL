@@ -76,6 +76,13 @@ export function ProposeContractScreen({ controller, hostName, guestName, onBack 
         onChangeText={(v) => handleChange('guestKit', v)}
       />
       <TextField
+        label="Jugadores por lado"
+        hint="Ej.: 3, 5, 7, 11. Vacío = los de la modalidad"
+        keyboardType="number-pad"
+        value={form.perSide}
+        onChangeText={(v) => handleChange('perSide', v)}
+      />
+      <TextField
         label="Cambios permitidos"
         hint="Vacío = ilimitados"
         keyboardType="number-pad"

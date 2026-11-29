@@ -22,6 +22,7 @@ const terms: ContractTerms = {
   cancellation_notice_hours: 24,
   foul_caller_note: null,
   extra_rules: null,
+  players_per_side: null,
 };
 
 const team = {
@@ -147,4 +148,16 @@ test('la actividad muestra antes → después solo de campos conocidos', () => {
     actorText({ ...item, actor_name: null, actor_type: 'SYSTEM_RULE' }),
     'RIVAL (regla automática)',
   );
+});
+
+test('jugadores por lado: vacío es el de la modalidad, de 2 a 11 (Sprint 35)', async () => {
+  const { perSideLabel, perSideValue } = await import('../src/domain/perSide.ts');
+  assert.deepEqual(perSideValue('', ''), { value: null });
+  assert.deepEqual(perSideValue('9', ''), { value: 9 });
+  assert.deepEqual(perSideValue('OTHER', '3'), { value: 3 });
+  assert.ok('error' in perSideValue('OTHER', '12'));
+  assert.equal(perSideLabel(3), '3 vs 3');
+  const five = termsFromForm({ ...formFromTerms(terms), perSide: '5' }, now);
+  assert.equal(five.ok && five.terms.players_per_side, 5);
+  assert.ok(!termsFromForm({ ...formFromTerms(terms), perSide: '1' }, now).ok);
 });

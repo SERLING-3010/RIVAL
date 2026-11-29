@@ -31,6 +31,8 @@ class UserAccount(Base):
     card_nickname: Mapped[str | None] = mapped_column(String(20), nullable=True)
     coach_formation: Mapped[str | None] = mapped_column(String(12), nullable=True)
     coach_style: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    # Sprint 35: qué nombre va en la carta: FULL (nombre completo) o NICKNAME (apodo).
+    card_name_choice: Mapped[str] = mapped_column(String(10), default="FULL", server_default="FULL")
 
     roles: Mapped[list["UserRoleRow"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", lazy="selectin"

@@ -89,6 +89,7 @@ class PlayerCardOut(BaseModel):
     card: CardFaceOut
     nickname: str | None = None
     preferred_foot: str | None = None
+    card_name: str | None = None
 
 
 class MarketItemOut(BaseModel):

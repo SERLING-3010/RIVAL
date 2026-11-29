@@ -17,6 +17,7 @@ class CardProfileInput:
     nickname: str | None = None
     formation: str | None = None
     style: str | None = None
+    name_choice: str = "FULL"  # Sprint 35: FULL o NICKNAME
 
 
 def save(ctx: ServiceContext, user: UserAccount, data: CardProfileInput) -> UserAccount:
@@ -28,6 +29,7 @@ def save(ctx: ServiceContext, user: UserAccount, data: CardProfileInput) -> User
         user.position = rules.position_label(data.position)
         user.preferred_foot = rules.check_foot(data.foot)
         user.card_nickname = rules.clean_nickname(data.nickname)
+        user.card_name_choice = rules.check_name_choice(data.name_choice, user.card_nickname)
     if UserRole.COACH.value in roles:
         if data.formation is None or data.style is None:
             raise DomainError("CARD_PROFILE_INCOMPLETE", "Elige tu formación preferida y tu estilo de juego.")

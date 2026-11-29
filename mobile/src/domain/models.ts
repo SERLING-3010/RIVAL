@@ -30,6 +30,7 @@ export interface User {
   card_nickname?: string | null;
   coach_formation?: string | null;
   coach_style?: string | null;
+  card_name_choice?: string | null; // Sprint 35
 }
 
 export interface SessionResponse {

@@ -17,7 +17,12 @@ describe('Crea tu ficha y refuerzos (Sprint 32)', () => {
     await fireEvent.press(screen.getByText('Delantero'));
     await fireEvent.press(screen.getByText('Izquierdo'));
     await fireEvent.press(screen.getByText('Crear mi ficha'));
-    expect(save).toHaveBeenCalledWith({ position: 'DEL', foot: 'LEFT', nickname: undefined });
+    expect(save).toHaveBeenCalledWith({
+      position: 'DEL',
+      foot: 'LEFT',
+      nickname: undefined,
+      name_choice: 'FULL',
+    });
   });
 
   test('el DT elige formación y estilo', async () => {

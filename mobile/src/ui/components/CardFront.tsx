@@ -14,7 +14,6 @@ export function CardFront({ face }: { face: CardFaceData }) {
   const glow = look.emblem === 'neon' ? styles.neonText : null;
   return (
     <TierFoil tier={face.tier} radius={22}>
-      <View style={[styles.inner, { borderColor: shade(look.ink, 0.3) }]} />
       <View style={styles.left}>
         <Text style={[styles.media, ink, glow]} numberOfLines={1}>
           {face.media}
@@ -44,9 +43,10 @@ export function CardFront({ face }: { face: CardFaceData }) {
         <View style={[styles.rule, { backgroundColor: shade(look.ink, 0.35) }]} />
         <View style={styles.stats}>
           {face.stats.map((s) => (
-            <Text key={s.label} style={[styles.stat, ink]}>
-              <Text style={styles.statValue}>{s.value}</Text> {s.label}
-            </Text>
+            <View key={s.label} style={styles.stat}>
+              <Text style={[styles.statValue, ink]}>{s.value}</Text>
+              <Text style={[styles.statLabel, ink]}>{s.label}</Text>
+            </View>
           ))}
         </View>
       </View>
@@ -55,15 +55,6 @@ export function CardFront({ face }: { face: CardFaceData }) {
 }
 
 const styles = StyleSheet.create({
-  inner: {
-    position: 'absolute',
-    top: 7,
-    left: 7,
-    right: 7,
-    bottom: 7,
-    borderRadius: 17,
-    borderWidth: 1,
-  },
   left: { position: 'absolute', left: 18, top: 26, width: 84, alignItems: 'center', gap: 2 },
   media: { fontSize: 52, fontWeight: '900', lineHeight: 54 },
   pos: { fontSize: 18, fontWeight: '800', letterSpacing: 1 },
@@ -94,6 +85,8 @@ const styles = StyleSheet.create({
   name: { fontSize: 26, fontWeight: '900', letterSpacing: 0.6, maxWidth: 230 },
   rule: { width: 200, height: 1 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', width: 210, rowGap: 2 },
-  stat: { width: '50%', fontSize: 18, textAlign: 'center' },
-  statValue: { fontWeight: '900' },
+  // Sprint 35: número y sigla en columnas fijas, para que las dos columnas queden alineadas.
+  stat: { width: '50%', flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 6 },
+  statValue: { width: 34, fontSize: 18, fontWeight: '900', textAlign: 'right' },
+  statLabel: { width: 40, fontSize: 16, fontWeight: '600', textAlign: 'left' },
 });

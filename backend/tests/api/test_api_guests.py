@@ -11,11 +11,13 @@ def test_new_player_must_create_card_profile(client):
     bad = client.post("/api/v1/me/card-profile", headers=auth(u["token"]), json={"position": "DEL"})
     assert (bad.status_code, bad.json()["code"]) == (422, "CARD_PROFILE_INCOMPLETE")
     ok = client.post("/api/v1/me/card-profile", headers=auth(u["token"]),
-                     json={"position": "DEL", "foot": "RIGHT", "nickname": "Toro"})
+                     json={"position": "DEL", "foot": "RIGHT", "nickname": "Toro", "name_choice": "NICKNAME"})
     assert ok.status_code == 200, ok.text
     body = ok.json()
     assert (body["position"], body["preferred_foot"], body["card_nickname"], body["needs_card_profile"]) == \
         ("Delantero", "RIGHT", "Toro", False)
+    card = client.get(f"/api/v1/players/{u['user']['id']}/card", headers=auth(u["token"])).json()
+    assert (card["card_name"], card["display_name"]) == ("Toro", "José Peña")  # Sprint 35: el apodo en la carta
 
 
 def test_guest_invite_through_api(client):

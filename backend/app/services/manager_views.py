@@ -84,7 +84,8 @@ class PlayerCardView:
     rating_average: float | None  # promedio de valoraciones de compañeros (Sprint 10)
     rating_votes: int
     card: CardFaceView
-    nickname: str | None = None  # Sprint 32: el apodo que se muestra en la carta
+    nickname: str | None = None  # Sprint 32: el apodo
+    card_name: str | None = None  # Sprint 35: el que va en la carta (nombre completo o apodo)
     preferred_foot: str | None = None
 
 

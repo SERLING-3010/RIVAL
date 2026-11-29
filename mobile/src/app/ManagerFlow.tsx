@@ -65,6 +65,7 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
         navigator.push({ name: 'badges', owner: 'player', id, title: `Insignias de ${name}` })
       }
       onBack={navigator.goBack}
+      onEditProfile={own ? () => navigator.push({ name: 'editCardProfile' }) : undefined}
     />
   );
 }

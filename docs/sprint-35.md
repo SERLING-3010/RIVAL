@@ -1,0 +1,56 @@
+# Sprint 35 — Lo que salió de probar en el iPhone
+
+- **Fecha:** 29/11/2026
+- **Meta (PO):** corregir lo que el dueño vio en el iPhone y simular lo que no alcanzó a probar.
+- **Estado:** Verificado en SQLite y en las pruebas de la app. Falta verlo de nuevo en el iPhone.
+
+## Lo que pidió el dueño (29/11/2026)
+
+1. **El apodo no salía en la carta.** Ahora se elige: **nombre completo o apodo**, al crear la ficha y con «Editar mi ficha» desde la propia carta.
+2. **Los atributos de la izquierda no estaban alineados.** El número y la sigla van ahora en columnas fijas.
+3. **Al buscar partido, definir 5 vs 5, 9 vs 9 u 11 vs 11.** Por defecto sale el de la modalidad del equipo, y se puede cambiar a mano, por ejemplo a 3 vs 3.
+4. **En la plantilla, las cartas como son en realidad:** en titulares, jugadores y comparar.
+5. **Las cartas salían cuadradas.** Ahora tienen la forma de RIVAL del lienzo, con esquinas cortadas y punta abajo.
+6. **«Simula tú lo demás»:** solo alcanzó a crear la ficha y retar.
+
+## Decisiones técnicas
+
+- **Nombre en la carta:**
+  - Columna `card_name_choice` (FULL o NICKNAME, migración 0018). Para mostrar el apodo hay que escribirlo (`NICKNAME_REQUIRED`).
+  - La ficha y la plantilla traen `card_name`. Las cartas de la app lo usan en todas partes: ficha, plantilla y comparar.
+- **«Editar mi ficha»:** reutiliza «Crea tu ficha» con los datos ya guardados. Al guardar, la carta se vuelve a cargar.
+- **Forma de la carta:**
+  - `TierFoil` dibuja la lámina como un polígono SVG con el degradado del nivel, el marco y la línea interior.
+  - Los efectos animados quedan dentro de la lámina y no tocan las esquinas ni la punta.
+  - No hizo falta instalar nada nuevo.
+  - El reverso dejó espacio abajo para que la punta no tape el texto.
+- **Comparar:** muestra arriba las dos cartas reales en lugar de solo el nombre y la media.
+- **Jugadores por lado:**
+  - `players_per_side` en la búsqueda (columna nueva) y en las condiciones del contrato (dentro del JSON de la versión, sin migración).
+  - Va de 2 a 11, y vacío significa el de la modalidad.
+  - Pasa de la búsqueda al contrato y se puede cambiar al proponer un cambio.
+- **Búsquedas y retos de otras modalidades:** ahora se ven y se aceptan entre equipos de distinta modalidad, porque cada búsqueda dice cuántos juegan por lado. Las sugerencias de rivales siguen siendo por modalidad.
+- **DT, «planilla completa»:** usa los jugadores por lado pactados en el contrato, si los hay.
+- **Simulación** (`tests/api/test_api_e2e_season.py`), solo por la API y con usuarios de prueba:
+  1. Un DT arma su equipo y dos jugadores se unen.
+  2. Un agente libre se publica.
+  3. Búsqueda 5 vs 5, oferta del rival y contrato con 5 por lado.
+  4. El agente libre acepta como refuerzo.
+  5. Convocatoria, firmas, resultado confirmado por el rival y planilla.
+  6. Cada uno califica a su compañero sorteado y uno de ellos califica al DT.
+  7. Al final: el apodo sale en la carta, los atributos subieron, el refuerzo progresó sin unirse al equipo y el DT suma su partido.
+
+  Pasó sin cambios en el código de la app.
+- **Base del teléfono** (`rival_phone.db`, se crea sin migraciones): se le agregaron a mano las columnas nuevas de los Sprints 32 y 35. Solo se sumaron columnas; no se borró nada.
+
+## Loop 4 — Verificación (salidas reales del 29/11/2026)
+
+| Verificación | Resultado |
+| --- | --- |
+| `pytest` en SQLite | 407 aprobadas, 10 omitidas (las de PostgreSQL) |
+| `pytest` completo en PostgreSQL 16 local | POR VERIFICAR |
+| `alembic upgrade head` + `alembic check` | Sin diferencias con los modelos |
+| `tsc --noEmit` | 0 errores |
+| Pruebas de la app (`node --test` / `jest`) | 80 / 92 aprobadas |
+| Simulación de punta a punta | Aprobada |
+| En el iPhone | POR VERIFICAR |

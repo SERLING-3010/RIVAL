@@ -8,7 +8,13 @@ export interface CardProfilePayload {
   nickname?: string;
   formation?: string;
   style?: string;
+  name_choice?: 'FULL' | 'NICKNAME'; // Sprint 35: nombre completo o apodo en la carta
 }
+
+export const NAME_CHOICES = [
+  { value: 'FULL', label: 'Nombre completo' },
+  { value: 'NICKNAME', label: 'Apodo' },
+];
 
 export const POSITION_CHOICES = [
   { value: 'ARQ', label: 'Arquero' },
@@ -56,7 +62,14 @@ export function buildCardProfile(
     if (!form.foot) return { error: 'Elige tu pie hábil.' };
     const nickname = (form.nickname ?? '').trim();
     if (nickname && !NICKNAME.test(nickname)) return { error: 'El apodo tiene de 2 a 16 letras.' };
-    Object.assign(payload, { position: form.position, foot: form.foot, nickname: nickname || undefined });
+    const choice = form.name_choice ?? 'FULL';
+    if (choice === 'NICKNAME' && !nickname) return { error: 'Escribe tu apodo para mostrarlo en la carta.' };
+    Object.assign(payload, {
+      position: form.position,
+      foot: form.foot,
+      nickname: nickname || undefined,
+      name_choice: choice,
+    });
   }
   if (roles.includes('COACH')) {
     if (!form.formation) return { error: 'Elige tu formación preferida.' };
@@ -64,4 +77,30 @@ export function buildCardProfile(
     Object.assign(payload, { formation: form.formation, style: form.style });
   }
   return { payload };
+}
+
+const POSITION_CODE: Record<string, string> = {
+  Arquero: 'ARQ',
+  Defensa: 'DEF',
+  Mediocampista: 'MED',
+  Delantero: 'DEL',
+};
+
+/** Para editar la ficha (Sprint 35): lo que el usuario ya tiene guardado. */
+export function profileFromUser(u: {
+  position: string | null;
+  preferred_foot?: string | null;
+  card_nickname?: string | null;
+  card_name_choice?: string | null;
+  coach_formation?: string | null;
+  coach_style?: string | null;
+}): CardProfilePayload {
+  return {
+    position: u.position ? POSITION_CODE[u.position] : undefined,
+    foot: u.preferred_foot ?? undefined,
+    nickname: u.card_nickname ?? undefined,
+    name_choice: u.card_name_choice === 'NICKNAME' ? 'NICKNAME' : 'FULL',
+    formation: u.coach_formation ?? undefined,
+    style: u.coach_style ?? undefined,
+  };
 }

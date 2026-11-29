@@ -25,6 +25,7 @@ class ContractTermsBody(StrictModel):
     cancellation_notice_hours: int = Field(ge=0, le=999)
     foul_caller_note: str | None = Field(default=None, max_length=120)
     extra_rules: str | None = Field(default=None, max_length=300)
+    players_per_side: int | None = Field(default=None, ge=2, le=11)  # Sprint 35
 
 
 class ProposalBody(StrictModel):
@@ -60,6 +61,7 @@ class ContractTermsOut(BaseModel):
     cancellation_notice_hours: int
     foul_caller_note: str | None
     extra_rules: str | None
+    players_per_side: int | None = None
 
 
 class VersionOut(BaseModel):

@@ -110,7 +110,7 @@ export function faceFromPlayer(p: PlayerCard): CardFaceData {
     position: shortPosition(p.position),
     crest: team ? initials(team.name) : '—',
     tier: p.card.display_tier,
-    name: p.display_name,
+    name: p.card_name ?? p.display_name, // Sprint 35: nombre completo o apodo
     stats: attributeStats(p.card.attributes), // el frente lleva los atributos (Sprint 30)
   };
 }

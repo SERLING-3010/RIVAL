@@ -4,6 +4,8 @@ Toda acción bloquea la fila del contrato (FOR UPDATE). Proponer crea una versi�
 quien propone; la versión firmada sigue vigente hasta que el rival firme el cambio.
 """
 
+from dataclasses import replace
+
 from sqlalchemy import func, select
 
 from app.domain import launch_rules
@@ -27,8 +29,8 @@ _ENTITY = "match_contract"
 
 
 def create_from_offer(ctx: ServiceContext, request: MatchRequest, offer: MatchOffer, actor_id: int) -> MatchContract:
-    terms = default_terms(offer.proposed_start, RefereeMode(offer.referee_mode), PlaceKind(offer.place_kind),
-                          offer.place_note)
+    terms = replace(default_terms(offer.proposed_start, RefereeMode(offer.referee_mode), PlaceKind(offer.place_kind),
+                                  offer.place_note), players_per_side=request.players_per_side)  # Sprint 35
     return create_contract(ctx, MatchContract(request_id=request.id, offer_id=offer.id, host_team_id=request.team_id,
                                               guest_team_id=offer.team_id, sport_code=request.sport_code,
                                               modality_code=request.modality_code), terms, actor_id)

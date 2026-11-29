@@ -75,6 +75,7 @@ export function contractActions(contract: Contract, now: Date = new Date()): Con
 /** Lista legible de condiciones para mostrar en la pantalla del contrato. */
 export function describeTerms(terms: ContractTerms, hostName: string, guestName: string): string[] {
   const lines = [
+    `Jugadores por lado: ${terms.players_per_side ? `${terms.players_per_side} vs ${terms.players_per_side}` : 'los de la modalidad'}`,
     `Duración: ${terms.duration_minutes} min`,
     `Uniformes: ${hostName} ${terms.host_kit_color}, ${guestName} ${terms.guest_kit_color}`,
     `Cambios: ${terms.substitutions === null ? 'ilimitados' : terms.substitutions}`,

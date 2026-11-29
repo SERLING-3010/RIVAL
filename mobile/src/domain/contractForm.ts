@@ -20,6 +20,7 @@ export interface ContractForm {
   notice: string;
   foulCaller: string;
   extraRules: string;
+  perSide: string; // Sprint 35: vacío = el de la modalidad
   note: string;
 }
 
@@ -38,6 +39,7 @@ export function formFromTerms(terms: ContractTerms): ContractForm {
     notice: String(terms.cancellation_notice_hours),
     foulCaller: terms.foul_caller_note ?? '',
     extraRules: terms.extra_rules ?? '',
+    perSide: terms.players_per_side ? String(terms.players_per_side) : '',
     note: '',
   };
 }
@@ -58,6 +60,10 @@ export function termsFromForm(form: ContractForm, now: Date): FormResult {
   const subs = form.substitutions.trim() === '' ? null : wholeNumber(form.substitutions);
   if (form.substitutions.trim() !== '' && (subs === null || subs > 30)) {
     return { ok: false, error: 'Los cambios van de 0 a 30; deja vacío para ilimitados.' };
+  }
+  const perSide = form.perSide.trim() === '' ? null : wholeNumber(form.perSide);
+  if (form.perSide.trim() !== '' && (perSide === null || perSide < 2 || perSide > 11)) {
+    return { ok: false, error: 'Los jugadores por lado van de 2 a 11; deja vacío para los de la modalidad.' };
   }
   const notice = wholeNumber(form.notice);
   if (notice === null || notice > 72)
@@ -84,6 +90,7 @@ export function termsFromForm(form: ContractForm, now: Date): FormResult {
       cancellation_notice_hours: notice,
       foul_caller_note: form.referee === 'WITHOUT' ? optional(form.foulCaller) : null,
       extra_rules: optional(form.extraRules),
+      players_per_side: perSide,
     },
   };
 }

@@ -10,6 +10,7 @@ import {
   buildCardProfile,
   FOOT_CHOICES,
   FORMATION_CHOICES,
+  NAME_CHOICES,
   POSITION_CHOICES,
   STYLE_CHOICES,
 } from '../../domain/cardProfileModels';
@@ -23,11 +24,13 @@ import { colors, font } from '../theme';
 interface Props {
   roles: UserRole[];
   onSave: (payload: CardProfilePayload) => Promise<void>;
-  onLogout: () => void;
+  onLogout?: () => void; // al empezar
+  onBack?: () => void; // Sprint 35: al editar la ficha desde la carta
+  initial?: CardProfilePayload;
 }
 
-export function CardProfileScreen({ roles, onSave, onLogout }: Props) {
-  const [form, setForm] = useState<CardProfilePayload>({});
+export function CardProfileScreen({ roles, onSave, onLogout, onBack, initial }: Props) {
+  const [form, setForm] = useState<CardProfilePayload>(initial ?? {});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pick = (key: keyof CardProfilePayload) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -46,7 +49,7 @@ export function CardProfileScreen({ roles, onSave, onLogout }: Props) {
     }
   };
   return (
-    <Screen title="Crea tu ficha">
+    <Screen title={initial ? 'Editar mi ficha' : 'Crea tu ficha'} onBack={onBack}>
       <Text style={styles.meta}>
         Tu ficha es lo principal en RIVAL: sube jugando partidos confirmados, con tu equipo, a préstamo o como
         refuerzo de otros equipos.
@@ -70,6 +73,12 @@ export function CardProfileScreen({ roles, onSave, onLogout }: Props) {
             value={form.nickname ?? ''}
             onChangeText={pick('nickname')}
           />
+          <ChoiceChips
+            label="En tu carta va"
+            choices={NAME_CHOICES}
+            selected={[form.name_choice ?? 'FULL']}
+            onToggle={pick('name_choice')}
+          />
         </>
       ) : null}
       {roles.includes('COACH') ? (
@@ -89,8 +98,12 @@ export function CardProfileScreen({ roles, onSave, onLogout }: Props) {
         </>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <PrimaryButton label="Crear mi ficha" disabled={busy} onPress={() => void save()} />
-      <PrimaryButton label="Cerrar sesión" variant="secondary" onPress={onLogout} />
+      <PrimaryButton
+        label={initial ? 'Guardar cambios' : 'Crear mi ficha'}
+        disabled={busy}
+        onPress={() => void save()}
+      />
+      {onLogout ? <PrimaryButton label="Cerrar sesión" variant="secondary" onPress={onLogout} /> : null}
     </Screen>
   );
 }

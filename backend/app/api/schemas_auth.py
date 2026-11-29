@@ -45,6 +45,7 @@ class CardProfileRequest(StrictModel):
     nickname: str | None = Field(default=None, max_length=20)
     formation: str | None = Field(default=None, max_length=12)
     style: str | None = Field(default=None, max_length=15)
+    name_choice: str = Field(default="FULL", max_length=10)  # Sprint 35: FULL o NICKNAME
 
 
 class UserOut(BaseModel):
@@ -61,6 +62,7 @@ class UserOut(BaseModel):
     card_nickname: str | None = None
     coach_formation: str | None = None
     coach_style: str | None = None
+    card_name_choice: str = "FULL"
     needs_card_profile: bool = False  # debe crear su ficha antes de seguir
 
     @classmethod
@@ -73,6 +75,7 @@ class UserOut(BaseModel):
             needs_terms=needs_terms(user.terms_version),
             preferred_foot=user.preferred_foot, card_nickname=user.card_nickname,
             coach_formation=user.coach_formation, coach_style=user.coach_style,
+            card_name_choice=user.card_name_choice or "FULL",
             needs_card_profile=needs_card_profile({r.role for r in user.roles}, user.position, user.preferred_foot,
                                                   user.coach_formation),
         )

@@ -60,6 +60,7 @@ export type Route =
   | { name: 'guestInvites' }
   | { name: 'coachCard'; userId: number } // Sprint 33
   | { name: 'rateCoach'; contractId: number }
+  | { name: 'editCardProfile' } // Sprint 35
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

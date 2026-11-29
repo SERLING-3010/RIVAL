@@ -4,6 +4,7 @@ from collections.abc import Iterable
 
 from sqlalchemy import select
 
+from app.domain.card_profile_rules import card_name
 from app.domain.errors import NotFoundError
 from app.domain.manager_rules import ACTIVE_TRANSFERS, TransferStatus
 from app.domain.result_rules import ResultStatus
@@ -53,7 +54,8 @@ def player_card(ctx: ServiceContext, _actor: UserAccount, user_id: int) -> Playe
                           matches=s.matches, goals=s.goals, wins=s.wins, draws=s.draws, losses=s.losses,
                           rating_average=average, rating_votes=votes,
                           card=card_queries.face(ctx, user.id, s), nickname=user.card_nickname,
-                          preferred_foot=user.preferred_foot)
+                          preferred_foot=user.preferred_foot,
+                          card_name=card_name(user.display_name, user.card_nickname, user.card_name_choice))
 
 
 def market(ctx: ServiceContext, _actor: UserAccount, sport: str, city: str | None) -> list[MarketItemView]:

@@ -22,6 +22,7 @@ export interface ContractTerms {
   cancellation_notice_hours: number;
   foul_caller_note: string | null;
   extra_rules: string | null;
+  players_per_side?: number | null; // Sprint 35: null = el de la modalidad
 }
 
 export interface ContractVersion {

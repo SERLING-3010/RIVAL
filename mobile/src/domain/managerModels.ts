@@ -20,6 +20,7 @@ export interface PlayerCard {
   rating_average: number | null;
   rating_votes: number;
   card: CardFace; // Sprint 20
+  card_name?: string | null; // Sprint 35: nombre completo o apodo, según eligió
 }
 
 export interface MarketItem {

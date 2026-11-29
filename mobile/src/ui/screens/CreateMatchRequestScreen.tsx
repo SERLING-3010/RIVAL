@@ -4,6 +4,7 @@ import type { FormController, RequestForm } from '../../controllers/useMatchForm
 import { PLACE_LABEL, REFEREE_LABEL, SCOPE_LABEL } from '../../domain/matchLabels';
 import type { PlaceKind, RefereeMode, SearchScope } from '../../domain/matchModels';
 import { placeChoices, refereeChoices } from '../../domain/features';
+import { OTHER, PER_SIDE_CHOICES } from '../../domain/perSide';
 import { ChoiceChips } from '../components/ChoiceChips';
 import { useFeatures } from '../FeaturesContext';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -50,6 +51,20 @@ export function CreateMatchRequestScreen({ controller, isChallenge, onBack }: Pr
           selected={[form.referee]}
           choices={refereeChoices(REFEREES, features).map((r) => ({ value: r, label: REFEREE_LABEL[r] }))}
           onToggle={(v) => handleChange('referee', v as RefereeMode)}
+        />
+      ) : null}
+      <ChoiceChips
+        label="Jugadores por lado"
+        selected={[form.perSide]}
+        choices={PER_SIDE_CHOICES}
+        onToggle={(v) => handleChange('perSide', v)}
+      />
+      {form.perSide === OTHER ? (
+        <TextField
+          label="¿Cuántos por lado? (2 a 11)"
+          value={form.perSideCustom}
+          keyboardType="number-pad"
+          onChangeText={(v) => handleChange('perSideCustom', v)}
         />
       ) : null}
       <ChoiceChips

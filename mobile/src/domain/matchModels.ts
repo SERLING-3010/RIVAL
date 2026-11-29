@@ -67,6 +67,7 @@ export interface MatchRequest {
   distance_band: DistanceBand | null;
   pending_offers: number;
   accepted_offer_id: number | null;
+  players_per_side?: number | null; // Sprint 35
 }
 
 export interface Offer {
@@ -92,6 +93,7 @@ export interface MatchRequestPayload {
   place_kind: PlaceKind;
   place_note: string | null;
   message: string | null;
+  players_per_side: number | null; // Sprint 35: null = el de la modalidad
 }
 
 export interface OfferPayload {

@@ -64,7 +64,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
 }
 
 const styles = StyleSheet.create({
-  face: { padding: 20, gap: 8 },
+  face: { padding: 20, paddingBottom: 56, gap: 8 }, // Sprint 35: la punta de abajo no tapa el texto
   name: { fontSize: 22, fontWeight: '900' },
   small: { fontSize: 11 },
   row: { flexDirection: 'row', gap: 6 },

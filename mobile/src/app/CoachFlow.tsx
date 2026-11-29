@@ -1,8 +1,12 @@
-// Composición del Sprint 33: carta del DT y calificar al DT.
+// Composición de los Sprints 33 y 35: carta del DT, calificar al DT y editar la ficha.
 
 import { useCoachCard, useCoachRating } from '../controllers/useCoach';
+import { profileFromUser } from '../domain/cardProfileModels';
+import { accountApi } from '../services/accountApi';
+import { CardProfileScreen } from '../ui/screens/CardProfileScreen';
 import { CoachCardScreen } from '../ui/screens/CoachCardScreen';
 import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
+import type { Route } from '../controllers/useNavigator';
 import type { MatchCtx } from './MatchFlow';
 
 export function CoachCardRoute({ token, navigator, userId }: MatchCtx & { userId: number }) {
@@ -11,4 +15,26 @@ export function CoachCardRoute({ token, navigator, userId }: MatchCtx & { userId
 
 export function RateCoachRoute({ token, navigator, contractId }: MatchCtx & { contractId: number }) {
   return <RateCoachScreen controller={useCoachRating(token, contractId)} onBack={navigator.goBack} />;
+}
+
+export function EditCardProfileRoute({ token, navigator, user }: MatchCtx) {
+  return (
+    <CardProfileScreen
+      roles={user.roles}
+      initial={profileFromUser(user)}
+      onSave={async (payload) => {
+        await accountApi.saveCardProfile(token, payload);
+        navigator.goBack(); // la carta se vuelve a cargar con los datos nuevos
+      }}
+      onBack={navigator.goBack}
+    />
+  );
+}
+
+/** Las rutas de la carta del DT y de editar la ficha; null si la ruta es de otra pantalla. */
+export function coachRoute(route: Route, ctx: MatchCtx) {
+  if (route.name === 'coachCard') return <CoachCardRoute {...ctx} userId={route.userId} />;
+  if (route.name === 'rateCoach') return <RateCoachRoute {...ctx} contractId={route.contractId} />;
+  if (route.name === 'editCardProfile') return <EditCardProfileRoute {...ctx} />;
+  return null;
 }

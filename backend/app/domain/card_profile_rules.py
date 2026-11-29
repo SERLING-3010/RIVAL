@@ -14,6 +14,7 @@ from app.domain.roles import UserRole
 POSITIONS = {"ARQ": "Arquero", "DEF": "Defensa", "MED": "Mediocampista", "DEL": "Delantero"}
 FEET = ("RIGHT", "LEFT", "BOTH")
 STYLES = ("ATTACKING", "BALANCED", "DEFENSIVE", "COUNTER", "POSSESSION")
+NAME_CHOICES = ("FULL", "NICKNAME")  # Sprint 35: nombre completo o apodo en la carta
 _FORMATION = re.compile(r"^[1-9](-[1-9]){1,4}$")
 _NICKNAME = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,15}$")
 MIN_OUTFIELD, MAX_OUTFIELD = 4, 10  # fútbol 5 a fútbol 11, sin contar al arquero
@@ -58,3 +59,16 @@ def needs_card_profile(roles: set[str], position: str | None, foot: str | None, 
     player = UserRole.PLAYER.value in roles and (position not in POSITIONS.values() or foot is None)
     coach = UserRole.COACH.value in roles and formation is None
     return player or coach
+
+
+def check_name_choice(choice: str, nickname: str | None) -> str:
+    if choice not in NAME_CHOICES:
+        raise DomainError("INVALID_NAME_CHOICE", "Elige si tu carta muestra tu nombre completo o tu apodo.")
+    if choice == "NICKNAME" and not nickname:
+        raise DomainError("NICKNAME_REQUIRED", "Escribe tu apodo para mostrarlo en la carta.")
+    return choice
+
+
+def card_name(display_name: str, nickname: str | None, choice: str | None) -> str:
+    """El nombre que se ve en la carta (Sprint 35)."""
+    return nickname if choice == "NICKNAME" and nickname else display_name

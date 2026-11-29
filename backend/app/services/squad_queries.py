@@ -1,7 +1,7 @@
 """Plantilla del equipo en modo juego (Sprint 22): cartas de todos, titulares y encabezado del equipo.
 
-Solo para miembros: incluye la alineación táctica, que el rival no debe ver. Los titulares salen de
-la alineación guardada del próximo partido; si no hay, se sugiere una por media (marcada como tal).
+Solo para miembros (incluye la alineación táctica). Los titulares salen de la alineación guardada del
+próximo partido; si no hay, se sugiere una por media (marcada como tal).
 """
 
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 
 from app.domain import card_rules, special_cards, tactics_rules
+from app.domain.card_profile_rules import card_name
 from app.domain.result_rules import ResultStatus
 from app.persistence.models_contracts import MatchContract
 from app.persistence.models_identity import UserAccount
@@ -43,7 +44,7 @@ class SquadCardView:
     hat_tricks: int
     badges: int
     attributes: list[AttributeView]  # el frente de la carta (Sprint 30)
-    nickname: str | None = None  # Sprint 32
+    nickname: str | None = None  # Sprint 35: el nombre de la carta (nombre completo o apodo)
 
 
 @dataclass(frozen=True)
@@ -114,16 +115,15 @@ def squad(ctx: ServiceContext, actor: UserAccount, team_id: int) -> SquadView:
     owned = special_card_service.owned(ctx, ids)  # la carta se dibuja con su mejor especial (Sprint 23)
     members = []
     for m in team.memberships:
-        s, (avg, votes) = stats[m.user_id], player_rating_service.summary(ctx, m.user_id)
-        sheet = attribute_service.sheet(ctx, m.user_id, users[m.user_id].position)
+        s, (avg, votes), u = stats[m.user_id], player_rating_service.summary(ctx, m.user_id), users[m.user_id]
+        sheet = attribute_service.sheet(ctx, m.user_id, u.position)
         card_media = sheet.media
         shown = special_cards.best(set(owned[m.user_id])) or card_rules.tier(card_media).name
-        members.append(SquadCardView(m.user_id, users[m.user_id].display_name, users[m.user_id].position, m.role,
-                                     card_media, shown, s.matches, s.goals, s.wins, avg,
-                                     tricks.get(m.user_id, 0),
+        members.append(SquadCardView(m.user_id, u.display_name, u.position, m.role, card_media, shown, s.matches,
+                                     s.goals, s.wins, avg, tricks.get(m.user_id, 0),
                                      sum(1 for b in achievement_queries.for_player(ctx, m.user_id) if b.earned_at),
                                      [AttributeView(a.code, a.value, int(a.progress)) for a in sheet.attributes],
-                                     users[m.user_id].card_nickname))
+                                     card_name(u.display_name, u.card_nickname, u.card_name_choice)))
     members.sort(key=lambda c: (-c.media, c.display_name))
     per_side = ctx.catalog.players_per_side(team.sport_code, team.modality_code) or len(members)
     tactic = _saved_tactic(ctx, team.id)

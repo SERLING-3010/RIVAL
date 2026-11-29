@@ -21,6 +21,7 @@ from app.persistence.models_matchday import CallUp, MatchCheckIn
 from app.persistence.models_results import MatchResult
 from app.persistence.models_teams import Team
 from app.services.context import ServiceContext
+from app.services.contract_queries import get_version, terms_of
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,9 @@ def _facts(ctx: ServiceContext, mc: MatchCoach, contract: MatchContract, result:
     lineup = set(ctx.db.scalars(select(MatchAppearance.user_id).where(
         MatchAppearance.contract_id == contract.id, MatchAppearance.team_id == mc.team_id)))
     team = ctx.db.get(Team, mc.team_id)
-    per_side = ctx.catalog.players_per_side(team.sport_code, team.modality_code) if team else None
+    signed = contract.signed_version_id
+    agreed = terms_of(get_version(ctx, signed)).players_per_side if signed else None  # Sprint 35
+    per_side = agreed or (ctx.catalog.players_per_side(team.sport_code, team.modality_code) if team else None)
     checked = ctx.db.scalar(select(func.count()).select_from(MatchCheckIn).where(
         MatchCheckIn.contract_id == contract.id, MatchCheckIn.user_id.in_(lineup))) or 0
     lea = ctx.db.scalar(select(CoachRating.stars).where(CoachRating.contract_id == contract.id,

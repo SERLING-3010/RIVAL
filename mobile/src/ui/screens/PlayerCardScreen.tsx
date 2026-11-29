@@ -26,9 +26,10 @@ interface Props {
   onBadges: (userId: number, name: string) => void;
   onBack: () => void;
   newCard: NewCardController; // Sprint 23: «¡Nueva carta!» solo en la ficha propia
+  onEditProfile?: () => void; // Sprint 35: solo en la ficha propia
 }
 
-export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCard }: Props) {
+export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCard, onEditProfile }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
       <StateView state={controller.state} onRetry={controller.handleReload}>
@@ -43,6 +44,9 @@ export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCa
             ) : null}
             <PlayerCardFoil player={card} />
             <Text style={styles.hint}>Toca la carta para ver la ficha completa.</Text>
+            {onEditProfile ? (
+              <PrimaryButton label="Editar mi ficha" variant="secondary" onPress={onEditProfile} />
+            ) : null}
             <AttributeProgress
               kind={card.card.attribute_kind}
               attributes={card.card.attributes}

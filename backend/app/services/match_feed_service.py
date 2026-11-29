@@ -37,7 +37,7 @@ def viewer_distances(ctx: ServiceContext, viewer: Team) -> dict[str, float]:
 
 def is_visible_to(request: MatchRequest, owner: Team, viewer: Team, distances: dict[str, float]) -> bool:
     """¿Puede `viewer` ver (y por tanto ofertar a) esta búsqueda?"""
-    if owner.id == viewer.id or (request.sport_code, request.modality_code) != (viewer.sport_code, viewer.modality_code):
+    if owner.id == viewer.id or request.sport_code != viewer.sport_code:  # Sprint 35: cada búsqueda fija su cantidad
         return False
     if request.target_team_id is not None:
         return request.target_team_id == viewer.id
@@ -58,7 +58,7 @@ def open_requests_for(
         select(MatchRequest, Team).join(Team, Team.id == MatchRequest.team_id).where(
             MatchRequest.status == RequestStatus.OPEN, MatchRequest.window_end > ctx.clock.now(),
             MatchRequest.team_id != viewer.id, MatchRequest.sport_code == viewer.sport_code,
-            MatchRequest.modality_code == viewer.modality_code, Team.status == "ACTIVE",
+            Team.status == "ACTIVE",
             or_(
                 MatchRequest.target_team_id == viewer.id,
                 and_(MatchRequest.target_team_id.is_(None), Team.city_key == viewer.city_key,

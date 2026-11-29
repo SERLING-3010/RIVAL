@@ -3,6 +3,7 @@ import { Alert, StyleSheet, Text } from 'react-native';
 import type { MyRequestsController } from '../../controllers/useMatches';
 import { formatLocal } from '../../domain/dateTime';
 import { PLACE_LABEL, REFEREE_LABEL, REQUEST_STATUS_LABEL, SCOPE_LABEL } from '../../domain/matchLabels';
+import { perSideLabel } from '../../domain/perSide';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Screen } from '../components/Screen';
@@ -36,7 +37,7 @@ export function MatchRequestsScreen({ controller, isAdmin, onCreate, onOpenOffer
             <Card
               key={request.id}
               title={`${formatLocal(request.window_start)} → ${formatLocal(request.window_end)}`}
-              subtitle={`${request.target_team_id ? 'Reto directo' : SCOPE_LABEL[request.scope]} · ${REFEREE_LABEL[request.referee_mode]} · ${PLACE_LABEL[request.place_kind]}`}
+              subtitle={`${request.target_team_id ? 'Reto directo' : SCOPE_LABEL[request.scope]} · ${perSideLabel(request.players_per_side) ?? request.team.modality_code} · ${REFEREE_LABEL[request.referee_mode]} · ${PLACE_LABEL[request.place_kind]}`}
               badge={REQUEST_STATUS_LABEL[request.status]}
             >
               <Text style={styles.meta}>{request.pending_offers} oferta(s) pendiente(s)</Text>

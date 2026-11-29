@@ -21,6 +21,7 @@ export interface SquadCard {
   hat_tricks: number;
   badges: number;
   attributes: Attribute[]; // Sprint 30: el frente de la carta
+  nickname?: string | null; // Sprint 35: el nombre de la carta (nombre completo o apodo)
 }
 
 export interface Starter {
@@ -124,7 +125,7 @@ export function squadFace(c: SquadCard, teamName: string): CardFaceData {
       media: c.media,
       position: c.position,
       tier: c.tier,
-      name: c.display_name,
+      name: c.nickname ?? c.display_name,
       matches: c.matches,
       wins: c.wins,
       goals: c.goals,

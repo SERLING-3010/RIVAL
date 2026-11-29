@@ -3,8 +3,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Polygon, Text as SvgText } from 'react-native-svg';
 
+import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
 import { compareAxes } from '../../domain/squadModels';
+import { CardFront } from './CardFront';
+import { ScaledCard } from './ScaledCard';
 
 const A = '#2BD46B';
 const B = '#FF7A33';
@@ -25,12 +28,13 @@ export function CompareView({ pair }: { pair: [PlayerCard, PlayerCard] }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.heads}>
-        <Text style={[styles.head, { borderColor: A }]}>
-          <Text style={{ color: A }}>{a.card.media}</Text> {a.display_name}
-        </Text>
-        <Text style={[styles.head, { borderColor: B }]}>
-          <Text style={{ color: B }}>{b.card.media}</Text> {b.display_name}
-        </Text>
+        {[a, b].map((p, i) => (
+          <View key={p.user_id} style={[styles.head, { borderColor: i === 0 ? A : B }]}>
+            <ScaledCard width={130}>
+              <CardFront face={faceFromPlayer(p)} />
+            </ScaledCard>
+          </View>
+        ))}
       </View>
       <Svg width={340} height={250} accessibilityLabel="Hexágono de comparación en seis datos">
         {[1, 0.66, 0.33].map((f) => (
@@ -81,12 +85,10 @@ const styles = StyleSheet.create({
   heads: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
   head: {
     flex: 1,
-    color: '#EAF5EE',
-    fontSize: 14,
-    fontWeight: '800',
+    alignItems: 'center',
     borderWidth: 2,
     borderRadius: 12,
-    padding: 10,
+    padding: 8,
     backgroundColor: '#0E2217',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'stretch' },

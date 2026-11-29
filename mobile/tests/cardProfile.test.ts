@@ -10,7 +10,7 @@ test('el jugador necesita posición y pie; el apodo es opcional', () => {
   assert.deepEqual(buildCardProfile(['PLAYER'], {}), { error: 'Elige tu posición.' });
   assert.deepEqual(buildCardProfile(['PLAYER'], { position: 'DEL' }), { error: 'Elige tu pie hábil.' });
   assert.deepEqual(buildCardProfile(['PLAYER'], { position: 'DEL', foot: 'LEFT', nickname: ' Toro ' }), {
-    payload: { position: 'DEL', foot: 'LEFT', nickname: 'Toro' },
+    payload: { position: 'DEL', foot: 'LEFT', nickname: 'Toro', name_choice: 'FULL' },
   });
   assert.deepEqual(buildCardProfile(['PLAYER'], { position: 'DEL', foot: 'LEFT', nickname: '9' }), {
     error: 'El apodo tiene de 2 a 16 letras.',
@@ -28,7 +28,16 @@ test('el DT necesita formación y estilo; con los dos roles, todo', () => {
       formation: '4-4-2',
       style: 'COUNTER',
     }),
-    { payload: { position: 'MED', foot: 'BOTH', nickname: undefined, formation: '4-4-2', style: 'COUNTER' } },
+    {
+      payload: {
+        position: 'MED',
+        foot: 'BOTH',
+        nickname: undefined,
+        name_choice: 'FULL',
+        formation: '4-4-2',
+        style: 'COUNTER',
+      },
+    },
   );
 });
 
@@ -45,4 +54,27 @@ test('los refuerzos abiertos no se pueden volver a invitar', () => {
   const list = [g(1, 7, 'INVITED'), g(2, 8, 'DECLINED'), g(3, 9, 'ACTIVE')];
   assert.equal(openGuests(list).length, 2);
   assert.deepEqual([...invitedIds(list)].sort(), [7, 9]);
+});
+
+test('el apodo en la carta pide escribir el apodo; editar parte de lo guardado (Sprint 35)', async () => {
+  const { profileFromUser } = await import('../src/domain/cardProfileModels.ts');
+  assert.deepEqual(buildCardProfile(['PLAYER'], { position: 'DEL', foot: 'LEFT', name_choice: 'NICKNAME' }), {
+    error: 'Escribe tu apodo para mostrarlo en la carta.',
+  });
+  assert.deepEqual(
+    profileFromUser({
+      position: 'Delantero',
+      preferred_foot: 'LEFT',
+      card_nickname: 'Toro',
+      card_name_choice: 'NICKNAME',
+    }),
+    {
+      position: 'DEL',
+      foot: 'LEFT',
+      nickname: 'Toro',
+      name_choice: 'NICKNAME',
+      formation: undefined,
+      style: undefined,
+    },
+  );
 });
