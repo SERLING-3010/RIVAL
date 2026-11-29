@@ -47,7 +47,7 @@
 | Verificación | Resultado |
 | --- | --- |
 | `pytest` en SQLite | 404 aprobadas, 10 omitidas (las de PostgreSQL) |
-| `pytest` completo en PostgreSQL 16 local | POR VERIFICAR |
+| `pytest` completo en PostgreSQL 16 local | 414 aprobadas, 0 omitidas |
 | `tsc --noEmit` | 0 errores |
 | Pruebas de la app (`node --test` / `jest`) | 78 / 92 aprobadas |
 | En el iPhone | POR VERIFICAR |
