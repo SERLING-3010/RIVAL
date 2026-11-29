@@ -52,7 +52,8 @@ def player_card(ctx: ServiceContext, _actor: UserAccount, user_id: int) -> Playe
                           sports=sorted(x.sport_code for x in user.sports), teams=[summary(t) for t in teams],
                           matches=s.matches, goals=s.goals, wins=s.wins, draws=s.draws, losses=s.losses,
                           rating_average=average, rating_votes=votes,
-                          card=card_queries.face(ctx, user.id, s))
+                          card=card_queries.face(ctx, user.id, s), nickname=user.card_nickname,
+                          preferred_foot=user.preferred_foot)
 
 
 def market(ctx: ServiceContext, _actor: UserAccount, sport: str, city: str | None) -> list[MarketItemView]:

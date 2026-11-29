@@ -11,8 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     routes_account, routes_achievements, routes_auth, routes_chat, routes_checkin, routes_contracts, routes_cup,
-    routes_goal_claims, routes_health, routes_league_matches, routes_leagues, routes_loans, routes_manager,
-    routes_matchday, routes_matches, routes_moderation, routes_pending, routes_push, routes_scouting,
+    routes_goal_claims, routes_guests, routes_health, routes_league_matches, routes_leagues, routes_loans,
+    routes_manager, routes_matchday, routes_matches, routes_moderation, routes_pending, routes_push, routes_scouting,
     routes_squad, routes_suggestions, routes_tactics, routes_teams, routes_venues,
 )
 from app.api.dependencies import IpLimits, venues_on
@@ -83,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_pending.router)
     app.include_router(routes_moderation.router)
     app.include_router(routes_loans.router)
+    app.include_router(routes_guests.router)  # Sprint 32
     app.include_router(routes_chat.router)
     app.include_router(routes_checkin.router)
     app.include_router(routes_cup.router)

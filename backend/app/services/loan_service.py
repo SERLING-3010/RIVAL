@@ -17,6 +17,7 @@ from app.domain.matchday_rules import check_before_kickoff
 from app.domain.roles import TeamRole
 from app.domain.team_rules import resolve_admin
 from app.persistence.models_contracts import MatchContract
+from app.persistence.models_guests import MatchGuest
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import PlayerLoan
 from app.persistence.models_teams import Team
@@ -115,5 +116,9 @@ def cancel(ctx: ServiceContext, actor: UserAccount, loan_id: int) -> PlayerLoan:
 
 
 def active_players(ctx: ServiceContext, contract_id: int, team_id: int) -> set[int]:
-    return set(ctx.db.scalars(select(PlayerLoan.player_id).where(
+    """Quienes juegan este partido con el equipo sin ser miembros: préstamos y, desde el Sprint 32, refuerzos."""
+    loans = set(ctx.db.scalars(select(PlayerLoan.player_id).where(
         PlayerLoan.contract_id == contract_id, PlayerLoan.to_team_id == team_id, PlayerLoan.status == LoanStatus.ACTIVE)))
+    guests = set(ctx.db.scalars(select(MatchGuest.user_id).where(
+        MatchGuest.contract_id == contract_id, MatchGuest.team_id == team_id, MatchGuest.status == "ACTIVE")))
+    return loans | guests

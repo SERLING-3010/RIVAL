@@ -8,6 +8,7 @@ from app.domain.contract_rules import ContractStatus
 from app.domain.matchday_rules import RATING_WINDOW
 from app.domain.result_rules import ResultStatus
 from app.persistence.models_contracts import MatchContract
+from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_league_matches import RefereeAssignment
 from app.persistence.models_leagues import League, LeagueReferee, LeagueStaff, LeagueTeam
@@ -131,9 +132,11 @@ def leagues(ctx: ServiceContext, actor: UserAccount) -> list[Row]:
 
 def ratings(ctx: ServiceContext, actor: UserAccount, member_teams: list[Team]) -> list[Row]:
     ids, since, rows = [t.id for t in member_teams], ctx.clock.now() - RATING_WINDOW, []
+    played = select(MatchAppearance.contract_id).where(MatchAppearance.user_id == actor.id)  # préstamos y refuerzos
     for c in ctx.db.scalars(select(MatchContract).where(
             MatchContract.signed_version_id.is_not(None),
-            or_(MatchContract.host_team_id.in_(ids), MatchContract.guest_team_id.in_(ids)))):
+            or_(MatchContract.host_team_id.in_(ids), MatchContract.guest_team_id.in_(ids),
+                MatchContract.id.in_(played)))):
         result = get_result(ctx, c.id)
         if result is None or result.status != ResultStatus.CONFIRMED or _kickoff(ctx, c) < since:
             continue

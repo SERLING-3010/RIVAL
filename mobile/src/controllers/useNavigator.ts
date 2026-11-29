@@ -56,6 +56,8 @@ export type Route =
   | { name: 'blockedTeams'; teamId: number }
   | { name: 'loanRequest'; contractId: number; teamId: number; rivalId: number }
   | { name: 'loans' }
+  | { name: 'contractGuests'; contractId: number; sport: string; city: string } // Sprint 32
+  | { name: 'guestInvites' }
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

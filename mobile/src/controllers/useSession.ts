@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { toAppError } from '../domain/appError';
+import type { CardProfilePayload } from '../domain/cardProfileModels';
 import type { RegisterPayload, SessionResponse, User } from '../domain/models';
 import { accountApi } from '../services/accountApi';
 import { authApi } from '../services/authApi';
@@ -21,6 +22,7 @@ export interface Session {
   handleLogin: (email: string, password: string) => Promise<void>;
   handleLogout: () => Promise<void>;
   handleAcceptTerms: (version: string) => Promise<void>; // Sprint 27
+  handleSaveCardProfile: (payload: CardProfilePayload) => Promise<void>; // Sprint 32
   handleAccountDeleted: () => Promise<void>;
 }
 
@@ -102,6 +104,13 @@ export function useSession(): Session {
     [token],
   );
 
+  const handleSaveCardProfile = useCallback(
+    async (payload: CardProfilePayload) => {
+      if (token) setUser(await accountApi.saveCardProfile(token, payload));
+    },
+    [token],
+  );
+
   // La cuenta ya no existe en el servidor: solo se limpia el teléfono.
   const handleAccountDeleted = useCallback(async () => {
     await clearToken().catch(() => undefined);
@@ -118,6 +127,7 @@ export function useSession(): Session {
     handleLogin,
     handleLogout,
     handleAcceptTerms,
+    handleSaveCardProfile,
     handleAccountDeleted,
   };
 }

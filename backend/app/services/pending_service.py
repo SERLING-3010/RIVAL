@@ -12,7 +12,7 @@ from sqlalchemy import select
 from app.domain.team_rules import is_matchday_staff, resolve_admin
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_teams import Team, TeamMembership
-from app.services import goal_claim_service, loan_queries, pending_match_sources
+from app.services import goal_claim_service, guest_service, loan_queries, pending_match_sources
 from app.services import pending_sources as sources
 from app.services.context import ServiceContext
 from app.services.team_service import member_views
@@ -52,6 +52,8 @@ def pending(ctx: ServiceContext, actor: UserAccount) -> list[PendingItem]:
         + [("LOAN_PLAYER" if loan.status == "PENDING_PLAYER" else "LOAN_OWNER",
             f"Préstamo: {loan.player_name} para {loan.to_team}", "Acepta o rechaza el préstamo para un partido.",
             "loans", loan.id, loan.kickoff_at) for loan in loan_queries.awaiting_me(ctx, actor)]
+        + [("GUEST_INVITE", f"Refuerzo: {g.team} te invita a un partido", "Acepta o rechaza jugar ese partido.",
+            "guests", g.id, g.kickoff_at) for g in guest_service.mine(ctx, actor) if g.status == "INVITED"]
     )
     items = [PendingItem(*r) for r in raw]
     far = datetime.max.replace(tzinfo=ctx.clock.now().tzinfo)

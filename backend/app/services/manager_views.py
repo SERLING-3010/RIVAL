@@ -84,6 +84,8 @@ class PlayerCardView:
     rating_average: float | None  # promedio de valoraciones de compañeros (Sprint 10)
     rating_votes: int
     card: CardFaceView
+    nickname: str | None = None  # Sprint 32: el apodo que se muestra en la carta
+    preferred_foot: str | None = None
 
 
 @dataclass(frozen=True)

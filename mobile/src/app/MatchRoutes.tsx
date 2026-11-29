@@ -6,7 +6,15 @@ import type { Route } from '../controllers/useNavigator';
 import { Activity, ContractDetail, Contracts, ProposeContract } from './ContractFlow';
 import { CreateLeague, CupRoute, LeagueDetail, Leagues, RefereeMatches, Season } from './LeagueFlow';
 import { Badges, Lineup, Manager, Market, PlayerCardRoute, SquadRoute, TransferOffers } from './ManagerFlow';
-import { CheckIn, LoanRequest, MatchChat, MyLoans, Tactics } from './LoansFlow';
+import {
+  CheckIn,
+  ContractGuests,
+  LoanRequest,
+  MatchChat,
+  MyGuestInvites,
+  MyLoans,
+  Tactics,
+} from './LoansFlow';
 import { CallUp, MyCallUps, RateTeammates } from './MatchdayFlow';
 import type { MatchCtx } from './MatchFlow';
 import { BlockedTeams, Moderation, MySanctions, Report } from './ModerationFlow';
@@ -112,6 +120,10 @@ export function renderMatchRoute(route: Route, ctx: MatchCtx): ReactNode | null 
       );
     case 'loans':
       return <MyLoans {...ctx} />;
+    case 'contractGuests':
+      return <ContractGuests {...ctx} contractId={route.contractId} sport={route.sport} city={route.city} />;
+    case 'guestInvites':
+      return <MyGuestInvites {...ctx} />;
     case 'chat':
       return <MatchChat {...ctx} contractId={route.contractId} />;
     case 'checkIn':

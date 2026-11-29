@@ -22,7 +22,6 @@ interface Props {
 
 export function RegisterScreen({ controller, catalog, onRetryCatalog, onBack, onOpenLegal }: Props) {
   const { form, errors } = controller;
-  const plays = form.role === 'PLAYER' || form.role === 'COACH';
   return (
     <Screen title={`Registro: ${roleTitle(form.role)}`} onBack={onBack}>
       <TextField
@@ -79,13 +78,6 @@ export function RegisterScreen({ controller, catalog, onRetryCatalog, onBack, on
         hint="Solo se muestra tu barrio, nunca tu ubicación exacta."
         onChangeText={(v) => controller.handleChange('neighborhood', v)}
       />
-      {plays ? (
-        <TextField
-          label="Posición (opcional)"
-          value={form.position}
-          onChangeText={(v) => controller.handleChange('position', v)}
-        />
-      ) : null}
       <TermsCheck
         checked={form.acceptTerms}
         error={errors.acceptTerms}

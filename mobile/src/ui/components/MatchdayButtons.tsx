@@ -10,6 +10,7 @@ export interface MatchdayHandlers {
   onCallUp: (contract: Contract) => void;
   onRate: (contract: Contract) => void;
   onLoan: (contract: Contract) => void;
+  onGuests: (contract: Contract) => void; // Sprint 32: agentes libres como refuerzo
 }
 
 interface Props {
@@ -47,9 +48,16 @@ export function MatchdayButtons({ contract, handlers }: Props) {
           onPress={() => handlers.onLoan(contract)}
         />
       ) : null}
+      {contract.is_admin && !contract.result ? (
+        <PrimaryButton
+          label="Refuerzos (agentes libres)"
+          variant="secondary"
+          onPress={() => handlers.onGuests(contract)}
+        />
+      ) : null}
       {contract.result?.status === 'CONFIRMED' ? (
         <PrimaryButton
-          label="Valorar compañeros"
+          label="Calificar compañero"
           variant="secondary"
           onPress={() => handlers.onRate(contract)}
         />

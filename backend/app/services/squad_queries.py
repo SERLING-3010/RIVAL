@@ -43,6 +43,7 @@ class SquadCardView:
     hat_tricks: int
     badges: int
     attributes: list[AttributeView]  # el frente de la carta (Sprint 30)
+    nickname: str | None = None  # Sprint 32
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,8 @@ def squad(ctx: ServiceContext, actor: UserAccount, team_id: int) -> SquadView:
                                      card_media, shown, s.matches, s.goals, s.wins, avg,
                                      tricks.get(m.user_id, 0),
                                      sum(1 for b in achievement_queries.for_player(ctx, m.user_id) if b.earned_at),
-                                     [AttributeView(a.code, a.value, int(a.progress)) for a in sheet.attributes]))
+                                     [AttributeView(a.code, a.value, int(a.progress)) for a in sheet.attributes],
+                                     users[m.user_id].card_nickname))
     members.sort(key=lambda c: (-c.media, c.display_name))
     per_side = ctx.catalog.players_per_side(team.sport_code, team.modality_code) or len(members)
     tactic = _saved_tactic(ctx, team.id)

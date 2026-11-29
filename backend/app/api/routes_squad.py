@@ -28,6 +28,7 @@ class SquadCardOut(BaseModel):
     hat_tricks: int
     badges: int
     attributes: list[AttributeOut]
+    nickname: str | None = None
 
 
 class StarterOut(BaseModel):

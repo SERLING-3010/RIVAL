@@ -25,6 +25,11 @@ export interface User {
   neighborhood: string;
   position: string | null;
   needs_terms?: boolean; // Sprint 27: debe aceptar la versión vigente
+  needs_card_profile?: boolean; // Sprint 32: debe crear su ficha
+  preferred_foot?: string | null;
+  card_nickname?: string | null;
+  coach_formation?: string | null;
+  coach_style?: string | null;
 }
 
 export interface SessionResponse {

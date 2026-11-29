@@ -19,6 +19,7 @@ const matchday = () => ({
   onCallUp: jest.fn(),
   onRate: jest.fn(),
   onLoan: jest.fn(),
+  onGuests: jest.fn(),
 });
 
 describe('ContractScreen', () => {

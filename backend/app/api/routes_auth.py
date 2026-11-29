@@ -5,10 +5,11 @@ from dataclasses import asdict
 from fastapi import APIRouter, Request, Response
 
 from app.api.dependencies import ClientKeyDep, CtxDep, IpLimitsDep, LimiterDep, TokenDep, UserDep
-from app.api.schemas_auth import AddRoleRequest, LoginRequest, RegisterRequest, SessionOut, UserOut
+from app.api.schemas_auth import (AddRoleRequest, CardProfileRequest, LoginRequest, RegisterRequest, SessionOut,
+                                  UserOut)
 from app.domain import launch_rules
 from app.domain.errors import AuthenticationError, RateLimitedError
-from app.services import auth_service, security_service
+from app.services import auth_service, card_profile_service, security_service
 from app.services.inputs import RegisterInput
 
 router = APIRouter(prefix="/api/v1")
@@ -67,3 +68,10 @@ def me(user: UserDep) -> UserOut:
 def add_role(body: AddRoleRequest, ctx: CtxDep, user: UserDep) -> UserOut:
     launch_rules.check_role(ctx.features, body.role)  # Sprint 29
     return UserOut.from_account(auth_service.add_role(ctx, user, body.role, body.sports))
+
+
+@router.post("/me/card-profile")
+def save_card_profile(body: CardProfileRequest, ctx: CtxDep, user: UserDep) -> UserOut:
+    """Sprint 32: crear o editar los datos de la ficha (lámina) del jugador o del DT."""
+    data = card_profile_service.CardProfileInput(**body.model_dump())
+    return UserOut.from_account(card_profile_service.save(ctx, user, data))

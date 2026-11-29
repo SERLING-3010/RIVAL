@@ -87,6 +87,8 @@ class PlayerCardOut(BaseModel):
     rating_average: float | None
     rating_votes: int
     card: CardFaceOut
+    nickname: str | None = None
+    preferred_foot: str | None = None
 
 
 class MarketItemOut(BaseModel):

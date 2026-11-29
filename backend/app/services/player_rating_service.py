@@ -43,7 +43,10 @@ def _context(
 ) -> tuple[MatchContract, Team, list[int], datetime]:
     contract = load_contract(ctx, contract_id, lock=lock)
     teams = side_teams(ctx, contract)
-    team: Team = teams[member_side(teams, actor)]
+    guest_team = ctx.db.scalar(select(MatchAppearance.team_id).where(  # Sprint 32: préstamos y refuerzos
+        MatchAppearance.contract_id == contract.id, MatchAppearance.user_id == actor.id))
+    by_id = {t.id: t for t in teams.values()}
+    team: Team = by_id[guest_team] if guest_team in by_id else teams[member_side(teams, actor)]
     result = get_result(ctx, contract.id)
     if result is None or result.status != ResultStatus.CONFIRMED or contract.signed_version_id is None:
         raise ConflictError("RESULT_NOT_CONFIRMED", "Se califica cuando el resultado está confirmado.")

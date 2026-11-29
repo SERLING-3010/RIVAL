@@ -15,6 +15,10 @@ export function matchdayHandlers(navigator: Navigator): MatchdayHandlers {
     onCallUp: (c) =>
       navigator.push({ name: 'callup', contractId: c.id, teamId: myTeamId(c), isAdmin: c.is_staff }),
     onRate: (c) => navigator.push({ name: 'rate', contractId: c.id }),
+    onGuests: (c) => {
+      const mine = c.my_side === 'HOST' ? c.host : c.guest;
+      navigator.push({ name: 'contractGuests', contractId: c.id, sport: mine.sport_code, city: mine.city });
+    },
     onLoan: (c) =>
       navigator.push({ name: 'loanRequest', contractId: c.id, teamId: myTeamId(c), rivalId: rivalTeamId(c) }),
   };

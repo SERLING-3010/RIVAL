@@ -26,6 +26,11 @@ class UserAccount(Base):
     terms_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     deleted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    # Sprint 32: datos de la ficha. Jugador: pie hábil y apodo para la carta. DT: formación y estilo.
+    preferred_foot: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    card_nickname: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    coach_formation: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    coach_style: Mapped[str | None] = mapped_column(String(15), nullable=True)
 
     roles: Mapped[list["UserRoleRow"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", lazy="selectin"

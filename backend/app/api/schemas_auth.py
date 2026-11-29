@@ -4,6 +4,7 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.card_profile_rules import needs_card_profile
 from app.domain.legal_rules import needs_terms
 from app.domain.roles import UserRole
 from app.persistence.models_identity import UserAccount
@@ -36,6 +37,16 @@ class AddRoleRequest(StrictModel):
     sports: list[str] = Field(min_length=1, max_length=10)
 
 
+class CardProfileRequest(StrictModel):
+    """Sprint 32: el jugador manda posición, pie y apodo; el DT, formación y estilo."""
+
+    position: str | None = Field(default=None, max_length=3)
+    foot: str | None = Field(default=None, max_length=10)
+    nickname: str | None = Field(default=None, max_length=20)
+    formation: str | None = Field(default=None, max_length=12)
+    style: str | None = Field(default=None, max_length=15)
+
+
 class UserOut(BaseModel):
     id: int
     email: str
@@ -46,6 +57,11 @@ class UserOut(BaseModel):
     neighborhood: str
     position: str | None
     needs_terms: bool = False  # Sprint 27: debe aceptar la versión vigente antes de seguir
+    preferred_foot: str | None = None  # Sprint 32: datos de la ficha
+    card_nickname: str | None = None
+    coach_formation: str | None = None
+    coach_style: str | None = None
+    needs_card_profile: bool = False  # debe crear su ficha antes de seguir
 
     @classmethod
     def from_account(cls, user: UserAccount) -> "UserOut":
@@ -55,6 +71,10 @@ class UserOut(BaseModel):
             sports=sorted(s.sport_code for s in user.sports),
             city=user.city, neighborhood=user.neighborhood, position=user.position,
             needs_terms=needs_terms(user.terms_version),
+            preferred_foot=user.preferred_foot, card_nickname=user.card_nickname,
+            coach_formation=user.coach_formation, coach_style=user.coach_style,
+            needs_card_profile=needs_card_profile({r.role for r in user.roles}, user.position, user.preferred_foot,
+                                                  user.coach_formation),
         )
 
 
