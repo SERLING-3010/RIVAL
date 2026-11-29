@@ -42,7 +42,8 @@ describe('SquadScreen', () => {
       />,
     );
     await fireEvent.press(screen.getByText('Jugadores (3)'));
-    expect(screen.getAllByText('12 MP').length).toBeGreaterThan(0); // frente y reverso
+    expect(screen.getAllByText('MP').length).toBeGreaterThan(0); // reverso: número y sigla en columnas
+    expect(screen.getAllByText('12').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByText('Comparar'));
     await fireEvent.press(screen.getByText('66 Luis Ruiz'));
     expect(c.handlePick).toHaveBeenCalledWith(2);

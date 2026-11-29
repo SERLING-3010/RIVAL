@@ -1,6 +1,6 @@
 // Reverso de la carta pequeña: misma lámina que el frente, con posición, partidos, goles, victorias y nivel.
 
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { TIERS } from '../../domain/cardTiers';
 import type { SquadCard } from '../../domain/squadModels';
@@ -15,15 +15,16 @@ export function MiniCardBack({ card }: { card: SquadCard }) {
       <Text style={[styles.pos, text]} numberOfLines={1}>
         {(card.position ?? 'Sin posición').toUpperCase()}
       </Text>
-      <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.matches}</Text> MP
-      </Text>
-      <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.goals}</Text> G
-      </Text>
-      <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.wins}</Text> W
-      </Text>
+      {[
+        [card.matches, 'MP'],
+        [card.goals, 'G'],
+        [card.wins, 'W'],
+      ].map(([value, label]) => (
+        <View key={label} style={styles.row}>
+          <Text style={[styles.value, text]}>{value}</Text>
+          <Text style={[styles.label, soft]}>{label}</Text>
+        </View>
+      ))}
       <Text style={[styles.tier, text]} numberOfLines={2}>
         {look.label.toUpperCase()}
       </Text>
@@ -34,7 +35,9 @@ export function MiniCardBack({ card }: { card: SquadCard }) {
 const styles = StyleSheet.create({
   face: { alignItems: 'center', justifyContent: 'center', gap: 3, padding: 5 },
   pos: { fontSize: 9, fontWeight: '900', letterSpacing: 0.5, maxWidth: 70 },
-  line: { fontSize: 10, fontWeight: '700' },
-  value: { fontSize: 13, fontWeight: '900' },
+  // Sprint 35: número y sigla en columnas fijas, para que las tres líneas queden alineadas.
+  row: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  value: { width: 22, fontSize: 13, fontWeight: '900', textAlign: 'right' },
+  label: { width: 22, fontSize: 10, fontWeight: '700', textAlign: 'left' },
   tier: { fontSize: 8, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
 });
