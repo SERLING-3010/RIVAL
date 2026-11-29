@@ -6,15 +6,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { RecentResult } from '../../domain/cardModels';
 import { backFacts, nextTierText, RESULT_LABEL } from '../../domain/cardModels';
 import { tierProgress } from '../../domain/cardProgress';
-import { TIERS } from '../../domain/cardTiers';
 import type { PlayerCard } from '../../domain/managerModels';
-import { shade, TierFoil } from './TierFoil';
+import { ShowcaseFoil, showcaseInk } from './ShowcaseFoil';
+import { shade } from './TierFoil';
 
 const RESULT_COLOR: Record<RecentResult, string> = { W: '#2BD46B', D: '#6B7F74', L: '#FF7A33' };
 
 export function CardBack({ player }: { player: PlayerCard }) {
   const c = player.card;
-  const ink = TIERS[c.display_tier].ink;
+  const ink = showcaseInk(player.showcase, c.display_tier);
   const text = { color: ink };
   const soft = { color: ink, opacity: 0.75 };
   const panel = { backgroundColor: shade(ink, 0.14) };
@@ -26,7 +26,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
     </View>
   );
   return (
-    <TierFoil tier={c.display_tier} radius={22} style={styles.face}>
+    <ShowcaseFoil showcase={player.showcase} tier={c.display_tier} style={styles.face}>
       <Text style={[styles.name, text]} numberOfLines={1}>
         {(player.card_name ?? player.display_name).toUpperCase()}
       </Text>
@@ -59,7 +59,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
       <Text style={[styles.foot, soft]}>
         Hechos de partidos confirmados. Los atributos suben con victorias y calificaciones.
       </Text>
-    </TierFoil>
+    </ShowcaseFoil>
   );
 }
 

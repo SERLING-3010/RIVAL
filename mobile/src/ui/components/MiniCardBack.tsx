@@ -4,14 +4,14 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { TIERS } from '../../domain/cardTiers';
 import type { SquadCard } from '../../domain/squadModels';
-import { TierFoil } from './TierFoil';
+import { ShowcaseFoil, showcaseInk } from './ShowcaseFoil';
 
 export function MiniCardBack({ card }: { card: SquadCard }) {
-  const look = TIERS[card.tier];
-  const text = { color: look.ink };
-  const soft = { color: look.ink, opacity: 0.8 };
+  const ink = showcaseInk(card.showcase, card.tier);
+  const text = { color: ink };
+  const soft = { color: ink, opacity: 0.8 };
   return (
-    <TierFoil tier={card.tier} radius={7} frameWidth={1.5} style={styles.face}>
+    <ShowcaseFoil showcase={card.showcase} tier={card.tier} frameWidth={1.5} style={styles.face}>
       <Text style={[styles.pos, text]} numberOfLines={1}>
         {(card.position ?? 'Sin posición').toUpperCase()}
       </Text>
@@ -26,9 +26,9 @@ export function MiniCardBack({ card }: { card: SquadCard }) {
         </View>
       ))}
       <Text style={[styles.tier, text]} numberOfLines={2}>
-        {look.label.toUpperCase()}
+        {TIERS[card.tier].label.toUpperCase()}
       </Text>
-    </TierFoil>
+    </ShowcaseFoil>
   );
 }
 

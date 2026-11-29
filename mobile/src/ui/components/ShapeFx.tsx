@@ -11,6 +11,11 @@ import Svg, { ClipPath, Defs, G, LinearGradient, Polygon, Rect, Stop } from 'rea
 import { useReduceMotion } from './CardLoops';
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
+// La franja (45 de ancho, de y = −20 a 120) va inclinada 18°: abajo corre 39 a la izquierda y arriba 6,5 a la
+// derecha. Para que entre y salga entera fuera de la carta y no se quede quieta a la vista durante la pausa
+// (Sprint 35), empieza en x = −55 (todo su borde derecho antes de 0) y termina en 142 (todo antes de 100 queda atrás).
+const SWEEP_FROM = -55;
+const SWEEP_TO = 142;
 
 export function useSvgId(prefix: string): string {
   return `${prefix}${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -25,7 +30,7 @@ interface Props {
 }
 
 function useLoop(mode: Props['mode'], seconds: number, reduce: boolean): Animated.Value {
-  const x = useRef(new Animated.Value(mode === 'sweep' ? -72 : -100)).current;
+  const x = useRef(new Animated.Value(mode === 'sweep' ? SWEEP_FROM : -100)).current;
   useEffect(() => {
     if (reduce) return undefined;
     const ms = seconds * 1000;
@@ -33,9 +38,9 @@ function useLoop(mode: Props['mode'], seconds: number, reduce: boolean): Animate
     const loop = Animated.loop(
       mode === 'sweep'
         ? Animated.sequence([
-            set(-72),
+            set(SWEEP_FROM),
             Animated.timing(x, {
-              toValue: 90,
+              toValue: SWEEP_TO,
               duration: ms * 0.6,
               easing: Easing.inOut(Easing.quad),
               useNativeDriver: false,
