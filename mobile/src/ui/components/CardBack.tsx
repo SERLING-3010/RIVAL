@@ -28,7 +28,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
   return (
     <TierFoil tier={c.display_tier} radius={22} style={styles.face}>
       <Text style={[styles.name, text]} numberOfLines={1}>
-        {player.display_name.toUpperCase()}
+        {(player.card_name ?? player.display_name).toUpperCase()}
       </Text>
       <Text style={[styles.small, soft]}>{player.teams.map((t) => t.name).join(' · ') || 'Sin equipo'}</Text>
       <View style={styles.facts}>{backFacts(player).map((f) => box(f.value, f.label))}</View>

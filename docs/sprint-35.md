@@ -43,6 +43,21 @@
   Pasó sin cambios en el código de la app.
 - **Base del teléfono** (`rival_phone.db`, se crea sin migraciones): se le agregaron a mano las columnas nuevas de los Sprints 32 y 35. Solo se sumaron columnas; no se borró nada.
 
+## Segunda prueba en el iPhone (29/11/2026)
+
+Lo que vio el dueño y cómo se corrigió:
+
+- **Líneas oscuras y un brillo con cortes rectos en el frente.**
+  - Los efectos animados (brillo, tornasol, aurora y borde que late) se recortaban con un rectángulo dentro de la carta. Por eso quedaban bordes rectos.
+  - Ahora se dibujan en SVG dentro de la misma silueta de la carta (`ShapeFx.tsx`): la lámina con su degradado y una franja inclinada que la recorre, recortada con `ClipPath`.
+  - El brillo que pasa es ahora como el del lienzo, y el Bronce también lo tiene.
+- **El reverso cambiaba de tamaño y no se veía toda la información.**
+  - El relleno del reverso achicaba también el dibujo de la lámina, así que la forma quedaba más angosta que el contenido.
+  - Ahora la lámina y sus efectos ocupan siempre toda la carta y el relleno se aplica solo al contenido (`TierFoil`).
+  - Se corrigió igual en la ficha, la plantilla y jugadores.
+- **El reverso mostraba el nombre completo:** ahora usa el nombre de la carta (nombre completo o apodo, según eligió).
+- **El cuadro de la media del equipo y sus diseños** siguen siendo un recuadro (`shape="box"`): la forma de carta es solo para las cartas.
+
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)
 
 | Verificación | Resultado |
@@ -51,6 +66,6 @@
 | `pytest` completo en PostgreSQL 16 local | 417 aprobadas, 0 omitidas |
 | `alembic upgrade head` + `alembic check` | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
-| Pruebas de la app (`node --test` / `jest`) | 80 / 92 aprobadas |
+| Pruebas de la app (`node --test` / `jest`) | 80 / 92 aprobadas (también después de la segunda prueba) |
 | Simulación de punta a punta | Aprobada |
 | En el iPhone | POR VERIFICAR |

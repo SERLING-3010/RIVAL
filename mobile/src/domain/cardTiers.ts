@@ -59,7 +59,7 @@ const GOLD = '#FFF3C4 #C99A35 #FBE7A1 #A87A22 #F1D27A';
 // Una fila por carta: [nombre, rareza, media, tinta, casilla], degradado y efectos.
 // prettier-ignore
 export const TIERS: Record<CardTier, TierLook> = {
-  BRONCE: t(['Bronce', 'BÁSICA', 0, D, '#B07945'], '#F3CFA9 #B07945 #F0C493 #8A5A35 #D9A374', { sheen: false }),
+  BRONCE: t(['Bronce', 'BÁSICA', 0, D, '#B07945'], '#F3CFA9 #B07945 #F0C493 #8A5A35 #D9A374', {}), // Sprint 35: con brillo
   PLATA: t(['Plata', 'BÁSICA', 65, '#1E2328', '#C9D3D9'], '#FFFFFF #A9B3BA #F2F5F7 #8C979E #DDE3E7'),
   ORO: t(['Oro común', 'BÁSICA', 75, D, '#E6C25C'], GOLD),
   ORO_BRILLANTE: t(['Oro brillante', 'ÚNICA', 80, D, '#FFE27A'], GOLD, { frame: '#FFF8E0', holo: true, stars: W }),

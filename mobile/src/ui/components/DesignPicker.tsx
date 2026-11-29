@@ -46,7 +46,7 @@ export function DesignPicker({ visible, basic, available, chosen, onPick, onClos
               style={[styles.row, on ? styles.rowOn : null]}
             >
               <View style={styles.swatch}>
-                <TierFoil tier={o.tier} radius={8} frameWidth={1} />
+                <TierFoil tier={o.tier} radius={8} frameWidth={1} shape="box" />
               </View>
               <Text style={styles.label}>{o.label}</Text>
               <Text style={styles.check}>{on ? '✓' : ''}</Text>

@@ -62,7 +62,7 @@ export function SquadHeader({ squad, onToggleAlbum, onEditCrest, onChooseDesign 
         accessibilityHint={canChoose ? 'Mantén presionado para cambiar el diseño.' : undefined}
         style={styles.mediaBox}
       >
-        <TierFoil tier={tier} radius={12} frameWidth={1.5} style={styles.media}>
+        <TierFoil tier={tier} radius={12} frameWidth={1.5} shape="box" style={styles.media}>
           <Text style={[styles.mediaValue, { color: look.ink }]}>{squad.media ?? '–'}</Text>
           <Text style={[styles.mediaLabel, { color: look.ink }]}>MEDIA</Text>
         </TierFoil>
