@@ -1,5 +1,8 @@
-// Efectos dentro de la forma de la carta (Sprint 35): una lámina con degradado y una franja que la
-// recorre, ambas recortadas con la misma silueta, para que nada se salga por las esquinas ni la punta.
+// Franjas animadas dentro de la forma de la carta (Sprint 35), con los mismos tiempos del lienzo:
+// - `sweep` (brillo que recorre): franja del 45 % del ancho, inclinada, que cruza en el 60 % de la vuelta
+//   y descansa el resto, como `rv-sweep`.
+// - `flow` (tornasol): degradado del doble del ancho que corre sin parar, como `rv-holo`.
+// Todo se recorta con la silueta para que nada se salga por las esquinas ni la punta.
 
 import { useEffect, useId, useRef } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
@@ -13,91 +16,52 @@ export function useSvgId(prefix: string): string {
   return `${prefix}${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 }
 
-interface GradientProps {
+interface Props {
   shape: string; // puntos del polígono en porcentajes
-  colors: readonly string[];
-  locations?: readonly number[];
-  stroke?: string | null;
-  strokeWidth?: number;
-}
-
-/** La silueta pintada con un degradado diagonal (y, si se pide, su marco). */
-export function ShapeGradient({ shape, colors, locations, stroke, strokeWidth = 0 }: GradientProps) {
-  const id = useSvgId('grad');
-  return (
-    <Svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      style={StyleSheet.absoluteFill}
-    >
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          {colors.map((c, i) => (
-            <Stop
-              key={`${c}-${i}`}
-              offset={locations?.[i] ?? i / Math.max(colors.length - 1, 1)}
-              stopColor={c}
-            />
-          ))}
-        </LinearGradient>
-      </Defs>
-      <Polygon
-        points={shape}
-        fill={`url(#${id})`}
-        stroke={stroke ?? 'none'}
-        strokeWidth={strokeWidth}
-        vectorEffect="non-scaling-stroke"
-      />
-    </Svg>
-  );
-}
-
-interface BandProps {
-  shape: string;
-  stops: readonly string[]; // de un borde de la franja al otro
-  width: number; // ancho de la franja, en porcentaje de la carta
-  duration: number;
-  pause?: number; // espera entre pasadas (solo al recorrer)
-  bounce?: boolean; // va y vuelve en vez de recorrer de un lado al otro
+  mode: 'sweep' | 'flow';
+  colors: string[]; // sweep: el color del brillo; flow: los colores del tornasol (el último igual al primero)
+  seconds: number; // una vuelta completa
   opacity?: number;
 }
 
-/** Franja inclinada que recorre la carta, recortada con su silueta. Quieta si se pide reducir movimiento. */
-export function ShapeBand({
-  shape,
-  stops,
-  width,
-  duration,
-  pause = 0,
-  bounce = false,
-  opacity = 1,
-}: BandProps) {
-  const clip = useSvgId('clip');
-  const grad = useSvgId('band');
-  const reduce = useReduceMotion();
-  const x = useRef(new Animated.Value(bounce ? 50 - width / 2 : -width - 30)).current;
+function useLoop(mode: Props['mode'], seconds: number, reduce: boolean): Animated.Value {
+  const x = useRef(new Animated.Value(mode === 'sweep' ? -72 : -100)).current;
   useEffect(() => {
     if (reduce) return undefined;
-    const ease = Easing.inOut(Easing.quad);
-    const from = bounce ? -width / 2 : -width - 30;
-    const to = bounce ? 100 - width / 2 : 130;
-    const run = (value: number) =>
-      Animated.timing(x, { toValue: value, duration, easing: ease, useNativeDriver: false });
+    const ms = seconds * 1000;
+    const set = (v: number) => Animated.timing(x, { toValue: v, duration: 0, useNativeDriver: false });
     const loop = Animated.loop(
-      bounce
-        ? Animated.sequence([run(to), run(from)])
+      mode === 'sweep'
+        ? Animated.sequence([
+            set(-72),
+            Animated.timing(x, {
+              toValue: 90,
+              duration: ms * 0.6,
+              easing: Easing.inOut(Easing.quad),
+              useNativeDriver: false,
+            }),
+            Animated.delay(ms * 0.4),
+          ])
         : Animated.sequence([
-            Animated.timing(x, { toValue: from, duration: 0, useNativeDriver: false }),
-            run(to),
-            Animated.delay(pause),
+            set(-200),
+            Animated.timing(x, { toValue: 0, duration: ms, easing: Easing.linear, useNativeDriver: false }),
           ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [bounce, duration, pause, reduce, width, x]);
-  if (reduce && !bounce) return null; // el brillo que pasa no aparece con movimiento reducido
+  }, [mode, reduce, seconds, x]);
+  return x;
+}
+
+export function ShapeBand({ shape, mode, colors, seconds, opacity = 1 }: Props) {
+  const clip = useSvgId('clip');
+  const grad = useSvgId('band');
+  const reduce = useReduceMotion();
+  const x = useLoop(mode, seconds, reduce);
+  if (reduce && mode === 'sweep') return null; // con movimiento reducido, sin brillo que pasa
+  const stops =
+    mode === 'sweep' ? ['rgba(255,255,255,0)', colors[0] ?? '#FFFFFF', 'rgba(255,255,255,0)'] : colors;
+  const width = mode === 'sweep' ? 45 : 200;
   return (
     <Svg
       width="100%"
@@ -105,7 +69,6 @@ export function ShapeBand({
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       style={StyleSheet.absoluteFill}
-      pointerEvents="none"
     >
       <Defs>
         <ClipPath id={clip}>
@@ -118,8 +81,20 @@ export function ShapeBand({
         </LinearGradient>
       </Defs>
       <G clipPath={`url(#${clip})`} opacity={opacity}>
-        <G transform="skewX(-18)">
-          <AnimatedRect x={x} y={-10} width={width} height={120} fill={`url(#${grad})`} />
+        <G transform={mode === 'sweep' ? 'skewX(-18)' : 'skewX(-25)'}>
+          <AnimatedRect x={x} y={-20} width={width} height={140} fill={`url(#${grad})`} />
+          {mode === 'flow'
+            ? [-200, 200].map((shift) => (
+                <AnimatedRect
+                  key={shift}
+                  x={Animated.add(x, shift)}
+                  y={-20}
+                  width={width}
+                  height={140}
+                  fill={`url(#${grad})`}
+                />
+              ))
+            : null}
         </G>
       </G>
     </Svg>

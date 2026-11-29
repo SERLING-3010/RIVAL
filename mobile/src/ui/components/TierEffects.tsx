@@ -1,93 +1,73 @@
-// Capas propias de cada nivel (Sprint 23): segunda lámina, tornasol, aurora, brillo, destellos y borde que late.
-// Sprint 35: todas se dibujan dentro de la silueta de la carta, como en el lienzo.
+// Efectos de cada nivel (Sprint 35), exactamente los del lienzo: textura, segunda lámina (Alejandrita),
+// tornasol, brillo que recorre, destellos que titilan, resplandor interior que late y aurora (Élite).
+// Todo dentro de la silueta de la carta. El Bronce no tiene ninguno.
 
 import { StyleSheet, View } from 'react-native';
-import Svg, { Polygon } from 'react-native-svg';
 
-import type { TierLook } from '../../domain/cardTiers';
+import type { TierFx } from '../../domain/tierFx';
 import { Pulse } from './CardLoops';
-import { ShapeBand, ShapeGradient } from './ShapeFx';
+import { ShapeBand } from './ShapeFx';
+import { Aurora, Glow, Shift } from './TierGlow';
+import { TierTexture } from './TierTexture';
 
-const FILL = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
-const STARS: [string, string, number][] = [
-  ['20%', '18%', 4],
-  ['72%', '12%', 3],
-  ['84%', '46%', 5],
-  ['30%', '52%', 3],
-  ['58%', '34%', 4],
-  ['12%', '40%', 3],
-  ['66%', '62%', 3],
+const FILL = StyleSheet.absoluteFill;
+// [x %, y %, radio] de los destellos del lienzo (radio a escala de la carta grande).
+const STARS: [number, number, number][] = [
+  [20, 30, 2.4],
+  [70, 18, 2.1],
+  [82, 62, 2.7],
+  [35, 72, 1.8],
+  [55, 45, 2.3],
+  [12, 55, 2],
 ];
-const HOLO = [
-  'rgba(255,122,217,0)',
-  'rgba(255,122,217,0.5)',
-  'rgba(122,224,255,0.5)',
-  'rgba(182,255,122,0.5)',
-  'rgba(255,226,122,0)',
-] as const;
-const AURORA = [
-  'rgba(43,212,107,0)',
-  'rgba(43,212,107,0.75)',
-  'rgba(122,224,255,0.55)',
-  'rgba(199,125,255,0.45)',
-  'rgba(199,125,255,0)',
-] as const;
-const SHEEN = ['rgba(255,255,255,0)', 'rgba(255,255,255,0.6)', 'rgba(255,255,255,0)'] as const;
-const LOCATIONS = [0, 0.28, 0.48, 0.72, 1];
+const HOLO = ['#ff7ad9', '#7ae0ff', '#b6ff7a', '#ffe27a', '#ff7ad9'];
 
-/** Lo que va debajo del texto de la carta, en el orden en que se apila. `shape`: la silueta en porcentajes. */
-export function TierEffects({ look, shape }: { look: TierLook; shape: string }) {
+export function TierEffects({ fx, shape }: { fx: TierFx; shape: string }) {
+  const half = (seconds: number) => (seconds * 1000) / 2;
   return (
     <>
-      {look.shift ? (
-        <Pulse duration={2600} from={0} to={1} style={FILL}>
-          <ShapeGradient shape={shape} colors={look.shift} locations={LOCATIONS} />
+      {fx.texture ? <TierTexture shape={shape} texture={fx.texture} /> : null}
+      {fx.shift ? (
+        <Pulse duration={2500} from={0} to={1} style={FILL}>
+          <Shift shape={shape} stops={fx.shift} />
         </Pulse>
       ) : null}
-      {look.aurora ? (
-        <ShapeBand shape={shape} stops={AURORA} width={70} duration={3600} bounce opacity={0.8} />
+      {fx.aurora ? <Aurora shape={shape} /> : null}
+      {fx.holo ? (
+        <ShapeBand
+          shape={shape}
+          mode="flow"
+          colors={fx.holo.colors ?? HOLO}
+          seconds={fx.holo.seconds}
+          opacity={fx.holo.opacity}
+        />
       ) : null}
-      {look.holo ? (
-        <ShapeBand shape={shape} stops={HOLO} width={80} duration={1800} bounce opacity={0.45} />
+      {fx.sweep ? (
+        <ShapeBand shape={shape} mode="sweep" colors={[fx.sweep[0]]} seconds={fx.sweep[1]} />
       ) : null}
-      {look.sheen ? <ShapeBand shape={shape} stops={SHEEN} width={34} duration={2000} pause={1600} /> : null}
-      {look.stars ? (
+      {fx.stars ? (
         <Pulse duration={1100} from={0.15} to={1} style={FILL}>
-          {STARS.map(([left, top, size]) => (
+          {STARS.map(([left, top, r]) => (
             <View
               key={`${left}-${top}`}
               style={[
                 styles.star,
                 {
-                  left,
-                  top,
-                  width: size,
-                  height: size,
-                  borderRadius: size / 2,
-                  backgroundColor: look.stars ?? '#FFFFFF',
+                  left: `${left}%`,
+                  top: `${top}%`,
+                  width: r * 2,
+                  height: r * 2,
+                  borderRadius: r,
+                  backgroundColor: fx.stars ?? '#FFFFFF',
                 },
               ]}
             />
           ))}
         </Pulse>
       ) : null}
-      {look.glow ? (
-        <Pulse duration={1300} from={0.25} to={0.85} style={FILL}>
-          <Svg
-            width="100%"
-            height="100%"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            style={StyleSheet.absoluteFill}
-          >
-            <Polygon
-              points={shape}
-              fill="none"
-              stroke={look.glow}
-              strokeWidth={6}
-              vectorEffect="non-scaling-stroke"
-            />
-          </Svg>
+      {fx.pulse ? (
+        <Pulse duration={half(fx.pulse[1])} from={0.25} to={0.7} style={FILL}>
+          <Glow shape={shape} color={fx.pulse[0]} />
         </Pulse>
       ) : null}
     </>

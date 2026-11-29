@@ -58,6 +58,32 @@ Lo que vio el dueño y cómo se corrigió:
 - **El reverso mostraba el nombre completo:** ahora usa el nombre de la carta (nombre completo o apodo, según eligió).
 - **El cuadro de la media del equipo y sus diseños** siguen siendo un recuadro (`shape="box"`): la forma de carta es solo para las cartas.
 
+## Tercera prueba: efectos exactos del lienzo (29/11/2026)
+
+El dueño pidió que los efectos de las cartas sean exactamente los del lienzo y que se quite la línea blanca que pasaba por la carta: el Bronce del lienzo no tiene brillo.
+
+- **`tierFx.ts`:** el fondo y los efectos de los 19 niveles, copiados del tablero «Cartas: básicas por media y especiales por hazañas» del lienzo:
+  - Fondo: degradado lineal o radial con sus paradas, más las manchas de Galaxia.
+  - Textura:
+    - Rayas en Plata.
+    - Marco interior en Oro.
+    - Facetas en Oro brillante, Diamante, Diamante Fantasía y Diamante Rojo.
+    - Cuadrícula en Rubí.
+    - Anillo en Esmeralda.
+    - Rayos en Padparadscha y Prisma.
+    - Vidrio en Grandidierita.
+    - Rayas verticales en Painita.
+    - Marco dorado en Corona.
+  - Brillo que recorre, con su color y sus segundos por vuelta. Cruza en el 60 % de la vuelta y descansa el resto, como `rv-sweep`.
+  - Tornasol que corre (`rv-holo`), destellos (`rv-twinkle`), resplandor interior que late (`rv-pulse`), segunda lámina de Alejandrita (`rv-alex`), aurora de Élite (`rv-aurora`) y marco de cada nivel (dorado, blanco, neón o el de Galaxia).
+- **El Bronce no tiene ningún efecto.** También se quitó la línea interior oscura que se había agregado a todas las cartas: en el lienzo solo el Oro la lleva, como textura.
+- **Se dibuja en SVG** (`TierBg`, `TierTexture`, `ShapeFx`, `TierGlow`, `TierEffects`), recortado con la silueta de la carta.
+- **Diferencias que quedan** [SUPUESTO]:
+  - Los degradados cónicos del lienzo (Diamante y Diamante Rojo) se dibujan como lineales con los mismos colores.
+  - El desenfoque de la aurora se imita con degradados radiales.
+  - El marco de Galaxia no gira: muestra sus colores en degradado.
+- **Prueba:** `tests/tierFx.test.ts` fija que cada nivel tiene sus efectos y que el Bronce no tiene ninguno.
+
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)
 
 | Verificación | Resultado |
@@ -66,6 +92,6 @@ Lo que vio el dueño y cómo se corrigió:
 | `pytest` completo en PostgreSQL 16 local | 417 aprobadas, 0 omitidas |
 | `alembic upgrade head` + `alembic check` | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
-| Pruebas de la app (`node --test` / `jest`) | 80 / 92 aprobadas (también después de la segunda prueba) |
+| Pruebas de la app (`node --test` / `jest`) | 83 / 92 aprobadas (después de la tercera prueba) |
 | Simulación de punta a punta | Aprobada |
 | En el iPhone | POR VERIFICAR |
