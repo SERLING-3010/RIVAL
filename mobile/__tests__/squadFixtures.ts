@@ -37,6 +37,7 @@ export const squad: Squad = {
       rating_average: 7.4,
       hat_tricks: 1,
       badges: 3,
+      attributes: [],
     },
     {
       user_id: 2,
@@ -51,6 +52,7 @@ export const squad: Squad = {
       rating_average: null,
       hat_tricks: 0,
       badges: 1,
+      attributes: [],
     },
     {
       user_id: 3,
@@ -65,6 +67,7 @@ export const squad: Squad = {
       rating_average: null,
       hat_tricks: 0,
       badges: 0,
+      attributes: [],
     },
   ],
   card: {

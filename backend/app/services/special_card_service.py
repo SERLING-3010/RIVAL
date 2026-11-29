@@ -9,11 +9,11 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.domain import card_rules, special_cards
+from app.domain import special_cards
 from app.domain.special_cards import Feats
 from app.persistence.models_cards import SpecialCard
 from app.persistence.models_identity import UserAccount
-from app.services import goal_claim_service, player_rating_service
+from app.services import attribute_service, goal_claim_service
 from app.services.context import ServiceContext
 
 
@@ -28,8 +28,7 @@ def city_rank(ctx: ServiceContext, user_id: int, card_media: int) -> int:
     better = 0
     for other, s in stats_for(ctx, others).items():
         if s.matches:
-            average, votes = player_rating_service.summary(ctx, other)
-            better += card_rules.media(s.matches, s.wins, s.goals, average, votes) > card_media
+            better += attribute_service.media_of(ctx, other) > card_media
     return better + 1
 
 

@@ -34,6 +34,7 @@ const card = (id: number, media: number, matches: number, position: string | nul
   rating_average: null,
   hat_tricks: 0,
   badges: 0,
+  attributes: [],
 });
 
 test('sortMembers por media, partidos y posición', () => {
@@ -77,6 +78,16 @@ const player = (matches: number, goals: number, rating: number | null, checkIns:
     market_value: 480,
     hat_tricks: 0,
     check_ins: checkIns,
+    attribute_kind: 'FWD',
+    attributes: [
+      { code: 'SPD', value: 82, progress: 42 },
+      { code: 'FIN', value: 79, progress: 61 },
+      { code: 'PAS', value: 74, progress: 18 },
+      { code: 'CTL', value: 80, progress: 77 },
+      { code: 'TKL', value: 41, progress: 9 },
+      { code: 'STR', value: 70, progress: 55 },
+    ],
+    calibration_left: 0,
     recent: [],
     badges: [],
   },

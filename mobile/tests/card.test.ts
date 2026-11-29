@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { SpecialCard } from '../src/domain/cardModels.ts';
 import {
   faceFromPlayer,
-  frontStats,
+  backFacts,
   goalsPerMatch,
   initials,
   nextTierText,
@@ -45,6 +45,16 @@ const player = (over: Partial<PlayerCard> = {}): PlayerCard => ({
     specials: specials(),
     hat_tricks: 2,
     check_ins: 5,
+    attribute_kind: 'FWD',
+    attributes: [
+      { code: 'SPD', value: 82, progress: 42 },
+      { code: 'FIN', value: 79, progress: 61 },
+      { code: 'PAS', value: 74, progress: 18 },
+      { code: 'CTL', value: 80, progress: 77 },
+      { code: 'TKL', value: 41, progress: 9 },
+      { code: 'STR', value: 70, progress: 55 },
+    ],
+    calibration_left: 0,
     recent: ['W', 'W', 'D', 'L', 'W'],
     badges: ['Debut', 'Goleador'],
   },
@@ -57,12 +67,16 @@ test('initials: dos letras o una, nunca vacío', () => {
   assert.equal(initials('   '), '?');
 });
 
-test('frontStats: las seis estadísticas reales en orden', () => {
+test('frente con atributos y reverso con hechos (Sprint 30)', () => {
   assert.deepEqual(
-    frontStats(player()).map((s) => `${s.value} ${s.label}`),
-    ['24 PJ', '14 VIC', '18 GOL', '8,1 VAL', '2 TRI', '2 INS'],
+    faceFromPlayer(player()).stats.map((s) => `${s.value} ${s.label}`),
+    ['82 SPD', '80 CTL', '79 FIN', '41 TKL', '74 PAS', '70 STR'],
   );
-  assert.equal(frontStats(player({ rating_average: null }))[3]?.value, '–');
+  assert.deepEqual(
+    backFacts(player()).map((s) => `${s.value} ${s.label}`),
+    ['24 MP', '14 W', '18 G', '8,1 RTG', '2 HT', '2 BDG'],
+  );
+  assert.equal(backFacts(player({ rating_average: null }))[3]?.value, '–');
 });
 
 test('la carta se dibuja con su mejor especial; la básica sale de la media', () => {

@@ -1,9 +1,10 @@
-// Reverso de la carta: misma lámina que el frente, con récord, últimos partidos, insignias y avance.
+// Reverso de la carta: misma lámina que el frente, con los seis hechos (Sprint 30), últimos partidos,
+// insignias y avance.
 
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RecentResult } from '../../domain/cardModels';
-import { goalsPerMatch, nextTierText, RESULT_LABEL } from '../../domain/cardModels';
+import { backFacts, nextTierText, RESULT_LABEL } from '../../domain/cardModels';
 import { tierProgress } from '../../domain/cardProgress';
 import { TIERS } from '../../domain/cardTiers';
 import type { PlayerCard } from '../../domain/managerModels';
@@ -19,7 +20,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
   const panel = { backgroundColor: shade(ink, 0.14) };
   const done = tierProgress(c);
   const box = (value: string, label: string) => (
-    <View style={[styles.box, panel]}>
+    <View key={label} style={[styles.box, panel]}>
       <Text style={[styles.boxValue, text]}>{value}</Text>
       <Text style={[styles.boxLabel, soft]}>{label}</Text>
     </View>
@@ -30,11 +31,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
         {player.display_name.toUpperCase()}
       </Text>
       <Text style={[styles.small, soft]}>{player.teams.map((t) => t.name).join(' · ') || 'Sin equipo'}</Text>
-      <View style={styles.row}>
-        {box(`${player.wins}-${player.draws}-${player.losses}`, 'G-E-P')}
-        {box(goalsPerMatch(player), 'G/P')}
-        {box(String(player.rating_votes), 'VOTOS')}
-      </View>
+      <View style={styles.facts}>{backFacts(player).map((f) => box(f.value, f.label))}</View>
       <Text style={[styles.section, soft]}>ÚLTIMOS PARTIDOS</Text>
       <View style={styles.row}>
         {c.recent.length === 0 ? (
@@ -49,7 +46,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
       <Text style={[styles.section, soft]}>INSIGNIAS</Text>
       <View style={styles.chips}>
         {c.badges.length === 0 ? <Text style={[styles.small, soft]}>Todavía ninguna.</Text> : null}
-        {c.badges.slice(0, 6).map((b) => (
+        {c.badges.slice(0, 4).map((b) => (
           <Text key={b} style={[styles.chip, text, { borderColor: shade(ink, 0.5) }]}>
             {b}
           </Text>
@@ -60,7 +57,7 @@ export function CardBack({ player }: { player: PlayerCard }) {
         <View style={[styles.fill, { width: `${Math.round(done * 100)}%`, backgroundColor: ink }]} />
       </View>
       <Text style={[styles.foot, soft]}>
-        Datos de partidos confirmados. La carta sube jugando; no se compra.
+        Hechos de partidos confirmados. Los atributos suben con victorias y calificaciones.
       </Text>
     </TierFoil>
   );
@@ -71,7 +68,8 @@ const styles = StyleSheet.create({
   name: { fontSize: 22, fontWeight: '900' },
   small: { fontSize: 11 },
   row: { flexDirection: 'row', gap: 6 },
-  box: { flex: 1, borderRadius: 8, paddingVertical: 6, alignItems: 'center' },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  box: { width: '31%', flexGrow: 1, borderRadius: 8, paddingVertical: 5, alignItems: 'center' },
   boxValue: { fontSize: 18, fontWeight: '900' },
   boxLabel: { fontSize: 9, fontWeight: '700' },
   section: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },

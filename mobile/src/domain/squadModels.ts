@@ -1,5 +1,6 @@
 // Plantilla del equipo en modo juego (Sprint 22): cartas, titulares sobre la cancha y comparación.
 
+import type { Attribute } from './attributeModels.ts';
 import type { CardFaceData, CardTier } from './cardModels.ts';
 import { faceFromSquad } from './cardModels.ts';
 import type { PlayerCard } from './managerModels.ts';
@@ -19,6 +20,7 @@ export interface SquadCard {
   rating_average: number | null;
   hat_tricks: number;
   badges: number;
+  attributes: Attribute[]; // Sprint 30: el frente de la carta
 }
 
 export interface Starter {
@@ -129,6 +131,7 @@ export function squadFace(c: SquadCard, teamName: string): CardFaceData {
       rating: c.rating_average,
       hatTricks: c.hat_tricks,
       badges: c.badges,
+      attributes: c.attributes,
     },
     teamName,
   );

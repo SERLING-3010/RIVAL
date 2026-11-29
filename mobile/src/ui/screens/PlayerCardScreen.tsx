@@ -7,6 +7,7 @@ import type { Loader } from '../../controllers/useLoader';
 import type { NewCardController } from '../../controllers/useNewCard';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
+import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
 import { CardProgress } from '../components/CardProgress';
 import { NewCardReveal } from '../components/NewCardReveal';
@@ -40,6 +41,11 @@ export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCa
             ) : null}
             <PlayerCardFoil player={card} />
             <Text style={styles.hint}>Toca la carta para ver la ficha completa.</Text>
+            <AttributeProgress
+              kind={card.card.attribute_kind}
+              attributes={card.card.attributes}
+              calibrationLeft={card.card.calibration_left}
+            />
             <CardProgress card={card.card} />
             <PrimaryButton label="Insignias" onPress={() => onBadges(card.user_id, card.display_name)} />
             <Pressable

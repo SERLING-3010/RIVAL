@@ -19,9 +19,9 @@ export const matchdayApi = {
   pendingRatings: (token: string, contractId: number) =>
     request<Rateable[]>('GET', `/api/v1/contracts/${contractId}/ratings/pending`, { token }),
 
-  rate: (token: string, contractId: number, ratedId: number, score: number) =>
+  rate: (token: string, contractId: number, ratedId: number, stars: number[]) =>
     request<Rateable[]>('POST', `/api/v1/contracts/${contractId}/ratings`, {
       token,
-      body: { rated_id: ratedId, score },
+      body: { rated_id: ratedId, stars },
     }),
 };

@@ -62,7 +62,7 @@ def test_rate_teammates_after_confirmed_match(ctx, clock):
     lineup_service.record(ctx, s["host_owner"], s["contract_id"], [(striker.id, 1), (s["host_owner"].id, 0)])
     assert kinds(ctx, striker) == ["RATE_TEAMMATES"]
     clock.advance(timedelta(days=8))
-    assert kinds(ctx, striker) == []  # pasó la ventana de 7 días
+    assert kinds(ctx, striker) == []  # pasó la ventana de 48 horas
 
 
 def test_rivals_ordered_by_similar_level(ctx, clock):

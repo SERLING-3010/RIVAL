@@ -24,7 +24,7 @@ def test_goal_kind_marked_in_lineup_and_confirmed_by_rival(client):
                        json={"accept": True})
     assert done.json() == {"status": "CONFIRMED"}
     card = client.get(f"/api/v1/players/{a['user']['id']}/card", headers=auth(b["token"])).json()["card"]
-    assert (card["tier"], len(card["specials"]), card["display_tier"]) == ("PLATA", 15, "PLATA")
+    assert (card["tier"], len(card["specials"]), card["display_tier"]) == ("BRONCE", 15, "BRONCE")  # Sprint 30: arranca en 50
     alejandrita = next(s for s in card["specials"] if s["code"] == "ALEJANDRITA")
     assert alejandrita["goals"] == [{"label": "Gol de chilena", "current": 1, "target": 1}]
     assert alejandrita["earned_at"] is None  # tiene la chilena, pero no la media 80

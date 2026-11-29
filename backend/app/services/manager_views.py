@@ -31,6 +31,13 @@ class SpecialCardView:
 
 
 @dataclass(frozen=True)
+class AttributeView:
+    code: str  # SPD, FIN… o SAV, CTH… (Sprint 30)
+    value: int
+    progress: int  # 0 a 99 %, hacia el siguiente punto
+
+
+@dataclass(frozen=True)
 class CardFaceView:
     """Lo que muestra la carta del jugador (Sprints 20 y 23); se calcula en `card_queries`."""
 
@@ -45,6 +52,9 @@ class CardFaceView:
     check_ins: int  # partidos con check-in en la cancha (Sprint 22)
     recent: list[str]  # W, D o L, del más reciente al más antiguo
     badges: list[str]  # nombres de las insignias ganadas
+    attribute_kind: str  # GK, DEF, MID o FWD
+    attributes: list[AttributeView]  # la media sale de estos seis (Sprint 30)
+    calibration_left: int
 
 
 @dataclass(frozen=True)

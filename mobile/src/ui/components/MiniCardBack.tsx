@@ -16,13 +16,13 @@ export function MiniCardBack({ card }: { card: SquadCard }) {
         {(card.position ?? 'Sin posición').toUpperCase()}
       </Text>
       <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.matches}</Text> PJ
+        <Text style={[styles.value, text]}>{card.matches}</Text> MP
       </Text>
       <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.goals}</Text> GOL
+        <Text style={[styles.value, text]}>{card.goals}</Text> G
       </Text>
       <Text style={[styles.line, soft]}>
-        <Text style={[styles.value, text]}>{card.wins}</Text> VIC
+        <Text style={[styles.value, text]}>{card.wins}</Text> W
       </Text>
       <Text style={[styles.tier, text]} numberOfLines={2}>
         {look.label.toUpperCase()}

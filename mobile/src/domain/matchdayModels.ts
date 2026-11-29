@@ -24,9 +24,11 @@ export interface MyCallUp {
   status: CallUpStatus;
 }
 
+/** El compañero que RIVAL te sorteó para calificar (Sprint 30) y sus seis atributos. */
 export interface Rateable {
   user_id: number;
   display_name: string;
+  codes: string[];
 }
 
 export const CALLUP_STATUS_LABEL: Record<CallUpStatus, string> = {
@@ -44,7 +46,3 @@ export function levelText(level: number | null, reliable: boolean): string {
 
 /** El nivel es confiable cuando su incertidumbre (RD de Glicko-2) es baja. Igual que el backend. */
 export const RELIABLE_RD = 100;
-
-export function parseScore(text: string): number | null {
-  return /^(10|[1-9])$/.test(text.trim()) ? Number(text) : null;
-}

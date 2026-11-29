@@ -15,10 +15,12 @@ from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_results import MatchResult
 from app.persistence.models_tactics import MatchTactic, MatchTacticSlot
-from app.services import achievement_queries, player_rating_service, settlement_service, special_card_service
+from app.services import (achievement_queries, attribute_service, player_rating_service, settlement_service,
+                          special_card_service)
 from app.services import team_card_service
 from app.services.team_card_service import TeamCardView
 from app.services.context import ServiceContext
+from app.services.manager_views import AttributeView
 from app.services.manager_queries import stats_for
 from app.services.contract_queries import is_admin_of
 from app.services.rival_service import require_member
@@ -40,6 +42,7 @@ class SquadCardView:
     rating_average: float | None  # las seis estadísticas de la carta grande (Sprint 22)
     hat_tricks: int
     badges: int
+    attributes: list[AttributeView]  # el frente de la carta (Sprint 30)
 
 
 @dataclass(frozen=True)
@@ -111,12 +114,14 @@ def squad(ctx: ServiceContext, actor: UserAccount, team_id: int) -> SquadView:
     members = []
     for m in team.memberships:
         s, (avg, votes) = stats[m.user_id], player_rating_service.summary(ctx, m.user_id)
-        card_media = card_rules.media(s.matches, s.wins, s.goals, avg, votes)
+        sheet = attribute_service.sheet(ctx, m.user_id, users[m.user_id].position)
+        card_media = sheet.media
         shown = special_cards.best(set(owned[m.user_id])) or card_rules.tier(card_media).name
         members.append(SquadCardView(m.user_id, users[m.user_id].display_name, users[m.user_id].position, m.role,
                                      card_media, shown, s.matches, s.goals, s.wins, avg,
                                      tricks.get(m.user_id, 0),
-                                     sum(1 for b in achievement_queries.for_player(ctx, m.user_id) if b.earned_at)))
+                                     sum(1 for b in achievement_queries.for_player(ctx, m.user_id) if b.earned_at),
+                                     [AttributeView(a.code, a.value, int(a.progress)) for a in sheet.attributes]))
     members.sort(key=lambda c: (-c.media, c.display_name))
     per_side = ctx.catalog.players_per_side(team.sport_code, team.modality_code) or len(members)
     tactic = _saved_tactic(ctx, team.id)

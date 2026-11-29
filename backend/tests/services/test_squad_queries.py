@@ -18,8 +18,8 @@ def test_without_saved_lineup_suggests_one_by_media(ctx, s):
     view = squad_queries.squad(ctx, s["players"][0], s["host"].id)
     assert (view.suggested, view.formation, view.players_per_side) == (True, "2-3-1", 7)
     assert len(view.starters) == 7 and view.subs == []
-    assert len(view.members) == 9 and all(m.media == 57 and m.tier == "BRONCE" for m in view.members)
-    assert (view.media, view.wins, view.draws, view.losses, view.badges) == (57, 0, 0, 0, [])
+    assert len(view.members) == 9 and all(m.media == 50 and m.tier == "BRONCE" for m in view.members)
+    assert (view.media, view.wins, view.draws, view.losses, view.badges) == (50, 0, 0, 0, [])
 
 
 def test_saved_lineup_of_the_next_match_is_shown(ctx, s):

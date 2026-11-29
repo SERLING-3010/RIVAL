@@ -5,7 +5,7 @@ from enum import StrEnum
 
 from app.domain.errors import ConflictError, DomainError
 
-RATING_WINDOW = timedelta(days=7)
+RATING_WINDOW = timedelta(hours=48)  # Sprint 30: antes 7 días
 
 
 class CallUpStatus(StrEnum):
@@ -30,4 +30,4 @@ def check_can_rate(rater_id: int, rated_id: int, played: set[int], kickoff: date
     if rated_id not in played:
         raise DomainError("PLAYER_NOT_IN_LINEUP", "Solo se valora a quien jugó el partido (planilla).")
     if now > kickoff + RATING_WINDOW:
-        raise ConflictError("RATING_WINDOW_CLOSED", "Las valoraciones se hacen hasta 7 días después del partido.")
+        raise ConflictError("RATING_WINDOW_CLOSED", "Las calificaciones se hacen hasta 48 horas después del partido.")

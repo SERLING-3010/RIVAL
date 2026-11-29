@@ -1,5 +1,7 @@
 // Carta del jugador (Sprints 20 y 23): lámina por nivel y datos reales; nunca se compra.
 
+import type { Attribute, AttributeKind } from './attributeModels.ts';
+import { attributeStats } from './attributeModels.ts';
 import type { PlayerCard } from './managerModels.ts';
 
 import type { BaseTier, CardTier, SpecialTier } from './cardTiers.ts';
@@ -35,6 +37,9 @@ export interface CardFace {
   check_ins: number; // Sprint 22
   recent: RecentResult[];
   badges: string[];
+  attribute_kind: AttributeKind; // Sprint 30: la media sale de los atributos
+  attributes: Attribute[];
+  calibration_left: number;
 }
 
 export const RESULT_LABEL: Record<RecentResult, string> = { W: 'G', D: 'E', L: 'P' };
@@ -69,20 +74,21 @@ interface StatSource {
   badges: number;
 }
 
-function sixStats(s: StatSource): Stat[] {
+/** Los seis hechos del reverso (Sprint 30): partidos, victorias, goles, calificación, tripletes, insignias. */
+export function factStats(s: StatSource): Stat[] {
   return [
-    { value: String(s.matches), label: 'PJ' },
-    { value: String(s.wins), label: 'VIC' },
-    { value: String(s.goals), label: 'GOL' },
-    { value: s.rating === null ? '–' : s.rating.toFixed(1).replace('.', ','), label: 'VAL' },
-    { value: String(s.hatTricks), label: 'TRI' },
-    { value: String(s.badges), label: 'INS' },
+    { value: String(s.matches), label: 'MP' },
+    { value: String(s.wins), label: 'W' },
+    { value: String(s.goals), label: 'G' },
+    { value: s.rating === null ? '–' : s.rating.toFixed(1).replace('.', ','), label: 'RTG' },
+    { value: String(s.hatTricks), label: 'HT' },
+    { value: String(s.badges), label: 'BDG' },
   ];
 }
 
-/** Las seis estadísticas del frente, en el orden de la carta (dos columnas). */
-export function frontStats(p: PlayerCard): Stat[] {
-  return sixStats({
+/** Los hechos del reverso de la ficha. */
+export function backFacts(p: PlayerCard): Stat[] {
+  return factStats({
     matches: p.matches,
     wins: p.wins,
     goals: p.goals,
@@ -102,11 +108,12 @@ export function faceFromPlayer(p: PlayerCard): CardFaceData {
     crest: team ? initials(team.name) : '—',
     tier: p.card.display_tier,
     name: p.display_name,
-    stats: frontStats(p),
+    stats: attributeStats(p.card.attributes), // el frente lleva los atributos (Sprint 30)
   };
 }
 
 export interface SquadStatSource extends StatSource {
+  attributes: Attribute[];
   media: number;
   position: string | null;
   tier: CardTier;
@@ -120,7 +127,7 @@ export function faceFromSquad(c: SquadStatSource, teamName: string): CardFaceDat
     crest: initials(teamName),
     tier: c.tier,
     name: c.name,
-    stats: sixStats(c),
+    stats: attributeStats(c.attributes),
   };
 }
 

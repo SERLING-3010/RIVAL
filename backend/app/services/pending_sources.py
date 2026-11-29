@@ -138,6 +138,6 @@ def ratings(ctx: ServiceContext, actor: UserAccount, member_teams: list[Team]) -
         if result is None or result.status != ResultStatus.CONFIRMED or _kickoff(ctx, c) < since:
             continue
         if player_rating_service.to_rate(ctx, actor, c.id):
-            rows.append(("RATE_TEAMMATES", f"Valora a tus compañeros: {_names(ctx, c)}", "Tienes 7 días.",
+            rows.append(("RATE_TEAMMATES", f"Califica a tu compañero: {_names(ctx, c)}", "Tienes 48 horas.",
                          "contract", c.id, _kickoff(ctx, c) + RATING_WINDOW))
     return rows

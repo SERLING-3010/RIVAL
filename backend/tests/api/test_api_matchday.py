@@ -29,5 +29,5 @@ def test_level_and_ratings_after_confirmed_match(client):
                 json={"players": [{"user_id": a["user"]["id"], "goals": 1}]})
     assert client.get(f"/api/v1/contracts/{contract_id}/ratings/pending", headers=auth(a["token"])).json() == []
     self_rate = client.post(f"/api/v1/contracts/{contract_id}/ratings", headers=auth(a["token"]),
-                            json={"rated_id": a["user"]["id"], "score": 10})
+                            json={"rated_id": a["user"]["id"], "stars": [3] * 6})
     assert (self_rate.status_code, self_rate.json()["code"]) == (422, "CANNOT_RATE_SELF")

@@ -52,7 +52,7 @@ export function useMyCallUps(token: string): Loader<MyCallUp[]> {
 
 export interface RatingsController extends Loader<Rateable[]> {
   action: Action;
-  handleRate: (ratedId: number, score: number) => Promise<void>;
+  handleRate: (ratedId: number, stars: number[]) => Promise<void>;
 }
 
 export function useRatings(token: string, contractId: number): RatingsController {
@@ -60,15 +60,15 @@ export function useRatings(token: string, contractId: number): RatingsController
   const loader = useLoader(
     () => matchdayApi.pendingRatings(token, contractId),
     (items) => items.length === 0,
-    'No te quedan compañeros por valorar en este partido.',
+    'Ya calificaste a tu compañero de este partido (o se cerró el plazo de 48 horas).',
     `ratings|${contractId}`,
   );
   const { handleReload } = loader;
   const handleRate = useCallback(
-    (ratedId: number, score: number) =>
+    (ratedId: number, stars: number[]) =>
       action.run(
-        () => matchdayApi.rate(token, contractId, ratedId, score),
-        'Valoración guardada.',
+        () => matchdayApi.rate(token, contractId, ratedId, stars),
+        'Calificación guardada. Gracias.',
         handleReload,
       ),
     [action, contractId, handleReload, token],

@@ -24,7 +24,7 @@ class RespondBody(StrictModel):
 
 class RatingBody(StrictModel):
     rated_id: int
-    score: int = Field(ge=1, le=10)
+    stars: list[int] = Field(min_length=6, max_length=6)  # 1 a 5, en el orden de `codes`
 
 
 class CallUpItemOut(BaseModel):
@@ -52,6 +52,7 @@ class MyCallUpOut(BaseModel):
 class RateableOut(BaseModel):
     user_id: int
     display_name: str
+    codes: list[str]
 
 
 def _team(ctx: ServiceContext, user: UserAccount, contract_id: int) -> TeamCallUpOut:
@@ -91,6 +92,6 @@ def pending_ratings(contract_id: int, ctx: CtxDep, user: UserDep) -> list[Rateab
 
 @router.post("/contracts/{contract_id}/ratings", status_code=201)
 def rate_player(contract_id: int, body: RatingBody, ctx: CtxDep, user: UserDep) -> list[RateableOut]:
-    player_rating_service.rate(ctx, user, contract_id, body.rated_id, body.score)
+    player_rating_service.rate(ctx, user, contract_id, body.rated_id, body.stars)
     return _pending(ctx, user, contract_id)
 

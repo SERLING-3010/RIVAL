@@ -39,6 +39,12 @@ class SpecialCardOut(BaseModel):
     goals: list[FeatGoalOut]
 
 
+class AttributeOut(BaseModel):
+    code: str
+    value: int
+    progress: int
+
+
 class CardFaceOut(BaseModel):
     media: int
     tier: str
@@ -51,6 +57,9 @@ class CardFaceOut(BaseModel):
     check_ins: int
     recent: list[str]
     badges: list[str]
+    attribute_kind: str
+    attributes: list[AttributeOut]
+    calibration_left: int
 
 
 class PlayerCardOut(BaseModel):

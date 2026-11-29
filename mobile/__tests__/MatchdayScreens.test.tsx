@@ -64,20 +64,19 @@ describe('CallUpScreen', () => {
 });
 
 describe('RateTeammatesScreen', () => {
-  test('valida la nota antes de enviarla', async () => {
+  test('califica seis atributos con estrellas; 3 es lo normal (Sprint 30)', async () => {
+    const codes = ['SPD', 'FIN', 'PAS', 'CTL', 'TKL', 'STR'];
     const c: RatingsController = {
-      state: { kind: 'success', data: [{ user_id: 3, display_name: 'Luis Díaz' }] },
+      state: { kind: 'success', data: [{ user_id: 3, display_name: 'Luis Díaz', codes }] },
       handleReload: jest.fn(),
       action: idleAction(),
       handleRate: jest.fn(async () => undefined),
     };
     await render(<RateTeammatesScreen controller={c} onBack={jest.fn()} />);
-    await fireEvent.changeText(screen.getByLabelText('Nota para Luis Díaz (1 a 10)'), '11');
-    await fireEvent.press(screen.getByText('Valorar'));
-    expect(c.handleRate).not.toHaveBeenCalled();
-    expect(screen.getByText('La valoración es un número del 1 al 10.')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Nota para Luis Díaz (1 a 10)'), '8');
-    await fireEvent.press(screen.getByText('Valorar'));
-    expect(c.handleRate).toHaveBeenCalledWith(3, 8);
+    expect(screen.getByText('Califica a Luis Díaz')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('SPD: 5 estrellas, Mucho mejor'));
+    await fireEvent.press(screen.getByLabelText('TKL: 2 estrellas, Peor'));
+    await fireEvent.press(screen.getByText('Enviar calificación'));
+    expect(c.handleRate).toHaveBeenCalledWith(3, [5, 3, 3, 3, 2, 3]);
   });
 });

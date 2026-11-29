@@ -40,6 +40,16 @@ const card: PlayerCard = {
     })),
     hat_tricks: 2,
     check_ins: 5,
+    attribute_kind: 'FWD',
+    attributes: [
+      { code: 'SPD', value: 82, progress: 42 },
+      { code: 'FIN', value: 79, progress: 61 },
+      { code: 'PAS', value: 74, progress: 18 },
+      { code: 'CTL', value: 80, progress: 77 },
+      { code: 'TKL', value: 41, progress: 9 },
+      { code: 'STR', value: 70, progress: 55 },
+    ],
+    calibration_left: 0,
     recent: ['W', 'L'],
     badges: ['Goleador'],
   },
@@ -68,7 +78,8 @@ describe('PlayerCardScreen', () => {
     const flip = screen.getByLabelText('Carta de Andrés Mejía, media 77. Toca para ver la ficha completa.');
     await fireEvent.press(flip);
     expect(screen.getByLabelText('Ficha completa. Toca para ver el frente de la carta.')).toBeTruthy();
-    expect(screen.getByText('14-4-6')).toBeTruthy();
+    expect(screen.getByText('RTG')).toBeTruthy(); // Sprint 30: el reverso lleva los hechos
+    expect(screen.getByLabelText('Velocidad 82, 42 % para SPD 83')).toBeTruthy(); // barra del atributo
     await fireEvent.press(screen.getByText('Insignias'));
     expect(onBadges).toHaveBeenCalledWith(7, 'Andrés Mejía');
   });

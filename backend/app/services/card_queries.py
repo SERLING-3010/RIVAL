@@ -8,15 +8,14 @@ from app.persistence.models_contracts import MatchContract
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import MatchCheckIn
 from app.persistence.models_results import MatchResult
-from app.services import achievement_queries, special_card_service
+from app.services import achievement_queries, attribute_service, special_card_service
 from app.services.context import ServiceContext
-from app.services.manager_views import CardFaceView, FeatGoalView, PlayerStats, SpecialCardView
+from app.services.manager_views import AttributeView, CardFaceView, FeatGoalView, PlayerStats, SpecialCardView
 
 RECENT = 5
 
 
-def face(ctx: ServiceContext, user_id: int, stats: PlayerStats, rating_average: float | None,
-         votes: int) -> CardFaceView:
+def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
     rows = ctx.db.execute(select(MatchAppearance, MatchContract, MatchResult)
                           .join(MatchContract, MatchContract.id == MatchAppearance.contract_id)
                           .join(MatchResult, MatchResult.contract_id == MatchContract.id)
@@ -28,7 +27,8 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats, rating_average: 
         if appearance.team_id == contract.guest_team_id:
             mine, theirs = theirs, mine
         recent.append("W" if mine > theirs else "D" if mine == theirs else "L")
-    card_media = card_rules.media(stats.matches, stats.wins, stats.goals, rating_average, votes)
+    sheet = attribute_service.sheet(ctx, user_id)  # Sprint 30: la media sale de los atributos
+    card_media = sheet.media
     level = card_rules.tier(card_media)
     badges = [b for b in achievement_queries.for_player(ctx, user_id) if b.earned_at is not None]
     feats = special_card_service.feats(ctx, user_id, stats.goals, [a.goals for a, _c, _r in rows],
@@ -40,6 +40,8 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats, rating_average: 
     return CardFaceView(
         media=card_media, tier=level.name, next_tier=level.next_name, media_to_next=level.media_to_next,
         display_tier=special_cards.best(set(have)) or level.name,
+        attribute_kind=sheet.kind, calibration_left=sheet.calibration_left,
+        attributes=[AttributeView(a.code, a.value, int(a.progress)) for a in sheet.attributes],
         market_value=card_rules.market_value(card_media, level.rank, len(have), recent), specials=specials,
         hat_tricks=sum(1 for a, _c, _r in rows if a.goals >= 3), recent=recent, badges=[b.name for b in badges],
         check_ins=ctx.db.scalar(select(func.count()).select_from(MatchCheckIn)

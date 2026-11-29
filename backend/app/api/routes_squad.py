@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CtxDep, UserDep
-from app.api.schemas_manager import SpecialCardOut
+from app.api.schemas_manager import AttributeOut, SpecialCardOut
 from app.api.schemas_teams import TeamSummaryOut
 from app.api.schemas_auth import StrictModel
 from app.services import squad_queries, team_look_service
@@ -27,6 +27,7 @@ class SquadCardOut(BaseModel):
     rating_average: float | None
     hat_tricks: int
     badges: int
+    attributes: list[AttributeOut]
 
 
 class StarterOut(BaseModel):
