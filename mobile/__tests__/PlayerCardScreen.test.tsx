@@ -50,6 +50,18 @@ const card: PlayerCard = {
       { code: 'STR', value: 70, progress: 55 },
     ],
     calibration_left: 0,
+    feat_bonus: 0,
+    feats: [
+      {
+        code: 'MURALLA',
+        bonus: 1,
+        goal: 'Portería a 0 en 5 partidos seguidos',
+        current: 3,
+        target: 5,
+        earned_at: null,
+      },
+      { code: 'PEAK', bonus: 2, goal: 'Peak', current: 15, target: 15, earned_at: '2026-11-28T10:00:00Z' },
+    ],
     recent: ['W', 'L'],
     badges: ['Goleador'],
   },
@@ -67,7 +79,7 @@ describe('PlayerCardScreen', () => {
         newCard={{ reveal: null, handleDone: jest.fn() }}
       />,
     );
-    expect(screen.getByText('77')).toBeTruthy();
+    expect(screen.getAllByText('77').length).toBeGreaterThan(1); // la carta y su hazaña
     expect(screen.getByText('Faltan 3 de media para Oro brillante')).toBeTruthy();
     expect(screen.getByText('RUBÍ')).toBeTruthy(); // la carta se dibuja con su mejor especial
     expect(screen.getByText('· 3 tripletes: 1 / 3')).toBeTruthy();
@@ -79,6 +91,8 @@ describe('PlayerCardScreen', () => {
     await fireEvent.press(flip);
     expect(screen.getByLabelText('Ficha completa. Toca para ver el frente de la carta.')).toBeTruthy();
     expect(screen.getByText('RTG')).toBeTruthy(); // Sprint 30: el reverso lleva los hechos
+    expect(screen.getByText('3 de 5')).toBeTruthy(); // Sprint 31: avance de «Muralla»
+    expect(screen.getByLabelText('Carta de hazaña Peak de Andrés Mejía, media 77')).toBeTruthy(); // ganada
     expect(screen.getByLabelText('Velocidad 82, 42 % para SPD 83')).toBeTruthy(); // barra del atributo
     await fireEvent.press(screen.getByText('Insignias'));
     expect(onBadges).toHaveBeenCalledWith(7, 'Andrés Mejía');

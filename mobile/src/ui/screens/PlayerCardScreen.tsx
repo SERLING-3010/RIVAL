@@ -10,6 +10,8 @@ import type { PlayerCard } from '../../domain/managerModels';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
 import { CardProgress } from '../components/CardProgress';
+import { FeatGallery } from '../components/FeatGallery';
+import { FeatList } from '../components/FeatList';
 import { NewCardReveal } from '../components/NewCardReveal';
 import { PlayerCardFoil } from '../components/PlayerCardFoil';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -46,6 +48,8 @@ export function PlayerCardScreen({ controller, onReport, onBadges, onBack, newCa
               attributes={card.card.attributes}
               calibrationLeft={card.card.calibration_left}
             />
+            <FeatGallery player={card} />
+            <FeatList feats={card.card.feats} bonus={card.card.feat_bonus} />
             <CardProgress card={card.card} />
             <PrimaryButton label="Insignias" onPress={() => onBadges(card.user_id, card.display_name)} />
             <Pressable

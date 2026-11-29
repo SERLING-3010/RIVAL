@@ -20,6 +20,7 @@ from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import PlayerRating
 from app.persistence.models_results import MatchResult
+from app.services import feat_card_service
 from app.services.context import ServiceContext
 
 
@@ -29,6 +30,7 @@ class AttributeSheet:
     attributes: list[Attribute]
     media: int
     calibration_left: int  # partidos de calibración que le quedan
+    bonus: int = 0  # ventaja de las cartas de hazaña (Sprint 31), ya sumada a los atributos
 
 
 @dataclass(frozen=True)
@@ -89,8 +91,10 @@ def sheet(ctx: ServiceContext, user_id: int, position: str | None = None) -> Att
         before_media = attribute_rules.media(position_kind, attrs)  # la media antes del partido frena la subida
         attrs = [attribute_rules.step(a, d, i < calibration, before_media)
                  for a, d in zip(attrs, deltas, strict=True)]
+    bonus = feat_card_service.bonus_of(ctx, user_id)  # Sprint 31: tope +10, sin pasar de 99
+    attrs = [Attribute(a.code, min(a.value + bonus, attribute_rules.MAX_VALUE), a.progress) for a in attrs]
     return AttributeSheet(position_kind, attrs, attribute_rules.media(position_kind, attrs),
-                          max(calibration - len(replay), 0))
+                          max(calibration - len(replay), 0), bonus)
 
 
 def media_of(ctx: ServiceContext, user_id: int, position: str | None = None) -> int:

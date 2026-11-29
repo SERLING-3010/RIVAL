@@ -74,7 +74,7 @@
 | Verificación | Resultado |
 | --- | --- |
 | `pytest` en SQLite | 386 aprobadas, 10 omitidas (las de PostgreSQL) |
-| `pytest` completo en PostgreSQL 16 local | POR VERIFICAR |
+| `pytest` completo en PostgreSQL 16 local | 396 aprobadas, 0 omitidas |
 | `alembic upgrade head` + `alembic check` + bajar a 0013 y volver | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
 | Pruebas de la app (`node --test` / `jest`) | 68 / 86 aprobadas |

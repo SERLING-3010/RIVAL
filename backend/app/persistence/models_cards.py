@@ -47,3 +47,15 @@ class TeamSpecialCard(Base):
     team_id: Mapped[int] = mapped_column(ForeignKey("team.id"), index=True)
     code: Mapped[str] = mapped_column(String(20))
     earned_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class FeatCard(Base):
+    """Carta de hazaña ganada (Sprint 31). Es para siempre y su ventaja se suma a los atributos."""
+
+    __tablename__ = "feat_card"
+    __table_args__ = (UniqueConstraint("user_id", "code", name="uq_feat_card"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"), index=True)
+    code: Mapped[str] = mapped_column(String(20))
+    earned_at: Mapped[datetime] = mapped_column(UtcDateTime)

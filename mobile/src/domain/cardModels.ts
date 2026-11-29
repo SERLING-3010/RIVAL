@@ -2,6 +2,7 @@
 
 import type { Attribute, AttributeKind } from './attributeModels.ts';
 import { attributeStats } from './attributeModels.ts';
+import type { FeatCard } from './featModels.ts';
 import type { PlayerCard } from './managerModels.ts';
 
 import type { BaseTier, CardTier, SpecialTier } from './cardTiers.ts';
@@ -40,6 +41,8 @@ export interface CardFace {
   attribute_kind: AttributeKind; // Sprint 30: la media sale de los atributos
   attributes: Attribute[];
   calibration_left: number;
+  feat_bonus: number; // Sprint 31: ventaja de las cartas de hazaña, ya sumada (tope +10)
+  feats: FeatCard[];
 }
 
 export const RESULT_LABEL: Record<RecentResult, string> = { W: 'G', D: 'E', L: 'P' };

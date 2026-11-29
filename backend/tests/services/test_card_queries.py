@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from app.persistence.models_audit import AuditEvent
+from app.persistence.models_cards import FeatCard
 from app.persistence.models_contracts import MatchContract
 from app.services import cup_queries, cup_service, lineup_service, manager_queries
 from tests.services.league_match_helpers import first_kickoff, league_with_teams, play
@@ -18,10 +20,15 @@ def test_card_face_comes_from_real_matches(ctx, clock):
     lineup_service.record(ctx, a_owner, final.contract_id, [(a_owner.id, 3)])
     card = manager_queries.player_card(ctx, c_owner, a_owner.id).card
     # Sprint 30: la media sale de los atributos. Empieza en 50; la victoria suma 4 % × 3 (calibración).
-    assert (card.media, card.tier, card.next_tier, card.media_to_next, card.display_tier) ==         (50, "BRONCE", "PLATA", 15, "BRONCE")
-    assert [(a.code, a.value, a.progress) for a in card.attributes][:2] == [("SPD", 50, 12), ("FIN", 50, 12)]
-    assert (card.attribute_kind, card.calibration_left) == ("FWD", 4)  # "Delantero"
-    assert card.market_value == 260  # 50 × 5 + 10 por la victoria
+    # Sprint 31: ganó la copa marcando en todos sus partidos de copa → «Goleador de Copa», +2 a todo.
+    assert (card.media, card.tier, card.next_tier, card.media_to_next, card.display_tier) ==         (52, "BRONCE", "PLATA", 13, "BRONCE")
+    assert [(a.code, a.value, a.progress) for a in card.attributes][:2] == [("SPD", 52, 12), ("FIN", 52, 12)]
+    assert (card.attribute_kind, card.calibration_left, card.feat_bonus) == ("FWD", 4, 2)  # "Delantero"
+    assert [f.code for f in card.feats if f.earned_at] == ["GOLEADOR_COPA"]
+    manager_queries.player_card(ctx, c_owner, a_owner.id)  # volver a verla no la otorga dos veces
+    earned = ctx.db.query(AuditEvent).filter(AuditEvent.action == "FEAT_CARD_EARNED").all()
+    assert len(earned) == 1 and ctx.db.query(FeatCard).count() == 1
+    assert card.market_value == 270  # 52 × 5 + 10 por la victoria
     assert len(card.specials) == 15 and all(sp.earned_at is None for sp in card.specials)
     assert [(g.current, g.target) for g in card.specials[0].goals] == [(3, 10)]  # Rubí: 3 de 10 goles
     assert (card.hat_tricks, card.recent) == (1, ["W"])

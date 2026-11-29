@@ -31,6 +31,16 @@ class SpecialCardView:
 
 
 @dataclass(frozen=True)
+class FeatCardView:
+    code: str  # una de feat_cards.CARDS (Sprint 31)
+    bonus: int
+    goal: str
+    current: int
+    target: int
+    earned_at: datetime | None
+
+
+@dataclass(frozen=True)
 class AttributeView:
     code: str  # SPD, FIN… o SAV, CTH… (Sprint 30)
     value: int
@@ -55,6 +65,8 @@ class CardFaceView:
     attribute_kind: str  # GK, DEF, MID o FWD
     attributes: list[AttributeView]  # la media sale de estos seis (Sprint 30)
     calibration_left: int
+    feat_bonus: int  # ventaja de las cartas de hazaña, ya sumada a los atributos (tope +10)
+    feats: list[FeatCardView]
 
 
 @dataclass(frozen=True)

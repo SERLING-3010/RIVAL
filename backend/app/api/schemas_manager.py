@@ -39,6 +39,15 @@ class SpecialCardOut(BaseModel):
     goals: list[FeatGoalOut]
 
 
+class FeatCardOut(BaseModel):
+    code: str
+    bonus: int
+    goal: str
+    current: int
+    target: int
+    earned_at: AwareDatetime | None
+
+
 class AttributeOut(BaseModel):
     code: str
     value: int
@@ -60,6 +69,8 @@ class CardFaceOut(BaseModel):
     attribute_kind: str
     attributes: list[AttributeOut]
     calibration_left: int
+    feat_bonus: int
+    feats: list[FeatCardOut]
 
 
 class PlayerCardOut(BaseModel):

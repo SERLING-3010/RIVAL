@@ -55,6 +55,8 @@ const player = (over: Partial<PlayerCard> = {}): PlayerCard => ({
       { code: 'STR', value: 70, progress: 55 },
     ],
     calibration_left: 0,
+    feat_bonus: 0,
+    feats: [],
     recent: ['W', 'W', 'D', 'L', 'W'],
     badges: ['Debut', 'Goleador'],
   },
