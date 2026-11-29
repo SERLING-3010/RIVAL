@@ -3,6 +3,7 @@
 import type { Attribute } from './attributeModels.ts';
 import { attributeStats } from './attributeModels.ts';
 import type { BaseTier, CardFaceData } from './cardModels.ts';
+import type { FeatCard } from './featModels.ts';
 import { initials } from './cardModels.ts';
 
 export interface CoachCard {
@@ -22,6 +23,8 @@ export interface CoachCard {
   titles: number;
   rating_average: number | null;
   rating_votes: number;
+  feat_bonus: number; // Sprint 34: ventaja de sus hazañas, ya sumada (tope +10)
+  feats: FeatCard[];
 }
 
 export interface CoachToRate {

@@ -33,6 +33,8 @@ def test_coach_card_comes_from_matches_he_coached(ctx, clock):
     assert [(a.code, a.value, a.progress) for a in card.attributes] == [
         ("WIN", 50, 24), ("ATK", 50, 12), ("DEF", 50, 12), ("DEV", 50, 0), ("LEA", 50, 0), ("ORG", 49, 88)]
     assert (card.media, card.tier) == (50, "BRONCE")
+    assert (len(card.feats), card.feat_bonus) == (10, 0)  # Sprint 34: hazañas del DT, ninguna ganada aún
+    assert next(f for f in card.feats if f.code == "DT_MURO").current == 0  # recibió un gol
     rater = next(p for p in (striker, s["host_owner"]) if coach_rating_service.to_rate(ctx, p, s["contract_id"]))
     assert [i.kind for i in pending_service.pending(ctx, rater) if i.kind == "RATE_COACH"] == ["RATE_COACH"]
     with pytest.raises(DomainError):

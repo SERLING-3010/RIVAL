@@ -23,6 +23,25 @@ const coach: CoachCard = {
   titles: 0,
   rating_average: null,
   rating_votes: 0,
+  feat_bonus: 2,
+  feats: [
+    {
+      code: 'DT_MURO',
+      bonus: 1,
+      goal: '5 porterías a 0 seguidas',
+      current: 5,
+      target: 5,
+      earned_at: '2026-11-28T10:00:00Z',
+    },
+    {
+      code: 'DT_ESTRATEGA',
+      bonus: 1,
+      goal: '10 victorias en 15 partidos',
+      current: 6,
+      target: 10,
+      earned_at: null,
+    },
+  ],
 };
 
 describe('Carta del DT (Sprint 33)', () => {
@@ -34,6 +53,9 @@ describe('Carta del DT (Sprint 33)', () => {
     expect(screen.getByText('2-3-1 · Contragolpe')).toBeTruthy();
     expect(screen.getByLabelText('Liderazgo 61, 30 % para LEA 62')).toBeTruthy();
     expect(screen.getByText(/Te quedan 2 partidos de calibración/)).toBeTruthy();
+    expect(screen.getByLabelText('DT · BRONCE: Carlos Ruiz, media 61')).toBeTruthy(); // Sprint 34: Pizarra
+    expect(screen.getByLabelText('MURO TÁCTICO: Carlos Ruiz, media 61')).toBeTruthy(); // hazaña ganada
+    expect(screen.getByText('6 de 10')).toBeTruthy(); // Estratega en avance
   });
 
   test('el jugador sorteado califica a su DT', async () => {

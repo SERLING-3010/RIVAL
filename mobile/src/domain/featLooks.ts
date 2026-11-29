@@ -26,7 +26,11 @@ export type EmblemKey =
   | 'calendar'
   | 'infinity'
   | 'clock'
-  | 'crown';
+  | 'crown'
+  | 'knight' // Sprint 34: hazañas del DT
+  | 'sprout'
+  | 'armband'
+  | 'double';
 
 export interface FeatLook {
   family: FeatFamily;

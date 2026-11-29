@@ -7,7 +7,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from app.api.dependencies import CtxDep, UserDep
 from app.api.schemas_auth import StrictModel
-from app.api.schemas_manager import AttributeOut
+from app.api.schemas_manager import AttributeOut, FeatCardOut
 from app.services import coach_card_service, coach_rating_service
 
 router = APIRouter(prefix="/api/v1")
@@ -30,6 +30,8 @@ class CoachCardOut(BaseModel):
     titles: int
     rating_average: float | None
     rating_votes: int
+    feat_bonus: int = 0
+    feats: list[FeatCardOut] = []
 
 
 class CoachToRateOut(BaseModel):

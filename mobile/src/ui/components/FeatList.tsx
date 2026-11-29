@@ -7,7 +7,13 @@ import type { FeatCard } from '../../domain/featModels';
 import { bonusText, featName, featStatus, sortFeats } from '../../domain/featModels';
 import { font } from '../theme';
 
-export function FeatList({ feats, bonus }: { feats: FeatCard[]; bonus: number }) {
+interface Props {
+  feats: FeatCard[];
+  bonus: number;
+  nameOf?: (code: string) => string; // Sprint 34: las hazañas del DT tienen sus propios nombres
+}
+
+export function FeatList({ feats, bonus, nameOf = featName }: Props) {
   return (
     <View style={styles.box}>
       <Text style={styles.title}>Cartas de hazaña · {bonusText(bonus)}</Text>
@@ -20,11 +26,11 @@ export function FeatList({ feats, bonus }: { feats: FeatCard[]; bonus: number })
           key={f.code}
           style={[styles.row, f.earned_at ? styles.earned : null]}
           accessible
-          accessibilityLabel={`${featName(f.code)}, +${f.bonus}. ${f.goal}. ${featStatus(f)}`}
+          accessibilityLabel={`${nameOf(f.code)}, +${f.bonus}. ${f.goal}. ${featStatus(f)}`}
         >
           <View style={styles.middle}>
             <Text style={styles.name}>
-              {featName(f.code)} <Text style={styles.bonus}>+{f.bonus}</Text>
+              {nameOf(f.code)} <Text style={styles.bonus}>+{f.bonus}</Text>
             </Text>
             <Text style={styles.goal}>{f.goal}</Text>
             {f.earned_at ? null : (

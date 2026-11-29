@@ -72,12 +72,14 @@ def _stars(ctx: ServiceContext, user_id: int) -> dict[int, list[int]]:
     return {r.contract_id: stars for r in rows if (stars := r.stars())}
 
 
-def sheet(ctx: ServiceContext, user_id: int, position: str | None = None) -> AttributeSheet:
+def sheet(ctx: ServiceContext, user_id: int, position: str | None = None, until: datetime | None = None,
+          with_bonus: bool = True) -> AttributeSheet:
+    """`until`: solo los partidos confirmados hasta esa fecha (Sprint 34, para medir cuánto mejoró)."""
     if position is None:
         user = ctx.db.get(UserAccount, user_id)
         position = user.position if user is not None else None
     position_kind = attribute_rules.kind(position)
-    matches = _matches(ctx, user_id)
+    matches = [m for m in _matches(ctx, user_id) if until is None or m.confirmed_at <= until]
     baseline = ctx.db.get(AttributeBaseline, user_id)
     before = [m for m in matches if baseline is not None and m.confirmed_at < baseline.since]
     if before and baseline is not None:
@@ -91,7 +93,7 @@ def sheet(ctx: ServiceContext, user_id: int, position: str | None = None) -> Att
         before_media = attribute_rules.media(position_kind, attrs)  # la media antes del partido frena la subida
         attrs = [attribute_rules.step(a, d, i < calibration, before_media)
                  for a, d in zip(attrs, deltas, strict=True)]
-    bonus = feat_card_service.bonus_of(ctx, user_id)  # Sprint 31: tope +10, sin pasar de 99
+    bonus = feat_card_service.bonus_of(ctx, user_id) if with_bonus else 0  # Sprint 31: tope +10, sin pasar de 99
     attrs = [Attribute(a.code, min(a.value + bonus, attribute_rules.MAX_VALUE), a.progress) for a in attrs]
     return AttributeSheet(position_kind, attrs, attribute_rules.media(position_kind, attrs),
                           max(calibration - len(replay), 0), bonus)

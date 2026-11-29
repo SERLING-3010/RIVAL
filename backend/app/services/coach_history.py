@@ -27,6 +27,7 @@ from app.services.context import ServiceContext
 class Coached:
     contract_id: int
     team_id: int
+    opponent_id: int  # Sprint 34: las rachas piden rivales distintos
     confirmed_at: datetime
     match: CoachMatch
 
@@ -78,4 +79,5 @@ def coached(ctx: ServiceContext, coach_id: int) -> list[Coached]:
                           .join(MatchResult, MatchResult.contract_id == MatchContract.id)
                           .where(MatchCoach.coach_id == coach_id, MatchResult.status == ResultStatus.CONFIRMED)
                           .order_by(MatchResult.confirmed_at, MatchResult.id)).all()
-    return [Coached(c.id, mc.team_id, r.confirmed_at, _facts(ctx, mc, c, r)) for mc, c, r in rows]
+    return [Coached(c.id, mc.team_id, c.guest_team_id if mc.team_id == c.host_team_id else c.host_team_id,
+                    r.confirmed_at, _facts(ctx, mc, c, r)) for mc, c, r in rows]

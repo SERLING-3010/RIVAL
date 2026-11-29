@@ -61,7 +61,7 @@
 | Verificación | Resultado |
 | --- | --- |
 | `pytest` en SQLite | 397 aprobadas, 10 omitidas (las de PostgreSQL) |
-| `pytest` completo en PostgreSQL 16 local | POR VERIFICAR |
+| `pytest` completo en PostgreSQL 16 local | 411 aprobadas, 0 omitidas (corrida conjunta con el Sprint 33; una corrida anterior falló solo en la prueba de migraciones porque se lanzó mientras se agregaban las tablas del Sprint 33 sin su migración) |
 | `alembic upgrade head` + `alembic check` + bajar a 0015 y volver | Sin diferencias con los modelos |
 | `tsc --noEmit` | 0 errores |
 | Pruebas de la app (`node --test` / `jest`) | 74 / 90 aprobadas |

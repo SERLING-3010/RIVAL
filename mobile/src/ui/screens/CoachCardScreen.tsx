@@ -4,11 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Loader } from '../../controllers/useLoader';
 import type { CoachCard } from '../../domain/coachModels';
+import { COACH_TIER_LABEL, COACH_TIER_METAL, coachFeatName } from '../../domain/coachFeatModels';
 import { COACH_NOTE, coachFace, coachFacts } from '../../domain/coachModels';
 import { AttributeProgress } from '../components/AttributeProgress';
-import { CardFront } from '../components/CardFront';
+import { CoachFeatGallery } from '../components/CoachFeatGallery';
+import { FeatList } from '../components/FeatList';
 import { FormationBoard } from '../components/FormationBoard';
-import { ScaledCard } from '../components/ScaledCard';
+import { PizarraFace } from '../components/PizarraFace';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
 import { font } from '../theme';
@@ -25,9 +27,24 @@ export function CoachCardScreen({ controller, onBack }: Props) {
         {(card) => (
           <>
             <View style={styles.center}>
-              <ScaledCard width={250}>
-                <CardFront face={coachFace(card)} />
-              </ScaledCard>
+              <PizarraFace
+                id="main"
+                media={card.media}
+                formation={card.formation}
+                name={card.display_name}
+                stats={coachFace(card).stats}
+                frame={{
+                  kind: 'metal',
+                  hi: COACH_TIER_METAL[card.tier][0],
+                  lo: COACH_TIER_METAL[card.tier][1],
+                }}
+                accent={COACH_TIER_METAL[card.tier][0]}
+                tab={{
+                  text: COACH_TIER_LABEL[card.tier],
+                  bg: COACH_TIER_METAL[card.tier][0],
+                  ink: '#1A1206',
+                }}
+              />
             </View>
             <Text style={styles.teams}>
               {card.teams.length ? `DT de ${card.teams.join(', ')}` : 'DT agente libre'}
@@ -41,6 +58,8 @@ export function CoachCardScreen({ controller, onBack }: Props) {
                 </View>
               ))}
             </View>
+            <CoachFeatGallery coach={card} />
+            <FeatList feats={card.feats} bonus={card.feat_bonus} nameOf={coachFeatName} />
             <AttributeProgress
               kind="COACH"
               attributes={card.attributes}

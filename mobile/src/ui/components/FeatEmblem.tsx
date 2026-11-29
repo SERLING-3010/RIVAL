@@ -29,6 +29,10 @@ const PATHS: Record<EmblemKey, string> = {
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
   infinity: 'M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6z',
   shieldBall: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 9a3 3 0 1 0 .01 0',
+  knight: 'M8 20h9M9 20c0-4 1-6 3-8-2 0-4-1-4-3l3-5 2 2c3 1 5 4 5 8v6M11 7h.01',
+  sprout: 'M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z',
+  armband: 'M4 8h16v8H4zM10 10.5a2 2 0 1 0 0 3',
+  double: 'M3 5h7v4a3.5 3.5 0 0 1-7 0zM6.5 12.5V16M4 19h5M14 5h7v4a3.5 3.5 0 0 1-7 0zM17.5 12.5V16M15 19h5',
 };
 
 export function FeatEmblem({ kind, color, size = 78 }: { kind: EmblemKey; color: string; size?: number }) {

@@ -36,7 +36,7 @@ def bonus_of(ctx: ServiceContext, user_id: int) -> int:
     return feat_cards.bonus(set(owned(ctx, user_id)))
 
 
-def _award(ctx: ServiceContext, user_id: int, code: str) -> datetime:
+def award(ctx: ServiceContext, user_id: int, code: str) -> datetime:
     now = ctx.clock.now()
     try:
         with ctx.db.begin_nested():  # otra lectura simultánea pudo otorgarla primero
@@ -61,7 +61,7 @@ def refresh(ctx: ServiceContext, user_id: int, position_kind: str) -> list[FeatV
             continue
         progress = card.rule(records, comps)
         if progress.reached and card.code not in have:
-            have[card.code] = _award(ctx, user_id, card.code)
+            have[card.code] = award(ctx, user_id, card.code)
         current = progress.target if card.code in have else progress.current
         views.append(FeatView(card.code, card.bonus, card.goal, current, progress.target, have.get(card.code)))
     return views

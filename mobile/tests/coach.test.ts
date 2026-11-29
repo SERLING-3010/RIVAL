@@ -26,6 +26,8 @@ const card = (over: Partial<CoachCard> = {}): CoachCard => ({
   titles: 1,
   rating_average: 8.4,
   rating_votes: 9,
+  feat_bonus: 0,
+  feats: [],
   ...over,
 });
 
@@ -53,4 +55,12 @@ test('los hechos del DT', () => {
     ['12 MP', '7 W', '2 D', '3 L', '1 TTL', '8,4 RTG'],
   );
   assert.equal(coachFacts(card({ rating_average: null }))[5]?.value, '–');
+});
+
+test('las diez hazañas del DT tienen nombre, tiza y emblema; cada nivel su metal', async () => {
+  const { COACH_FEATS, COACH_TIER_METAL, coachFeatName } = await import('../src/domain/coachFeatModels.ts');
+  assert.equal(Object.keys(COACH_FEATS).length, 10);
+  assert.ok(Object.keys(COACH_FEATS).every((code) => code.startsWith('DT_')));
+  assert.equal(coachFeatName('DT_LIDER'), 'Líder del Vestuario');
+  assert.deepEqual(Object.keys(COACH_TIER_METAL), ['BRONCE', 'PLATA', 'ORO', 'ORO_BRILLANTE']);
 });
