@@ -54,5 +54,5 @@ eas submit --platform ios --latest
 
 - [ ] El dominio real está en `eas.json` y `https://api.tu-dominio.com/api/v1/health` responde 200.
 - [ ] Los textos legales están en el servidor (`RIVAL_LEGAL_*`, `docs/despliegue.md`) y pasaron la revisión legal.
-- [ ] El ícono: hoy es una «R» blanca sobre azul, de relleno. Conviene uno con la identidad de RIVAL (verde y negro del lienzo) antes de la App Store. Para TestFlight sirve el actual. Expo le quita la transparencia al generar los íconos de iOS [INFERENCIA, verificar en la primera compilación].
+- [x] El ícono: opción B «Noche neón» del lienzo (30/11/2026), en `mobile/assets/icon.png`, sin transparencia.
 - [ ] Una cuenta de prueba para la revisión de Apple, si la piden: un usuario de muestra en el servidor, nunca tu cuenta personal.

@@ -56,4 +56,9 @@ eas submit --platform android --latest
   - imagen destacada de 1024×500;
   - al menos 2 capturas de teléfono.
 
-  El ícono actual es una «R» de relleno. Conviene uno con la identidad de RIVAL antes de publicar.
+  Ya están hechos, con la opción B «Noche neón» del lienzo, elegida por el dueño el 30/11/2026:
+  - el ícono de 512×512 en `docs/store/play-icon-512.png`;
+  - la imagen destacada en `docs/store/play-feature-1024x500.png`, solo con el símbolo y sin texto;
+  - los íconos de la app en `mobile/assets/`.
+
+  Se regeneran con `python scripts/make_icons.py`, desde `mobile/`. Faltan las capturas, que se toman de la app con datos de muestra.
