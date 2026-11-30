@@ -21,7 +21,7 @@ Lo que falta para pasar de «probar en mi iPhone» a un piloto con equipos reale
 
 ## App
 
-- [ ] (D+C) Versión de desarrollo o TestFlight con EAS si Expo Go no entrega avisos remotos.
+- [ ] (D+C) TestFlight con EAS: configuración lista (`mobile/eas.json`); pasos en `docs/testflight.md`.
 - [ ] (D) Cuenta de Apple Developer (y de Google Play si habrá Android) para distribuir la app.
 - [ ] (C) Apuntar `EXPO_PUBLIC_API_URL` al servidor del piloto, que debe usar HTTPS.
 - [ ] (D) Medir en un teléfono real el rendimiento de la plantilla con muchas cartas animadas.
