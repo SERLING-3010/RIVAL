@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Llave de la cuenta de servicio de Google Play (Sprint 38): secreta, nunca al repositorio
+google-service-account.json
+*.keystore
+*.jks

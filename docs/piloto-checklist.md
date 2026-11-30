@@ -22,7 +22,7 @@ Lo que falta para pasar de «probar en mi iPhone» a un piloto con equipos reale
 ## App
 
 - [ ] (D+C) TestFlight con EAS: configuración lista (`mobile/eas.json`); pasos en `docs/testflight.md`.
-- [ ] (D) Cuenta de Apple Developer (y de Google Play si habrá Android) para distribuir la app.
+- [ ] (D) Cuenta de Apple Developer (USD 99/año) y de Google Play (USD 25, un pago) para distribuir la app. Pasos: `docs/testflight.md` y `docs/play-store.md`.
 - [ ] (C) Apuntar `EXPO_PUBLIC_API_URL` al servidor del piloto, que debe usar HTTPS.
 - [ ] (D) Medir en un teléfono real el rendimiento de la plantilla con muchas cartas animadas.
 
