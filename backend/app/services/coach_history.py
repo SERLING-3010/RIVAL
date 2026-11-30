@@ -1,7 +1,8 @@
 """Partidos que dirigió un DT (Sprint 33): quién era el DT, el resultado y los hechos de cada partido.
 
 El DT del partido se guarda al registrar la planilla (`mark`): es el miembro con rol DT de ese equipo
-en ese momento. Si después cambia el DT, el partido sigue siendo del que estaba.
+en ese momento, o el DT invitado que aceptó (Sprint 37). Si después cambia el DT, el partido sigue siendo
+del que estaba.
 """
 
 from dataclasses import dataclass
@@ -20,6 +21,7 @@ from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import CallUp, MatchCheckIn
 from app.persistence.models_results import MatchResult
 from app.persistence.models_teams import Team
+from app.services import coach_guest_service
 from app.services.context import ServiceContext
 from app.services.contract_queries import get_version, terms_of
 
@@ -34,7 +36,9 @@ class Coached:
 
 
 def mark(ctx: ServiceContext, contract_id: int, team: Team) -> None:
-    coach = next((m.user_id for m in team.memberships if m.role == TeamRole.COACH), None)
+    # Sprint 37: si el DT del equipo cedió el partido a un DT invitado que aceptó, el DT es el invitado.
+    coach = coach_guest_service.active_coach(ctx, contract_id, team.id) or next(
+        (m.user_id for m in team.memberships if m.role == TeamRole.COACH), None)
     if coach is None or ctx.db.scalar(select(MatchCoach.id).where(
             MatchCoach.contract_id == contract_id, MatchCoach.team_id == team.id)) is not None:
         return

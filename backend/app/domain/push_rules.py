@@ -31,6 +31,7 @@ MESSAGES: dict[str, str] = {
     "RATE_TEAMMATES": "Ya puedes calificar a tu compañero.",  # Sprint 30: uno sorteado
     "RATE_COACH": "Ya puedes calificar a tu DT.",  # Sprint 33
     "GUEST_INVITE": "Te invitaron a jugar un partido como refuerzo.",  # Sprint 32
+    "COACH_GUEST_INVITE": "Te invitaron a dirigir un partido como DT invitado.",  # Sprint 37
     "LOAN_PLAYER": "Tienes una propuesta de préstamo.",
     "LOAN_OWNER": "Hay una propuesta de préstamo en tu equipo.",
 }

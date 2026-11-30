@@ -1,6 +1,7 @@
 // Composición de los Sprints 13 a 15 y 19: préstamos, chat, check-in y alineación táctica.
 
 import { useCheckIn } from '../controllers/useCheckIn';
+import { useContractCoachGuests, useMyCoachInvites } from '../controllers/useCoachGuests';
 import { useContractGuests, useMyGuestInvites } from '../controllers/useGuests';
 import { useLoanRequest, useMyLoans } from '../controllers/useLoans';
 import { useMatchChat } from '../controllers/useMatchChat';
@@ -55,11 +56,19 @@ export function ContractGuests({
   return (
     <ContractGuestsScreen
       controller={useContractGuests(token, contractId, sport, city)}
+      coach={useContractCoachGuests(token, contractId, sport, city)}
+      onCoachCard={(userId) => navigator.push({ name: 'coachCard', userId })}
       onBack={navigator.goBack}
     />
   );
 }
 
 export function MyGuestInvites({ token, navigator }: MatchCtx) {
-  return <GuestInvitesScreen controller={useMyGuestInvites(token)} onBack={navigator.goBack} />;
+  return (
+    <GuestInvitesScreen
+      controller={useMyGuestInvites(token)}
+      coach={useMyCoachInvites(token)}
+      onBack={navigator.goBack}
+    />
+  );
 }

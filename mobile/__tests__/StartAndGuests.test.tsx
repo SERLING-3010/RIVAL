@@ -1,12 +1,19 @@
 import { describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import type { MyCoachInvitesController } from '../src/controllers/useCoachGuests';
 import type { MyGuestInvitesController } from '../src/controllers/useGuests';
 import { CardProfileScreen } from '../src/ui/screens/CardProfileScreen';
 import { ChoosePathScreen } from '../src/ui/screens/ChoosePathScreen';
 import { GuestInvitesScreen } from '../src/ui/screens/GuestInvitesScreen';
 
 const idle = () => ({ busy: false, message: null, run: jest.fn(async () => undefined) });
+const noCoachInvites = (): MyCoachInvitesController => ({
+  state: { kind: 'success', data: [] },
+  handleReload: jest.fn(),
+  action: idle(),
+  handleDecide: jest.fn(async () => undefined),
+});
 
 describe('Crea tu ficha y refuerzos (Sprint 32)', () => {
   test('el jugador elige posición y pie antes de crear su ficha', async () => {
@@ -61,7 +68,7 @@ describe('Crea tu ficha y refuerzos (Sprint 32)', () => {
       action: idle(),
       handleDecide: jest.fn(async () => undefined),
     };
-    await render(<GuestInvitesScreen controller={c} onBack={jest.fn()} />);
+    await render(<GuestInvitesScreen controller={c} coach={noCoachInvites()} onBack={jest.fn()} />);
     expect(screen.getByText('Águilas te invita')).toBeTruthy();
     await fireEvent.press(screen.getByText('Acepto jugar ese partido'));
     expect(c.handleDecide).toHaveBeenCalledWith(4, true);

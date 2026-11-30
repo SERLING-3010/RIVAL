@@ -1,10 +1,15 @@
 // Refuerzos de un partido (Sprint 32): el administrador invita agentes libres; cada uno decide.
+// Sprint 37: también un DT invitado, con el selector Jugador / DT.
 
+import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import type { ContractCoachGuestsController } from '../../controllers/useCoachGuests';
 import type { ContractGuestsController } from '../../controllers/useGuests';
 import { GUEST_STATUS_LABEL, MAX_GUESTS, invitedIds, openGuests } from '../../domain/guestModels';
 import { Card } from '../components/Card';
+import { ChoiceChips } from '../components/ChoiceChips';
+import { CoachGuestSection } from '../components/CoachGuestSection';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -12,16 +17,37 @@ import { colors, font } from '../theme';
 
 interface Props {
   controller: ContractGuestsController;
+  coach: ContractCoachGuestsController;
+  onCoachCard: (userId: number) => void;
   onBack: () => void;
 }
 
-export function ContractGuestsScreen({ controller, onBack }: Props) {
+const KINDS = [
+  { value: 'PLAYER', label: 'Jugador' },
+  { value: 'COACH', label: 'DT' },
+];
+
+export function ContractGuestsScreen({ controller, coach, onCoachCard, onBack }: Props) {
+  const [kind, setKind] = useState('PLAYER');
+  return (
+    <Screen title="Refuerzos" onBack={onBack}>
+      <ChoiceChips label="Invitar" choices={KINDS} selected={[kind]} onToggle={setKind} />
+      {kind === 'COACH' ? (
+        <CoachGuestSection controller={coach} onCoachCard={onCoachCard} />
+      ) : (
+        <PlayerGuests controller={controller} />
+      )}
+    </Screen>
+  );
+}
+
+function PlayerGuests({ controller }: { controller: ContractGuestsController }) {
   const { guests, agents, action } = controller;
   const current = guests.state.kind === 'success' ? guests.state.data : [];
   const taken = invitedIds(current);
   const full = openGuests(current).length >= MAX_GUESTS;
   return (
-    <Screen title="Refuerzos" onBack={onBack}>
+    <>
       <Text style={styles.meta}>
         Invita agentes libres a este partido (hasta {MAX_GUESTS}). Juegan sin unirse al equipo y solo si
         aceptan; el partido cuenta para su ficha.
@@ -70,7 +96,7 @@ export function ContractGuestsScreen({ controller, onBack }: Props) {
           {action.message}
         </Text>
       ) : null}
-    </Screen>
+    </>
   );
 }
 
