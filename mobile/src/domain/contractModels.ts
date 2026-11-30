@@ -74,6 +74,22 @@ export interface Contract {
     display_name: string;
     status: 'PENDING' | 'ACCEPTED';
   } | null;
+  coaches?: CoachOfDay[]; // Sprint 37: el DT de cada equipo en este partido
+}
+
+export interface CoachOfDay {
+  side: Side;
+  user_id: number;
+  display_name: string;
+  guest: boolean; // DT invitado para este partido
+}
+
+/** «DT de Águilas: Profe Ruiz (DT invitado)». */
+export function coachLines(c: Pick<Contract, 'host' | 'guest' | 'coaches'>): string[] {
+  return (c.coaches ?? []).map((k) => {
+    const team = k.side === 'HOST' ? c.host.name : c.guest.name;
+    return `DT de ${team}: ${k.display_name}${k.guest ? ' (DT invitado)' : ''}`;
+  });
 }
 
 export interface ContractSummary {

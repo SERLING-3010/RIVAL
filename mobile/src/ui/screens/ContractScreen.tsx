@@ -9,6 +9,7 @@ import { BookingCard } from '../components/BookingCard';
 import { useFeatures } from '../FeaturesContext';
 import type { MatchdayHandlers } from '../components/MatchdayButtons';
 import { MatchdayButtons } from '../components/MatchdayButtons';
+import { MatchPeople } from '../components/MatchPeople';
 import { ContractVersionCard as VersionCard } from '../components/ContractVersionCard';
 import { GoalClaimsPanel } from '../components/GoalClaimsPanel';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -54,12 +55,7 @@ export function ContractScreen(props: Props) {
                 {contract.ready_to_play ? 'Listo para jugar. ' : ''}
                 {CONTRACT_STATUS_LABEL[contract.status]}. {can.status}
               </Text>
-              {contract.referee ? (
-                <Text style={styles.line}>
-                  Árbitro: {contract.referee.display_name}
-                  {contract.referee.status === 'PENDING' ? ' (por aceptar)' : ''}
-                </Text>
-              ) : null}
+              <MatchPeople contract={contract} />
               {contract.cancel_reason ? (
                 <Text style={styles.line}>Motivo: {contract.cancel_reason}</Text>
               ) : null}

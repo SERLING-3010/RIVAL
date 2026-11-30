@@ -10,6 +10,7 @@ from app.persistence.models_contracts import MatchContract, MatchContractSignatu
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_teams import Team
 from app.persistence.models_venues import Booking
+from app.services import coach_of_day
 from app.services.context import ServiceContext
 from app.services.contract_views import ContractSummaryView, ContractView, VersionView
 from app.services.result_queries import get_result, result_view
@@ -106,7 +107,7 @@ def get_contract(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> C
         current=by_id[contract.current_version_id or 0], signed=signed, versions=list(by_id.values()),
         cancel_reason=contract.cancel_reason, result=result_view(ctx, contract),
         booking=booking_view(ctx, booking) if booking else None, ready_to_play=_ready(contract, signed, booking),
-        referee=referee_view(ctx, contract.id),
+        referee=referee_view(ctx, contract.id), coaches=coach_of_day.coaches(ctx, contract.id, teams),
     )
 
 

@@ -95,6 +95,13 @@ class RefereeOut(BaseModel):
     status: str
 
 
+class CoachOfDayOut(BaseModel):
+    side: str
+    user_id: int
+    display_name: str
+    guest: bool
+
+
 class ContractOut(BaseModel):
     id: int
     request_id: int | None
@@ -113,6 +120,7 @@ class ContractOut(BaseModel):
     booking: BookingOut | None
     ready_to_play: bool
     referee: RefereeOut | None
+    coaches: list[CoachOfDayOut]  # Sprint 37
 
 
 class ContractSummaryOut(BaseModel):

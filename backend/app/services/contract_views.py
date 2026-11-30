@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.contract_rules import ContractTerms
+from app.services.coach_of_day import CoachOfDayView
 from app.services.team_views import TeamSummaryView
 from app.services.venue_views import BookingView
 
@@ -62,6 +63,7 @@ class ContractView:
     booking: BookingView | None  # la reserva más reciente de cancha, si el lugar es un establecimiento
     ready_to_play: bool  # firmado y, si es en establecimiento, con la franja confirmada
     referee: RefereeView | None  # árbitro asignado por la liga (pendiente o aceptado)
+    coaches: list[CoachOfDayView]  # Sprint 37: el DT de cada equipo en este partido (o su DT invitado)
 
 
 @dataclass(frozen=True)

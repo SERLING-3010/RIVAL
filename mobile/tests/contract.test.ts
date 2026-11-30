@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formFromTerms, termsFromForm } from '../src/domain/contractForm.ts';
 import type { Contract, ContractTerms } from '../src/domain/contractModels.ts';
+import { coachLines } from '../src/domain/contractModels.ts';
 import { actionLabel, actorText, changeLines } from '../src/domain/activityLabels.ts';
 import { changedFields, contractActions } from '../src/domain/contractRules.ts';
 
@@ -160,4 +161,17 @@ test('jugadores por lado: vacío es el de la modalidad, de 2 a 11 (Sprint 35)', 
   const five = termsFromForm({ ...formFromTerms(terms), perSide: '5' }, now);
   assert.equal(five.ok && five.terms.players_per_side, 5);
   assert.ok(!termsFromForm({ ...formFromTerms(terms), perSide: '1' }, now).ok);
+});
+
+test('el DT de cada equipo y el DT invitado en el partido (Sprint 37)', () => {
+  const lines = coachLines({
+    host: { id: 1, name: 'Águilas' } as never,
+    guest: { id: 2, name: 'Bravos' } as never,
+    coaches: [
+      { side: 'HOST', user_id: 5, display_name: 'Profe Ruiz', guest: true },
+      { side: 'GUEST', user_id: 6, display_name: 'Don Mario', guest: false },
+    ],
+  });
+  assert.deepEqual(lines, ['DT de Águilas: Profe Ruiz (DT invitado)', 'DT de Bravos: Don Mario']);
+  assert.deepEqual(coachLines({ host: {} as never, guest: {} as never }), []);
 });

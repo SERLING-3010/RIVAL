@@ -45,7 +45,10 @@ Las dos cosas salen de `admin_side`: con DT, el administrador es el DT.
   - En «Refuerzos» hay un selector **Jugador / DT**. En DT se ven la invitación del equipo y los DT libres de la ciudad, con «Ver su carta de DT» e «Invitar como DT» (`CoachGuestSection`).
   - «Mis invitaciones» muestra también «Como DT invitado», con «Acepto dirigir ese partido» y «Rechazar» (`CoachInvitesSection`).
   - Capas: `coachGuestModels.ts`, `coachGuestApi.ts` y `useCoachGuests.ts`.
-- **Queda para después:** mostrar en la pantalla del partido quién es el DT de ese día. Hoy no se muestra el DT en esa pantalla, ni el del equipo ni el invitado.
+- **El DT del día en la pantalla del partido** (pedido del dueño, 29/11/2026):
+  - El contrato trae `coaches`, el DT de cada equipo (`coach_of_day.py`). Después de la planilla es el que quedó guardado. Antes, el DT invitado que aceptó o, si no hay, el DT del equipo.
+  - La app muestra «DT de Águilas: Profe Ruiz (DT invitado)» junto al árbitro (`MatchPeople.tsx`).
+  - Una invitación sin aceptar no cambia lo que se muestra.
 
 ## Loop 4 — Verificación (salidas reales del 29/11/2026)
 
@@ -55,7 +58,8 @@ Las dos cosas salen de `admin_side`: con DT, el administrador es el DT.
 | Pruebas nuevas | `test_coach_guests.py` (4), `test_api_coach_guests.py` (1), `test_concurrency_pg_coach_guests.py` (1, solo PostgreSQL): los dos equipos invitan al mismo DT a la vez y solo uno gana |
 | `alembic revision --autogenerate` | Genera solo la tabla nueva (0020) |
 | `tsc --noEmit` | 0 errores |
-| Pruebas de la app (`node --test` / `jest`) | 89 / 99 aprobadas |
+| Pruebas de la app (`node --test` / `jest`) | 89 / 99 aprobadas; con el DT del día, 90 / 99 |
+| `pytest` en SQLite con el DT del día | 418 aprobadas, 11 omitidas. La corrida de PostgreSQL de arriba fue antes de este cambio, que no toca tablas |
 | `pytest` completo en PostgreSQL 16 local | 429 aprobadas, 0 omitidas, con la migración 0020 y la prueba de concurrencia (19 min 21 s) |
 | En el iPhone | POR VERIFICAR |
 

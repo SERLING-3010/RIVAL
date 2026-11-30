@@ -9,8 +9,8 @@ from app.domain.errors import ConflictError, DomainError, PermissionDeniedError
 from app.domain.roles import UserRole
 from app.persistence.models_coach import MatchCoach
 from app.persistence.models_teams import TeamMembership
-from app.services import (coach_card_service, coach_guest_service, coach_search, contract_service, lineup_service,
-                          pending_service, result_service)
+from app.services import (coach_card_service, coach_guest_service, coach_search, contract_queries, contract_service,
+                          lineup_service, pending_service, result_service)
 from tests.services.contract_helpers import matched_scene
 from tests.services.test_team_service import new_user
 
@@ -56,7 +56,11 @@ def test_only_the_team_coach_cedes_the_match(ctx, s, clock):
     assert [c.user_id for c in coach_search.free_coaches(ctx, s["host_owner"], "FOOTBALL", "Barranquilla")] == [
         s["coach"].id]  # quien dirige un equipo no sale como libre
     invite = coach_guest_service.invite(ctx, team_coach, s["contract_id"], s["coach"].id)
+    shown = lambda: [(c.side, c.user_id, c.guest)  # noqa: E731
+                     for c in contract_queries.get_contract(ctx, s["guest_owner"], s["contract_id"]).coaches]
+    assert shown() == [("HOST", team_coach.id, False)]  # sin aceptar, la pantalla muestra al DT del equipo
     coach_guest_service.decide(ctx, s["coach"], invite.id, accept=True)
+    assert shown() == [("HOST", s["coach"].id, True)]
     assert _play(ctx, s, clock, team_coach) == s["coach"].id  # el partido es del DT invitado, no del DT del equipo
 
 
