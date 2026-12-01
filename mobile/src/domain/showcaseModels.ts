@@ -5,6 +5,8 @@ import type { CardTier } from './cardTiers.ts';
 import type { Showcase } from './eventModels.ts';
 import { eventLook } from './eventModels.ts';
 import { featName } from './featModels.ts';
+import { LEGEND_LOOK } from './legendModels.ts';
+import type { Legend } from './legendModels.ts';
 import type { PlayerCard } from './managerModels.ts';
 
 export interface ShowcaseOption {
@@ -14,7 +16,7 @@ export interface ShowcaseOption {
   showcase: Showcase; // lo que se dibuja como vista previa
 }
 
-export function showcaseOptions(p: PlayerCard): ShowcaseOption[] {
+export function showcaseOptions(p: PlayerCard, legends: Legend[] = []): ShowcaseOption[] {
   const tier = (code: CardTier): ShowcaseOption => ({
     kind: 'TIER',
     ref: code,
@@ -37,7 +39,16 @@ export function showcaseOptions(p: PlayerCard): ShowcaseOption[] {
     title: `${eventLook(e.code).name} · ${e.label}`,
     showcase: { kind: 'EVENT', ref: String(e.id), event: e },
   }));
-  return [...basic, ...specials, ...feats, ...events];
+  // La lámina de leyenda se dibuja por ahora como la de nivel (la ilustración llega con la tarea 9).
+  const legendCards = legends
+    .filter((l) => l.earned_at)
+    .map((l): ShowcaseOption => ({
+      kind: 'LEGEND',
+      ref: l.code,
+      title: LEGEND_LOOK[l.code].title,
+      showcase: { kind: 'LEGEND', ref: l.code, event: null },
+    }));
+  return [...basic, ...specials, ...feats, ...events, ...legendCards];
 }
 
 export const isShown = (o: ShowcaseOption, current: Showcase | null | undefined): boolean =>
