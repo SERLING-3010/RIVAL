@@ -175,3 +175,13 @@ test('el DT de cada equipo y el DT invitado en el partido (Sprint 37)', () => {
   assert.deepEqual(lines, ['DT de Águilas: Profe Ruiz (DT invitado)', 'DT de Bravos: Don Mario']);
   assert.deepEqual(coachLines({ host: {} as never, guest: {} as never }), []);
 });
+
+test('partido en vivo (Sprint 39): bloquea cambios y deja reportar al terminar antes de la hora', () => {
+  const signed = contract({ status: 'SIGNED', is_staff: true, signed: contract({}).current });
+  const before = new Date(Date.parse(terms.kickoff_at) - 600_000); // 10 min antes de la hora pactada
+  assert.equal(contractActions(signed, before).canCancel, true);
+  const running = contractActions(signed, before, 'FIRST_HALF');
+  assert.equal(running.canCancel || running.canPropose, false);
+  assert.equal(running.canReportResult, false);
+  assert.equal(contractActions(signed, before, 'ENDED').canReportResult, true);
+});

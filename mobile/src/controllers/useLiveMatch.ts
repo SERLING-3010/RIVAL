@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { errorToViewState } from '../domain/appError';
 import type { LiveMatch, LiveMode } from '../domain/liveModels';
+import { goalRef } from '../domain/livePrefill';
 import type { ViewState } from '../domain/viewState';
 import { liveApi } from '../services/liveApi';
 import type { Action } from './useAction';
@@ -31,6 +32,7 @@ export function useLiveMatch(token: string, contractId: number, pollMs = LIVE_PO
   const action = useAction();
   const loaded = useRef(false);
   const alive = useRef(true);
+  const refs = useRef(new Map<string, string>()); // gol en camino: el reenvío usa la misma referencia
 
   const accept = useCallback((data: LiveMatch | null) => {
     if (!alive.current) return;
@@ -70,8 +72,15 @@ export function useLiveMatch(token: string, contractId: number, pollMs = LIVE_PO
     handleHalfTime: () => send(() => liveApi.halfTime(token, contractId), 'Entretiempo.'),
     handleSecondHalf: () => send(() => liveApi.secondHalf(token, contractId), 'Empezó el segundo tiempo.'),
     handleEnd: () => send(() => liveApi.end(token, contractId), 'Partido terminado. Cada equipo confirma el marcador.'),
-    handleAddGoal: (teamId, scorerId, kind) =>
-      send(() => liveApi.addGoal(token, contractId, teamId, scorerId, kind), 'Gol anotado.'),
+    handleAddGoal: (teamId, scorerId, kind) => {
+      const key = `${teamId}|${scorerId ?? '-'}|${kind ?? '-'}`;
+      const ref = goalRef(refs.current, key, () => `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+      return send(async () => {
+        const fresh = await liveApi.addGoal(token, contractId, teamId, scorerId, kind, ref);
+        refs.current.delete(key); // llegó: el próximo gol igual es otro gol
+        return fresh;
+      }, 'Gol anotado.');
+    },
     handleRemoveGoal: (goalId) => send(() => liveApi.removeGoal(token, goalId), 'Gol anulado.'),
     handleReload: () => void refresh(),
   };

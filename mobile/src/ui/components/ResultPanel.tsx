@@ -1,6 +1,6 @@
 // Marcador del partido: lo que reportó cada equipo y, si corresponde, el formulario para reportar.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { Contract } from '../../domain/contractModels';
@@ -27,6 +27,11 @@ export function ResultPanel({ contract, canReport, busy, onReport, onLineup, sug
   const [host, setHost] = useState(suggested ? String(suggested.host) : '');
   const [guest, setGuest] = useState(suggested ? String(suggested.guest) : '');
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!suggested) return; // el marcador en vivo puede llegar después del contrato: llena solo si está vacío
+    setHost((h) => h || String(suggested.host));
+    setGuest((g) => g || String(suggested.guest));
+  }, [suggested?.host, suggested?.guest]); // eslint-disable-line react-hooks/exhaustive-deps
   const result = contract.result;
   if (!result && !canReport) return null;
   const name = (side: string) => (side === 'HOST' ? contract.host.name : contract.guest.name);

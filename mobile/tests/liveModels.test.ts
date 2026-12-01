@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { LiveMatch } from '../src/domain/liveModels.ts';
-import { goalsByScorer, lineupSeed, suggestedScore } from '../src/domain/livePrefill.ts';
+import { goalRef, goalsByScorer, lineupSeed, suggestedScore } from '../src/domain/livePrefill.ts';
 import {
   clockAt,
   defaultLiveMode,
@@ -83,4 +83,22 @@ test('marcador y goles por jugador para prellenar el reporte y la planilla', () 
 test('semilla de la planilla desde los goles en vivo', () => {
   assert.deepEqual(lineupSeed({ 7: 2, 9: 1 }), { played: [7, 9], goals: { 7: '2', 9: '1' } });
   assert.deepEqual(lineupSeed(undefined), { played: [], goals: {} });
+});
+
+test('modo libre: el segundo tiempo sigue la cuenta del primero', () => {
+  const second = live({ mode: 'FREE', half_minutes: null, phase: 'SECOND_HALF',
+    first_half_end: '2026-12-05T18:20:30+00:00', second_half_start: '2026-12-05T18:25:30+00:00',
+    server_now: '2026-12-05T18:28:35+00:00' });
+  assert.equal(clockAt(second, 0, 0).label, '23:05');
+});
+
+test('un gol reenviado tras un error usa la misma referencia', () => {
+  const refs = new Map<string, string>();
+  let n = 0;
+  const make = () => `ref-${++n}`;
+  const first = goalRef(refs, '10|7|-', make);
+  assert.equal(goalRef(refs, '10|7|-', make), first);
+  assert.notEqual(goalRef(refs, '20|-|-', make), first);
+  refs.delete('10|7|-');
+  assert.notEqual(goalRef(refs, '10|7|-', make), first);
 });

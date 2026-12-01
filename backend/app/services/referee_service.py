@@ -17,7 +17,7 @@ from app.persistence.models_league_matches import RefereeAssignment
 from app.persistence.models_leagues import League, LeagueReferee
 from app.persistence.models_results import MatchResult
 from app.persistence.models_teams import Team
-from app.services import card_awards, cup_advance, settlement_service
+from app.services import card_awards, cup_advance, pending_live, settlement_service
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.contract_queries import get_version, load_contract, terms_of
@@ -88,7 +88,8 @@ def report_result(ctx: ServiceContext, actor: UserAccount, contract_id: int, hos
         raise PermissionDeniedError("ASSIGNED_REFEREE_ONLY", "Solo el árbitro asignado (y que aceptó) fija el resultado.")
     if contract.status == ContractStatus.CANCELLED or contract.signed_version_id is None:
         raise ConflictError("CONTRACT_NOT_SIGNED", "El resultado se fija en partidos firmados por ambos.")
-    check_can_report(terms_of(get_version(ctx, contract.signed_version_id)).kickoff_at, ctx.clock.now())
+    if not pending_live.live_ended(ctx, contract.id):  # Sprint 39: en vivo terminado, se fija ya
+        check_can_report(terms_of(get_version(ctx, contract.signed_version_id)).kickoff_at, ctx.clock.now())
     validate_score(host_score, guest_score)
     result, now = get_result(ctx, contract.id), ctx.clock.now()
     if result is not None and result.status == ResultStatus.CONFIRMED:

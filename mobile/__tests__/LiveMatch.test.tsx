@@ -80,3 +80,14 @@ describe('Partido en vivo (Sprint 39)', () => {
     expect(screen.getByDisplayValue('1')).toBeTruthy();
   });
 });
+
+test('el marcador en vivo llena el reporte aunque llegue después del contrato', async () => {
+  const contract = { host: { name: 'Águilas' }, guest: { name: 'Bravos' }, result: null } as never;
+  const panel = (suggested?: { host: number; guest: number }) => (
+    <ResultPanel contract={contract} canReport busy={false} onReport={jest.fn()} suggested={suggested} />
+  );
+  const view = await render(panel());
+  await view.rerender(panel({ host: 3, guest: 2 }));
+  expect(screen.getByDisplayValue('3')).toBeTruthy();
+  expect(screen.getByDisplayValue('2')).toBeTruthy();
+});

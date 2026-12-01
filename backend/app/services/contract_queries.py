@@ -8,6 +8,7 @@ from app.domain.match_rules import PlaceKind
 from app.domain.team_rules import is_matchday_staff, resolve_admin
 from app.persistence.models_contracts import MatchContract, MatchContractSignature, MatchContractVersion
 from app.persistence.models_identity import UserAccount
+from app.persistence.models_live import MatchLive
 from app.persistence.models_teams import Team
 from app.persistence.models_venues import Booking
 from app.services import coach_of_day
@@ -86,7 +87,8 @@ def version_view(ctx: ServiceContext, contract: MatchContract, version: MatchCon
 def require_not_started(ctx: ServiceContext, contract: MatchContract) -> None:
     """La hora que cuenta es la de la versión firmada; si no hay, la de la versión en negociación."""
     effective = get_version(ctx, contract.signed_version_id or contract.current_version_id)
-    if ctx.clock.now() >= terms_of(effective).kickoff_at:
+    live = ctx.db.scalar(select(MatchLive.id).where(MatchLive.contract_id == contract.id))  # Sprint 39
+    if ctx.clock.now() >= terms_of(effective).kickoff_at or live is not None:
         raise ConflictError("MATCH_ALREADY_STARTED", "El partido ya empezó; el contrato no se puede cambiar.")
 
 

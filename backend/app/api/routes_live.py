@@ -51,7 +51,7 @@ def end(contract_id: int, ctx: CtxDep, user: UserDep) -> LiveOut:
 
 @router.post("/contracts/{contract_id}/live/goals")
 def add_goal(contract_id: int, body: LiveGoalIn, ctx: CtxDep, user: UserDep) -> LiveOut:
-    live_goal_service.add(ctx, user, contract_id, body.team_id, body.scorer_id, body.kind)
+    live_goal_service.add(ctx, user, contract_id, body.team_id, body.scorer_id, body.kind, body.client_ref)
     return _state(ctx, user, contract_id)
 
 

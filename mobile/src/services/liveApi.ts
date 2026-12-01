@@ -18,10 +18,11 @@ export const liveApi = {
 
   end: (token: string, contractId: number) => request<LiveMatch>('POST', `${base(contractId)}/end`, { token }),
 
-  addGoal: (token: string, contractId: number, teamId: number, scorerId: number | null, kind: string | null) =>
+  addGoal: (token: string, contractId: number, teamId: number, scorerId: number | null, kind: string | null,
+    clientRef: string) =>
     request<LiveMatch>('POST', `${base(contractId)}/goals`, {
       token,
-      body: { team_id: teamId, scorer_id: scorerId, kind },
+      body: { team_id: teamId, scorer_id: scorerId, kind, client_ref: clientRef },
     }),
 
   removeGoal: (token: string, goalId: number) =>

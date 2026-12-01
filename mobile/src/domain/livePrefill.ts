@@ -32,3 +32,12 @@ export function lineupSeed(suggested: Record<number, number> | undefined): {
     goals: Object.fromEntries(entries.map(([id, n]) => [Number(id), String(n)])),
   };
 }
+
+/** Referencia del gol para reenviarlo sin duplicar: la misma mientras el envío de ese gol no termine bien. */
+export function goalRef(refs: Map<string, string>, key: string, make: () => string): string {
+  const known = refs.get(key);
+  if (known !== undefined) return known;
+  const fresh = make();
+  refs.set(key, fresh);
+  return fresh;
+}

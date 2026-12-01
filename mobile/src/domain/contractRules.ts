@@ -8,6 +8,7 @@ import type {
   ResultStatus,
   Side,
 } from './contractModels';
+import type { LivePhase } from './liveModels';
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   NEGOTIATING: 'En negociación',
@@ -46,9 +47,16 @@ export function effectiveKickoff(contract: Contract): number {
   return Date.parse((contract.signed ?? contract.current).terms.kickoff_at);
 }
 
-export function contractActions(contract: Contract, now: Date = new Date()): ContractActions {
+/** `livePhase` (Sprint 39): con partido en vivo ya no se cambia el contrato; si terminó, se reporta ya. */
+export function contractActions(
+  contract: Contract,
+  now: Date = new Date(),
+  livePhase: LivePhase | null = null,
+): ContractActions {
   const open = contract.status !== 'CANCELLED';
-  const started = now.getTime() >= effectiveKickoff(contract);
+  const kickoffPassed = now.getTime() >= effectiveKickoff(contract);
+  const started = kickoffPassed || livePhase !== null;
+  const reportable = kickoffPassed || livePhase === 'ENDED';
   const admin = contract.is_admin && open;
   const staff = contract.is_staff && open; // el capitán también, si hay DT
   const changeable = admin && !started;
@@ -67,7 +75,7 @@ export function contractActions(contract: Contract, now: Date = new Date()): Con
     canPropose: changeable,
     canRejectAmendment: admin && amendment,
     canCancel: changeable,
-    canReportResult: staff && started && contract.signed !== null && contract.result?.status !== 'CONFIRMED',
+    canReportResult: staff && reportable && contract.signed !== null && contract.result?.status !== 'CONFIRMED',
     status,
   };
 }

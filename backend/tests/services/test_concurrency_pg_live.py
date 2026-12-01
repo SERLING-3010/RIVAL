@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from app.persistence.models_audit import AuditEvent
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_live import MatchLive, MatchLiveGoal
-from app.services import audit_service, contract_service, live_goal_service, live_service
+from app.services import audit_service, contract_service, live_goal_service, live_queries, live_service
 from tests.conftest import TEST_DATABASE_URL
 from tests.services.contract_helpers import matched_scene
 from tests.services.test_concurrency_pg import factory, make_ctx, race  # noqa: F401  (fixture reutilizada)
@@ -53,4 +53,20 @@ def test_scorekeeper_scores_twice_at_once(factory, clock):  # noqa: F811
     assert race(factory, clock, score) == ["OK", "OK"]
     with factory() as session:
         assert session.scalar(select(func.count()).select_from(MatchLiveGoal)) == 2
+        assert audit_service.verify_chain(session) is True
+
+
+def test_auto_end_by_two_viewers_audited_once(factory, clock):  # noqa: F811
+    ids = _signed(factory, clock)
+    with factory() as session:
+        ctx = make_ctx(session, clock)
+        live_service.start(ctx, ctx.db.get(UserAccount, ids["host"]), ids["contract"], None)
+        session.commit()
+    clock.advance(timedelta(hours=5))
+    look = [lambda ctx, u=u: live_queries.view(ctx, ctx.db.get(UserAccount, ids[u]), ids["contract"])
+            for u in ("host", "guest")]
+    assert race(factory, clock, look) == ["OK", "OK"]
+    with factory() as session:
+        closed = session.scalar(select(func.count()).select_from(AuditEvent).where(AuditEvent.action == "LIVE_AUTO_ENDED"))
+        assert closed == 1
         assert audit_service.verify_chain(session) is True

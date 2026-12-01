@@ -5,6 +5,7 @@ import { Alert, StyleSheet, Text } from 'react-native';
 import type { ContractController } from '../../controllers/useContracts';
 import type { GoalClaimsController } from '../../controllers/useGoalClaims';
 import type { Contract } from '../../domain/contractModels';
+import type { LivePhase } from '../../domain/liveModels';
 import { CONTRACT_STATUS_LABEL, contractActions } from '../../domain/contractRules';
 import { BookingCard } from '../components/BookingCard';
 import { useFeatures } from '../FeaturesContext';
@@ -28,7 +29,7 @@ interface Props {
   onBookVenue: (contract: Contract) => void;
   onLineup: (contract: Contract) => void;
   matchday: MatchdayHandlers;
-  live?: { pill: ReactNode; suggested?: { host: number; guest: number } }; // Sprint 39
+  live?: { pill: ReactNode; suggested?: { host: number; guest: number }; phase: LivePhase | null }; // Sprint 39
   onBack: () => void;
 }
 
@@ -41,7 +42,7 @@ export function ContractScreen(props: Props) {
     <Screen title="Contrato del partido" onBack={onBack} right={props.live?.pill}>
       <StateView state={controller.state} onRetry={controller.handleReload}>
         {(contract) => {
-          const can = contractActions(contract);
+          const can = contractActions(contract, new Date(), props.live?.phase ?? null);
           const amendment = contract.signed !== null && contract.signed.version !== contract.current.version;
           const confirmSign = () =>
             Alert.alert('¿Firmar esta versión?', 'Tu firma compromete a tu equipo con estas condiciones.', [

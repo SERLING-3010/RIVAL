@@ -84,7 +84,8 @@ export function clockAt(live: LiveMatch, deviceNow: number, receivedAt: number):
   if (live.phase === 'ENDED') {
     clock = { label: mmss(live.total_seconds ?? 0), overtime: false };
   } else if (live.phase === 'SECOND_HALF' && live.second_half_start !== null) {
-    clock = periodClock(since(live.second_half_start, serverNow), half, half ?? 0);
+    const firstMinutes = live.first_half_end ? Math.floor((ms(live.first_half_end) - ms(live.first_half_start)) / 60000) : 0;
+    clock = periodClock(since(live.second_half_start, serverNow), half, half ?? firstMinutes); // libre: sigue la cuenta
   } else {
     const until = live.first_half_end !== null ? ms(live.first_half_end) : serverNow;
     clock = periodClock(since(live.first_half_start, until), half, 0);

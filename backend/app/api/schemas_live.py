@@ -16,6 +16,7 @@ class LiveGoalIn(StrictModel):
     team_id: int
     scorer_id: int | None = None
     kind: str | None = Field(default=None, max_length=30)
+    client_ref: str | None = Field(default=None, max_length=40)  # reintento: el mismo gol no se duplica
 
 
 class LiveGoalOut(BaseModel):

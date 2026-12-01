@@ -46,7 +46,7 @@ export function ContractDetail({ token, navigator, contractId }: MatchCtx & { co
   return (
     <ContractScreen
       controller={controller}
-      live={{ pill, suggested: suggestedScore(live) }}
+      live={{ pill, suggested: suggestedScore(live), phase: live?.phase ?? null }}
       goalClaims={useGoalClaims(token, contractId)}
       onPropose={(contract) => navigator.push({ name: 'proposeContract', contract })}
       onBookVenue={(contract) => {

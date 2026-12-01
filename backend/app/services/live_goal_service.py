@@ -4,6 +4,8 @@ El minuto lo calcula el servidor desde el inicio del periodo. En el entretiempo,
 final del primer tiempo. Quitar un gol no lo borra: queda marcado y en la auditoría.
 """
 
+from datetime import datetime
+
 from sqlalchemy import select
 
 from app.domain.errors import ConflictError, DomainError, NotFoundError
@@ -27,16 +29,17 @@ def eligible_ids(ctx: ServiceContext, contract_id: int, team_id: int) -> set[int
     return {m.user_id for m in team.memberships} | loan_service.active_players(ctx, contract_id, team_id)
 
 
-def _minute(live: MatchLive, now_or_break) -> tuple[int, int, int]:
+def _minute(live: MatchLive, now_or_break: datetime) -> tuple[int, int, int]:
     half = half_minutes(LiveMode(live.mode))
-    if live.second_half_start is not None:
-        return (2, *goal_minute(live.second_half_start, now_or_break, half, half or 0))
+    if live.second_half_start is not None and live.first_half_end is not None:
+        played = int((live.first_half_end - live.first_half_start).total_seconds() // 60)
+        return (2, *goal_minute(live.second_half_start, now_or_break, half, half or played))  # libre: sigue
     at = live.first_half_end or now_or_break
     return (1, *goal_minute(live.first_half_start, at, half, 0))
 
 
 def add(ctx: ServiceContext, actor: UserAccount, contract_id: int, team_id: int, scorer_id: int | None,
-        kind: str | None) -> MatchLiveGoal:
+        kind: str | None, client_ref: str | None = None) -> MatchLiveGoal:
     contract = load_contract(ctx, contract_id, lock=True)
     live_teams(ctx, contract, actor)
     live = get_live(ctx, contract.id)
@@ -51,10 +54,15 @@ def add(ctx: ServiceContext, actor: UserAccount, contract_id: int, team_id: int,
         raise DomainError("LIVE_SCORER_NOT_IN_TEAM", "Ese jugador no juega con este equipo.")
     if kind is not None and kind not in GOAL_KINDS:
         raise DomainError("LIVE_BAD_KIND", "Ese tipo de gol no existe.")
+    if client_ref is not None:  # el mismo gol reenviado tras perder la respuesta no se duplica
+        sent = ctx.db.scalar(select(MatchLiveGoal).where(MatchLiveGoal.live_id == live.id,
+                                                         MatchLiveGoal.client_ref == client_ref))
+        if sent is not None:
+            return sent
     now = ctx.clock.now()
     period, minute, added = _minute(live, now)
     goal = MatchLiveGoal(live_id=live.id, team_id=team_id, scorer_id=scorer_id, kind=kind, period=period,
-                         minute=minute, added=added, recorded_by=actor.id, recorded_at=now)
+                         minute=minute, added=added, recorded_by=actor.id, recorded_at=now, client_ref=client_ref)
     ctx.db.add(goal)
     ctx.db.flush()
     record_event(ctx, action="LIVE_GOAL_ADDED", entity="match_contract", entity_id=contract.id,

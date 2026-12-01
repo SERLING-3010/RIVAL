@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.persistence.database import Base, UtcDateTime
@@ -28,12 +28,14 @@ class MatchLiveGoal(Base):
     """Gol anotado en vivo. Quitarlo no lo borra: queda con `removed_at` para la auditoría."""
 
     __tablename__ = "match_live_goal"
+    __table_args__ = (Index("uq_match_live_goal_ref", "live_id", "client_ref", unique=True),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     live_id: Mapped[int] = mapped_column(ForeignKey("match_live.id"), index=True)
     team_id: Mapped[int] = mapped_column(ForeignKey("team.id"))
     scorer_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"), nullable=True)
     kind: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    client_ref: Mapped[str | None] = mapped_column(String(40), nullable=True)  # reintento: mismo gol
     period: Mapped[int]
     minute: Mapped[int]
     added: Mapped[int] = mapped_column(default=0)

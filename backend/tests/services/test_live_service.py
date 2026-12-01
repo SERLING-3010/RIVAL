@@ -53,7 +53,7 @@ def test_wrong_order(ctx, s):
         live_service.second_half(ctx, host, cid)
     assert wrong.value.code == "LIVE_WRONG_PHASE"
     live_service.end(ctx, host, cid)
-    for action in (live_service.half_time, live_service.second_half, live_service.end):
+    for action in (live_service.half_time, live_service.second_half):
         with pytest.raises(ConflictError) as ended:
             action(ctx, host, cid)
         assert ended.value.code == "LIVE_ALREADY_ENDED"

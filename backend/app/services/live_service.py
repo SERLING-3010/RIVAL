@@ -37,6 +37,12 @@ def _audit(ctx: ServiceContext, action: str, contract_id: int, actor_id: int | N
 def get_live(ctx: ServiceContext, contract_id: int) -> MatchLive | None:
     live = ctx.db.scalar(select(MatchLive).where(MatchLive.contract_id == contract_id))
     if live is not None and live.ended_at is None and auto_end_due(live.first_half_start, ctx.clock.now()):
+        # varios teléfonos consultan a la vez: se bloquea la fila y se vuelve a mirar antes de cerrar
+        live = ctx.db.scalar(select(MatchLive).where(MatchLive.id == live.id).with_for_update()
+                             .execution_options(populate_existing=True))
+        assert live is not None
+        if live.ended_at is not None:
+            return live
         live.ended_at, live.auto_ended = live.first_half_start + AUTO_END, True
         ctx.db.flush()
         _audit(ctx, "LIVE_AUTO_ENDED", contract_id, None, {"ended_at": live.ended_at.isoformat()})
@@ -68,22 +74,25 @@ def start(ctx: ServiceContext, actor: UserAccount, contract_id: int, mode: LiveM
     return live
 
 
-def control(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> tuple[MatchContract, MatchLive]:
+def control(ctx: ServiceContext, actor: UserAccount, contract_id: int,
+            allow_ended: bool = False) -> tuple[MatchContract, MatchLive]:
     """Contrato bloqueado y su registro en vivo, si el actor es el planillero y el partido no terminó."""
     contract = load_contract(ctx, contract_id, lock=True)
     live_teams(ctx, contract, actor)
     live = get_live(ctx, contract.id)
     if live is None:
         raise ConflictError("LIVE_NOT_STARTED", "El partido en vivo aún no empieza.")
-    if live.ended_at is not None:
+    if live.ended_at is not None and not allow_ended:
         raise ConflictError("LIVE_ALREADY_ENDED", "El partido en vivo ya terminó.")
     controller_side(ctx, contract, actor, ctx.clock.now(), live)
     return contract, live
 
 
-def _step(ctx: ServiceContext, actor: UserAccount, contract_id: int, allowed: set[LivePhase], action: str,
-          apply: Callable[[MatchLive, datetime], None]) -> MatchLive:
-    contract, live = control(ctx, actor, contract_id)
+def _step(ctx: ServiceContext, actor: UserAccount, contract_id: int, allowed: set[LivePhase], done: LivePhase,
+          action: str, apply: Callable[[MatchLive, datetime], None]) -> MatchLive:
+    contract, live = control(ctx, actor, contract_id, allow_ended=done == LivePhase.ENDED)
+    if phase(live) == done:
+        return live  # reintento tras perder la respuesta: el paso ya estaba hecho
     if phase(live) not in allowed:
         raise ConflictError("LIVE_WRONG_PHASE", "Ese paso no corresponde a este momento del partido.")
     now = ctx.clock.now()
@@ -94,15 +103,16 @@ def _step(ctx: ServiceContext, actor: UserAccount, contract_id: int, allowed: se
 
 
 def half_time(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> MatchLive:
-    return _step(ctx, actor, contract_id, {LivePhase.FIRST_HALF}, "LIVE_HALF_TIME",
+    return _step(ctx, actor, contract_id, {LivePhase.FIRST_HALF}, LivePhase.HALF_TIME, "LIVE_HALF_TIME",
                  lambda live, now: setattr(live, "first_half_end", now))
 
 
 def second_half(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> MatchLive:
-    return _step(ctx, actor, contract_id, {LivePhase.HALF_TIME}, "LIVE_SECOND_HALF",
+    return _step(ctx, actor, contract_id, {LivePhase.HALF_TIME}, LivePhase.SECOND_HALF, "LIVE_SECOND_HALF",
                  lambda live, now: setattr(live, "second_half_start", now))
 
 
 def end(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> MatchLive:
     allowed = {LivePhase.FIRST_HALF, LivePhase.HALF_TIME, LivePhase.SECOND_HALF}
-    return _step(ctx, actor, contract_id, allowed, "LIVE_ENDED", lambda live, now: setattr(live, "ended_at", now))
+    return _step(ctx, actor, contract_id, allowed, LivePhase.ENDED, "LIVE_ENDED",
+                 lambda live, now: setattr(live, "ended_at", now))
