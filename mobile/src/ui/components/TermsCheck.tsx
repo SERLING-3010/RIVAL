@@ -58,11 +58,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  boxOn: { backgroundColor: colors.accent, borderColor: colors.link },
   tick: { color: colors.accentText, fontSize: 16, fontWeight: '900' },
   text: { flex: 1, color: colors.text, fontSize: font.small },
   links: { flexDirection: 'row', gap: space.md },
   link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
-  linkText: { color: colors.accent, fontSize: font.small, fontWeight: '700' },
+  linkText: { color: colors.link, fontSize: font.small, fontWeight: '700' },
   error: { color: colors.danger, fontSize: font.small },
 });

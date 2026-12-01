@@ -3,15 +3,17 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, font, MIN_TOUCH, space } from '../theme';
+import { BrandMark } from './BrandMark';
 
 interface Props {
   title: string;
   onBack?: () => void;
   tone?: 'light' | 'dark'; // oscuro: pantallas del modo juego del manager (Sprint 20)
+  brand?: boolean; // sello de RIVAL arriba del título (Inicio)
   children: ReactNode;
 }
 
-export function Screen({ title, onBack, tone = 'light', children }: Props) {
+export function Screen({ title, onBack, tone = 'light', brand = false, children }: Props) {
   const insets = useSafeAreaInsets();
   const dark = tone === 'dark';
   return (
@@ -33,6 +35,7 @@ export function Screen({ title, onBack, tone = 'light', children }: Props) {
             <Text style={[styles.backText, dark ? styles.darkBack : null]}>‹ Volver</Text>
           </Pressable>
         ) : null}
+        {brand ? <BrandMark /> : null}
         <Text style={[styles.title, dark ? styles.darkTitle : null]} accessibilityRole="header">
           {title}
         </Text>
@@ -58,7 +61,7 @@ const styles = StyleSheet.create({
   darkTitle: { color: '#EAF5EE' },
   header: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.sm },
   back: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
-  backText: { color: colors.accent, fontSize: font.body },
+  backText: { color: colors.link, fontSize: font.body },
   title: { color: colors.text, fontSize: font.title, fontWeight: '700' },
   content: { padding: space.md, gap: space.md },
 });

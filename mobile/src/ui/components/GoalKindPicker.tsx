@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
   },
   off: { opacity: 0.4 },
   chipText: { color: colors.text, fontSize: font.small, fontWeight: '600' },
-  marked: { backgroundColor: colors.accent, borderColor: colors.accent },
+  marked: { backgroundColor: colors.accent, borderColor: colors.link },
   markedText: { color: colors.accentText, fontSize: font.small, fontWeight: '700' },
 });

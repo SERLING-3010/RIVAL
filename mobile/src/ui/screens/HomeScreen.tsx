@@ -63,7 +63,7 @@ export function HomeScreen({
   const plays = user.roles.includes('PLAYER') || user.roles.includes('COACH');
   const hasTeam = myTeams.kind === 'success';
   return (
-    <Screen title={`Hola, ${user.display_name}`}>
+    <Screen title={`Hola, ${user.display_name}`} brand>
       <Text style={styles.lead}>
         {user.roles.map(roleTitle).join(' · ')} · {user.neighborhood}, {user.city}
       </Text>
