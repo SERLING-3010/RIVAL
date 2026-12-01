@@ -2,6 +2,7 @@
 
 import { useCatalog } from '../controllers/useCatalog';
 import { renderMatchRoute } from './MatchRoutes';
+import { NextMatchSlot } from './NextMatchSlot';
 import { TeamActions } from './TeamActions';
 import { useCreateTeamForm } from '../controllers/useCreateTeamForm';
 import { useMyTeams } from '../controllers/useMyTeams';
@@ -59,6 +60,7 @@ function HomeContainer({ user, token, navigator }: Ctx) {
       onAccount={() => navigator.push({ name: 'myData' })}
       onMyCard={() => navigator.push({ name: 'playerCard', userId: user.id })}
       onMyCoachCard={() => navigator.push({ name: 'coachCard', userId: user.id })}
+      nextMatch={<NextMatchSlot token={token} navigator={navigator} />}
     />
   );
 }

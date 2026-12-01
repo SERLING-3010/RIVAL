@@ -1,13 +1,17 @@
 """Rutas del partido en vivo con planillero (Sprint 39). Cada acción devuelve el estado completo."""
 
+from dataclasses import asdict
+
 from fastapi import APIRouter
+from pydantic import AwareDatetime, BaseModel
 
 from app.api.dependencies import CtxDep, UserDep
 from app.api.schemas_live import LiveGoalIn, LiveOut, LiveStartIn, live_out
+from app.api.schemas_teams import TeamSummaryOut
 from app.domain.live_rules import LiveMode
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_live import MatchLive
-from app.services import live_goal_service, live_queries, live_service
+from app.services import live_goal_service, live_queries, live_service, next_match
 from app.services.context import ServiceContext
 
 router = APIRouter(prefix="/api/v1")
@@ -61,3 +65,20 @@ def remove_goal(goal_id: int, ctx: CtxDep, user: UserDep) -> LiveOut:
     live = ctx.db.get(MatchLive, goal.live_id)
     assert live is not None
     return _state(ctx, user, live.contract_id)
+
+
+class NextMatchOut(BaseModel):
+    contract_id: int
+    host: TeamSummaryOut
+    guest: TeamSummaryOut
+    my_team_id: int
+    kickoff_at: AwareDatetime
+    place_note: str | None
+    live_phase: str | None
+
+
+@router.get("/me/next-match")
+def my_next_match(ctx: CtxDep, user: UserDep) -> NextMatchOut | None:
+    """Sprint 40: el próximo partido de mis equipos para la tarjeta de Inicio."""
+    view = next_match.for_user(ctx, user)
+    return NextMatchOut.model_validate(asdict(view)) if view is not None else None

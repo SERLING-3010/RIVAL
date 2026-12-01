@@ -40,3 +40,10 @@ def test_api_errors(client):
     assert client.post(f"{url}/start", headers=auth(a["token"]), json={}).status_code == 200
     late = client.post(f"{url}/end", headers=auth(b["token"]))
     assert (late.status_code, late.json()["code"]) == (403, "LIVE_NOT_CONTROLLER")
+
+
+def test_api_next_match(client):
+    a, _b, c, team_a, contract_id, _kickoff = signed_at_kickoff(client)
+    mine = client.get("/api/v1/me/next-match", headers=auth(a["token"])).json()
+    assert (mine["contract_id"], mine["my_team_id"], mine["live_phase"]) == (contract_id, team_a, None)
+    assert client.get("/api/v1/me/next-match", headers=auth(c["token"])).json() is None

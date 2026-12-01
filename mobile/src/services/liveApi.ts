@@ -1,4 +1,5 @@
 import type { LiveMatch, LiveMode } from '../domain/liveModels';
+import type { NextMatch } from '../domain/nextMatchModels';
 import { request } from './httpClient';
 
 // Partido en vivo con planillero (Sprint 39). Cada acción devuelve el estado completo.
@@ -24,6 +25,8 @@ export const liveApi = {
       token,
       body: { team_id: teamId, scorer_id: scorerId, kind, client_ref: clientRef },
     }),
+
+  nextMatch: (token: string) => request<NextMatch | null>('GET', '/api/v1/me/next-match', { token }), // Sprint 40
 
   removeGoal: (token: string, goalId: number) =>
     request<LiveMatch>('POST', `/api/v1/live-goals/${goalId}/remove`, { token }),

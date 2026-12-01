@@ -1,5 +1,6 @@
 // Inicio según el rol. Lo que llega en Sprints futuros se rotula "Próximamente".
 
+import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { roleTitle, TEAM_ROLE_LABEL } from '../../domain/labels';
@@ -36,6 +37,7 @@ interface Props {
   onAccount: () => void; // Sprint 27: Mis datos, privacidad y cerrar sesión
   onMyCard: () => void; // Sprint 33: la ficha va primero
   onMyCoachCard: () => void;
+  nextMatch?: ReactNode; // Sprint 40: tarjeta «Próximo partido»
 }
 
 export function HomeScreen({
@@ -59,6 +61,7 @@ export function HomeScreen({
   onAccount,
   onMyCard,
   onMyCoachCard,
+  nextMatch,
 }: Props) {
   const plays = user.roles.includes('PLAYER') || user.roles.includes('COACH');
   const hasTeam = myTeams.kind === 'success';
@@ -67,6 +70,7 @@ export function HomeScreen({
       <Text style={styles.lead}>
         {user.roles.map(roleTitle).join(' · ')} · {user.neighborhood}, {user.city}
       </Text>
+      {nextMatch}
       <MyCardShortcuts user={user} onMyCard={onMyCard} onMyCoachCard={onMyCoachCard} />
       <TrustCards me={moderation} onMySanctions={onMySanctions} onModeration={onModeration} />
       <Card
