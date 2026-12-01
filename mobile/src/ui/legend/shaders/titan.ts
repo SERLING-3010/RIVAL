@@ -16,9 +16,9 @@ half4 main(float2 xy) {
   // Grietas: donde el segundo fbm pasa por 0,5; el oro respira con un seno de 1,6 s.
   float r = abs(fbm(p * 1.8 + 3.0) - 0.5);
   float pulse = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * TAU / 1.6));
-  float crack = smoothstep(0.03, 0.0, r);
-  float glow = smoothstep(0.13, 0.0, r) * 0.45;
-  col = mix(col, col * 0.4, smoothstep(0.05, 0.0, r));
+  float crack = (1.0 - smoothstep(0.0, 0.03, r));
+  float glow = (1.0 - smoothstep(0.0, 0.13, r)) * 0.45;
+  col = mix(col, col * 0.4, (1.0 - smoothstep(0.0, 0.05, r)));
   col += float3(c2.rgb) * (crack + glow) * pulse;
   return half4(half3(col), 1.0);
 }

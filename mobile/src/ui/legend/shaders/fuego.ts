@@ -26,7 +26,7 @@ half4 main(float2 xy) {
   float2 id = floor(q);
   float r = hash(id);
   float2 spot = float2(hash(id + 3.1), hash(id + 7.7)) * 0.6 + 0.2;
-  float ember = step(0.86, r) * smoothstep(0.12, 0.0, length(fract(q) - spot));
+  float ember = step(0.86, r) * (1.0 - smoothstep(0.0, 0.12, length(fract(q) - spot)));
   ember *= 0.5 + 0.5 * sin(time * 6.0 + r * 40.0);
 
   float3 col = bg * (0.45 + 0.55 * uv.y);

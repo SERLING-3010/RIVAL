@@ -24,10 +24,10 @@ half4 main(float2 xy) {
   float ds = length(d);
   float3 col = mix(sky, sun * 0.18, uv.y * 0.7);
   col += sun * exp(-max(ds - radius, 0.0) / (radius * 0.35)) * 0.45;
-  float disc = smoothstep(radius, radius - 1.5, ds);
+  float disc = (1.0 - smoothstep(radius - 1.5, radius, ds));
   col = mix(col, mix(float3(1.0, 0.97, 0.85), sun, ds / radius), disc);
 
-  float moon = smoothstep(radius * 1.02, radius * 1.02 - 1.5, length(xy - moonC));
+  float moon = (1.0 - smoothstep(radius * 1.02 - 1.5, radius * 1.02, length(xy - moonC)));
   col = mix(col, sky * 0.6, moon);
   col *= 1.0 - dark;
 

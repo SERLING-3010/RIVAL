@@ -10,10 +10,10 @@ float drip(float2 uv, float2 px, float x0, float per, float k) {
   float c = fract(time / per + k);
   float len = 0.03 + 0.06 * (0.5 + 0.5 * sin(c * TAU));
   float dx = abs(uv.x - x0) * px.x;
-  float hang = smoothstep(5.0 * (1.0 - uv.y / len) + 0.5, 0.0, dx) * step(uv.y, len);
+  float hang = (1.0 - smoothstep(0.0, 5.0 * (1.0 - uv.y / len) + 0.5, dx)) * step(uv.y, len);
   float fall = clamp((c - 0.55) / 0.45, 0.0, 1.0);
   float2 dropAt = float2(x0, len + fall * fall * 0.8) * px;
-  float drop = smoothstep(4.0, 2.5, length(uv * px - dropAt)) * step(0.55, c);
+  float drop = (1.0 - smoothstep(2.5, 4.0, length(uv * px - dropAt))) * step(0.55, c);
   return hang + drop;
 }
 
@@ -42,7 +42,7 @@ half4 main(float2 xy) {
   float2 id = floor(q);
   float2 spot = float2(hash(id), hash(id + 2.4)) * 0.5 + 0.25;
   float ring = abs(length(fract(q) - spot) - 0.12);
-  col += neon * smoothstep(0.035, 0.0, ring) * step(0.7, hash(id + 8.1)) * liquid * 0.8;
+  col += neon * (1.0 - smoothstep(0.0, 0.035, ring)) * step(0.7, hash(id + 8.1)) * liquid * 0.8;
 
   col += neon * (drip(uv, resolution, 0.3, 2.6, 0.0) + drip(uv, resolution, 0.72, 3.1, 0.4));
   return half4(half3(col), 1.0);

@@ -21,8 +21,8 @@ half4 main(float2 xy) {
   float2 pq = rotate(d, -time * TAU / 2.4) * 14.0;
   float2 id = floor(pq);
   float2 spot = float2(hash(id), hash(id + 5.3)) * 0.6 + 0.2;
-  float dots = step(0.8, hash(id + 1.9)) * smoothstep(0.14, 0.0, length(fract(pq) - spot));
-  dots *= smoothstep(0.6, 0.15, r);
+  float dots = step(0.8, hash(id + 1.9)) * (1.0 - smoothstep(0.0, 0.14, length(fract(pq) - spot)));
+  dots *= (1.0 - smoothstep(0.15, 0.6, r));
 
   float3 col = mix(float3(c1.rgb), float3(c0.rgb), smoothstep(0.0, 0.7, r));
   col = mix(col, float3(c2.rgb), wind * 0.7);

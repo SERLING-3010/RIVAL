@@ -22,15 +22,15 @@ half4 main(float2 xy) {
   float grow = smoothstep(0.0, 0.7, cycle);
   float fade = smoothstep(0.0, 0.15, cycle) * (1.0 - smoothstep(0.85, 1.0, cycle));
   float reach = grow * 0.95;
-  float frost = smoothstep(reach, reach - 0.25, corner + (n - 0.5) * 0.35) * fade;
+  float frost = (1.0 - smoothstep(reach - 0.25, reach, corner + (n - 0.5) * 0.35)) * fade;
 
   // Grietas: valles finos del fbm, solo donde ya hay escarcha.
-  float crack = smoothstep(0.025, 0.0, abs(fbm(p * 2.6 + 7.0) - 0.5)) * frost;
+  float crack = (1.0 - smoothstep(0.0, 0.025, abs(fbm(p * 2.6 + 7.0) - 0.5))) * frost;
 
   // Destello diagonal entre el 60 % y el 90 % del ciclo.
   float g = smoothstep(0.6, 0.9, cycle);
   float band = uv.x + uv.y * 0.33 - mix(-0.4, 1.7, g);
-  float glint = smoothstep(0.09, 0.0, abs(band)) * step(0.6, cycle) * (1.0 - step(0.92, cycle));
+  float glint = (1.0 - smoothstep(0.0, 0.09, abs(band))) * step(0.6, cycle) * (1.0 - step(0.92, cycle));
 
   float3 col = mix(float3(c0.rgb), float3(c1.rgb), clamp(uv.y * 0.9 + n * 0.2, 0.0, 1.0));
   col = mix(col, float3(c2.rgb), frost * 0.75);

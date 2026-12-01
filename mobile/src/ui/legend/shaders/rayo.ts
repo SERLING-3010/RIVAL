@@ -40,7 +40,7 @@ half4 main(float2 xy) {
     wob += (noise(float2(uv.y * 22.0, fi * 7.0 + jitter)) - 0.5) * 0.3;
     float d = abs(uv.x - x0 - wob * 0.22) * resolution.x;
     float reachY = 0.55 + 0.35 * hash(float2(fi, jitter));
-    light += (smoothstep(2.2, 0.0, d) + exp(-d * 0.12) * 0.35) * step(uv.y, reachY);
+    light += ((1.0 - smoothstep(0.0, 2.2, d)) + exp(-d * 0.12) * 0.35) * step(uv.y, reachY);
   }
   col += bolt * light * (0.3 + 0.7 * flash);
   col = mix(col, float3(1.0), flash * 0.3);
