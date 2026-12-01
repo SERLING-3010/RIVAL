@@ -1,12 +1,9 @@
-// Los cuatro sombreadores del prototipo Prodigio Voltaje, por nombre (las pruebas los compilan todos).
+// Sombreadores compartidos por todos los poderes (marco y ráfaga de la revelación). Los de fondo y
+// partículas de cada poder viven en su definición (../powers); las pruebas los compilan todos.
 import { BURST_SKSL } from './burst';
 import { SHEEN_SKSL } from './sheen';
-import { SPARKS_SKSL } from './sparks';
-import { STORM_SKSL } from './storm';
 
 export const PRODIGY_SHADERS = {
-  storm: STORM_SKSL,
-  sparks: SPARKS_SKSL,
   sheen: SHEEN_SKSL,
   burst: BURST_SKSL,
 } as const;

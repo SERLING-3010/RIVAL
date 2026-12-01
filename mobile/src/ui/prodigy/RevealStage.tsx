@@ -8,15 +8,16 @@ import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanim
 import { colorUniforms } from '../legend/uniforms';
 import type { KarmaLook } from './palette';
 import { BASE_H, BASE_W } from './palette';
+import type { PowerDef } from './powers';
 import { ProdigyCard } from './ProdigyCard';
 import { PRODIGY_SHADERS } from './shaders';
 import type { Reveal } from './useReveal';
 
-type Props = { cardWidth: number; look: KarmaLook; reveal: Reveal };
+type Props = { cardWidth: number; power: PowerDef; look: KarmaLook; reveal: Reveal };
 
 const PAD = 28;
 
-export function RevealStage({ cardWidth, look, reveal }: Props) {
+export function RevealStage({ cardWidth, power, look, reveal }: Props) {
   const width = cardWidth + PAD * 2;
   const height = (cardWidth * BASE_H) / BASE_W + PAD * 2;
   const effect = useMemo(() => Skia.RuntimeEffect.Make(PRODIGY_SHADERS.burst), []);
@@ -35,7 +36,7 @@ export function RevealStage({ cardWidth, look, reveal }: Props) {
           </Fill>
         </Canvas>
       ) : null}
-      <ProdigyCard width={cardWidth} look={look} reveal={reveal} />
+      <ProdigyCard width={cardWidth} power={power} look={look} reveal={reveal} />
     </View>
   );
 }

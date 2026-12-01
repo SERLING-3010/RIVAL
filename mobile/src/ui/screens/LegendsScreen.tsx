@@ -15,14 +15,14 @@ interface Props {
   controller: Loader<Legend[]>;
   face: CardFaceData;
   onBack: () => void;
-  onPrototype?: () => void; // prototipo de la carta Prodigio Voltaje
+  onPrototype?: () => void; // prototipo de las cartas Prodigio
 }
 
 export function LegendsScreen({ controller, face, onBack, onPrototype }: Props) {
   const [open, setOpen] = useState<LegendCode | null>(null);
   return (
     <Screen title="Láminas de leyenda" tone="dark" onBack={onBack}>
-      {onPrototype ? <PrimaryButton label="Probar Prodigio Voltaje" variant="secondary" onPress={onPrototype} /> : null}
+      {onPrototype ? <PrimaryButton label="Probar Prodigios" variant="secondary" onPress={onPrototype} /> : null}
       <StateView state={controller.state} onRetry={controller.handleReload}>
         {(legends) => (
           <ScrollView contentContainerStyle={styles.list}>

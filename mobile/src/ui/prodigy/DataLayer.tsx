@@ -1,4 +1,4 @@
-// Capa de datos (la de más paralaje): media, posición, etiqueta, karma, nombre y estadísticas,
+// Capa de datos (la de más paralaje): media, posición, poder, karma, nombre y estadísticas,
 // con texto de Skia y un contorno oscuro para que se lea sobre la luz. Coordenadas base 280×400.
 import { Group, matchFont, Text } from '@shopify/react-native-skia';
 import type { SkFont } from '@shopify/react-native-skia';
@@ -7,8 +7,9 @@ import { Platform } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
-import { BASE_W, VOLTAJE } from './palette';
+import { BASE_W } from './palette';
 import type { KarmaLook } from './palette';
+import type { PowerDef } from './powers';
 
 const DEPTH = 28; // px base por rad: con la inclinación máxima (0,5) se mueve 14 px
 const FAMILY = Platform.select({ ios: 'Avenir Next Condensed', default: 'sans-serif-condensed' });
@@ -53,9 +54,11 @@ function Outlined({ text, f, x, y, halo, color = WHITE, align = 'left' }: LinePr
   );
 }
 
-type Props = { look: KarmaLook; tiltX: SharedValue<number>; tiltY: SharedValue<number> };
+const NAME = 'PRODIGIO';
 
-export function DataLayer({ look, tiltX, tiltY }: Props) {
+type Props = { power: PowerDef; look: KarmaLook; tiltX: SharedValue<number>; tiltY: SharedValue<number> };
+
+export function DataLayer({ power, look, tiltX, tiltY }: Props) {
   const fonts = useFonts();
   const transform = useDerivedValue(() => [
     { translateX: tiltX.value * DEPTH },
@@ -67,12 +70,12 @@ export function DataLayer({ look, tiltX, tiltY }: Props) {
   const mid = BASE_W / 2;
   return (
     <Group transform={transform}>
-      <Outlined text={VOLTAJE.media} f={fonts.media} x={34} y={96} halo={halo} />
-      <Outlined text={VOLTAJE.position} f={fonts.pos} x={38} y={124} halo={halo} color={accent} />
+      <Outlined text={power.media} f={fonts.media} x={34} y={96} halo={halo} />
+      <Outlined text={power.position} f={fonts.pos} x={38} y={124} halo={halo} color={accent} />
       <Outlined text={look.tag} f={fonts.label} x={244} y={52} halo={halo} color={accent} align="right" />
-      <Outlined text={VOLTAJE.label} f={fonts.label} x={mid} y={262} halo={halo} color={accent} align="center" />
-      <Outlined text={VOLTAJE.name} f={fonts.name} x={mid} y={294} halo={halo} align="center" />
-      {VOLTAJE.stats.map((line, i) => (
+      <Outlined text={power.title} f={fonts.label} x={mid} y={262} halo={halo} color={accent} align="center" />
+      <Outlined text={NAME} f={fonts.name} x={mid} y={294} halo={halo} align="center" />
+      {power.stats.map((line, i) => (
         <Outlined key={line} text={line} f={fonts.stat} x={mid} y={316 + i * 18} halo={halo} align="center" />
       ))}
     </Group>

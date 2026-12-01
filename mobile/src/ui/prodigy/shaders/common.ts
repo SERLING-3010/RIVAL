@@ -40,3 +40,28 @@ uniform float2 resolution;
 uniform float2 tilt;
 uniform float ignite;
 `;
+
+/** Uniformes de un fondo de poder: los comunes y los tres colores del karma. */
+export const BG_UNIFORMS = `${CARD_UNIFORMS}
+uniform half4 c0;
+uniform half4 c1;
+uniform half4 c2;
+`;
+
+/** Uniformes de un campo de partículas: los comunes y los colores principal y de núcleo. */
+export const FX_UNIFORMS = `${CARD_UNIFORMS}
+uniform half4 c1;
+uniform half4 c2;
+`;
+
+/**
+ * Cierre común de los fondos (igual que el de la tormenta de Voltaje): apagado según `ignite`,
+ * viñeta y compresión suave de luces. Requiere BG_UNIFORMS antes.
+ */
+export const FINISH = `
+half4 finish(float3 col, float3 deep, float2 p) {
+  col = mix(deep * 0.5, col, ignite);
+  col *= 1.0 - 0.55 * smoothstep(0.25, 0.75, length(p * float2(1.25, 1.0)));
+  return half4(half3(1.0 - exp(-col * 1.5)), 1.0);
+}
+`;

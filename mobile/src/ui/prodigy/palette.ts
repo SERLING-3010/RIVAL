@@ -1,26 +1,22 @@
-// Prototipo (spike) de la familia «Prodigios»: carta «Voltaje» en sus dos versiones de karma.
+// Prototipo (spike) de la familia «Prodigios»: tipos de karma y medidas base de la carta.
 // Datos fijos de muestra: no vienen del backend, solo sirven para juzgar el efecto en el teléfono.
 
 export type Karma = 'hero' | 'villain';
 
 export type KarmaLook = {
   tag: string; // etiqueta de karma que se dibuja en la carta
-  colors: readonly [string, string, string]; // c0 profundo, c1 eléctrico, c2 núcleo
+  colors: readonly [string, string, string]; // c0 profundo, c1 principal, c2 núcleo
   halo: string; // contorno oscuro del texto
 };
 
-export const KARMA_LOOK: Record<Karma, KarmaLook> = {
-  hero: { tag: 'HÉROE', colors: ['#02081A', '#3FA9FF', '#E6F6FF'], halo: '#020A1F' },
-  villain: { tag: 'VILLANO', colors: ['#1A0202', '#FF2A2A', '#FFD0D0'], halo: '#1F0202' },
-};
+export const KARMA_TAG: Record<Karma, string> = { hero: 'HÉROE', villain: 'VILLANO' };
 
-export const VOLTAJE = {
-  media: '95',
-  position: 'DC',
-  label: 'VOLTAJE',
-  name: 'PRODIGIO',
-  stats: ['VEL 97 · REG 93 · TIR 91', 'PAS 88 · FÍS 84 · DEF 52'],
-} as const;
+/** Aspecto de un karma a partir de sus tres colores y el contorno del texto. */
+export const karmaLook = (karma: Karma, c0: string, c1: string, c2: string, halo: string): KarmaLook => ({
+  tag: KARMA_TAG[karma],
+  colors: [c0, c1, c2],
+  halo,
+});
 
 // La carta se dibuja en coordenadas base 280×400 y se escala al ancho pedido.
 export const BASE_W = 280;
