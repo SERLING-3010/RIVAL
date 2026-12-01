@@ -3,10 +3,11 @@
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.persistence.models_cards import GoalClaim
 from app.persistence.models_contracts import MatchContract
+from app.persistence.models_match_rating import MatchRating
 from app.services import (contract_service, cup_queries, cup_service, goal_claim_service, guest_service,
                           legend_history, lineup_service, live_goal_service, live_service, result_service)
 from app.services.legend_city import CityCheck, top_flags
@@ -123,3 +124,10 @@ def test_city_top(ctx, clock):
                             CityCheck(5, city, tres, 1500.0, (r.played_at, 0))])
     # 4: Águilas ya subió de 1500 al ganar; 5: antes de ese partido aún no contaba
     assert flags == {1: False, 2: False, 3: True, 4: False, 5: True}
+
+
+def test_city_top_unknown_without_rating(ctx, clock):  # partidos de antes de los niveles: no se supone 1500
+    s = confirmed_match(ctx, clock, 2, 1)
+    ctx.db.execute(delete(MatchRating).where(MatchRating.contract_id == s["contract_id"]))
+    city, tres = s["host"].city_key, s["city"]["tres"][1].id
+    assert top_flags(ctx, [CityCheck(1, city, tres, 1500.0, (clock.now(), 10**6))]) == {1: False}
