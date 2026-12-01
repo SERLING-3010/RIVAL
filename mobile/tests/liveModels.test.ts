@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { LiveMatch } from '../src/domain/liveModels.ts';
-import { clockAt, durationLabel, goalLabel, livePill } from '../src/domain/liveModels.ts';
+import { goalsByScorer, lineupSeed, suggestedScore } from '../src/domain/livePrefill.ts';
+import {
+  clockAt,
+  defaultLiveMode,
+  durationLabel,
+  goalLabel,
+  livePill,
+} from '../src/domain/liveModels.ts';
 
 const START = '2026-12-05T18:00:00+00:00';
 
@@ -52,4 +59,28 @@ test('la píldora del partido', () => {
   assert.equal(running?.text, "● En vivo 23'");
   assert.equal(livePill(live(), false)?.text, "● En vivo 25+'");
   assert.deepEqual(livePill(live({ phase: 'ENDED' }), false), { text: 'Terminado', tone: 'done' });
+});
+
+test('modo por omisión según la modalidad', () => {
+  assert.equal(defaultLiveMode('F5'), 'HALVES_25');
+  assert.equal(defaultLiveMode('F7'), 'HALVES_25');
+  assert.equal(defaultLiveMode('F11'), 'HALVES_45');
+  assert.equal(defaultLiveMode('FUTSAL'), 'HALVES_45');
+});
+
+test('marcador y goles por jugador para prellenar el reporte y la planilla', () => {
+  const goal = (id: number, team: number, scorer: number | null) => ({
+    id, team_id: team, scorer_id: scorer, scorer_name: null, kind: null, period: 1, minute: 3, added: 0, can_remove: true,
+  });
+  const ended = live({ phase: 'ENDED', host_score: 2, guest_score: 1,
+    goals: [goal(1, 10, 7), goal(2, 10, 7), goal(3, 20, null)] });
+  assert.deepEqual(suggestedScore(ended), { host: 2, guest: 1 });
+  assert.equal(suggestedScore(live()), undefined);
+  assert.deepEqual(goalsByScorer(ended, 10), { 7: 2 });
+  assert.deepEqual(goalsByScorer(ended, 20), {});
+});
+
+test('semilla de la planilla desde los goles en vivo', () => {
+  assert.deepEqual(lineupSeed({ 7: 2, 9: 1 }), { played: [7, 9], goals: { 7: '2', 9: '1' } });
+  assert.deepEqual(lineupSeed(undefined), { played: [], goals: {} });
 });

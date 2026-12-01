@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text } from 'react-native';
 
@@ -27,6 +28,7 @@ interface Props {
   onBookVenue: (contract: Contract) => void;
   onLineup: (contract: Contract) => void;
   matchday: MatchdayHandlers;
+  live?: { pill: ReactNode; suggested?: { host: number; guest: number } }; // Sprint 39
   onBack: () => void;
 }
 
@@ -36,7 +38,7 @@ export function ContractScreen(props: Props) {
   const busy = controller.action.busy;
   const features = useFeatures();
   return (
-    <Screen title="Contrato del partido" onBack={onBack}>
+    <Screen title="Contrato del partido" onBack={onBack} right={props.live?.pill}>
       <StateView state={controller.state} onRetry={controller.handleReload}>
         {(contract) => {
           const can = contractActions(contract);
@@ -81,6 +83,7 @@ export function ContractScreen(props: Props) {
                 busy={busy}
                 onReport={(h, g) => void controller.handleReport(h, g)}
                 onLineup={contract.is_staff ? () => onLineup(contract) : undefined}
+                suggested={props.live?.suggested}
               />
               <GoalClaimsPanel controller={props.goalClaims} />
               {can.canSign ? <PrimaryButton label="Firmar" disabled={busy} onPress={confirmSign} /> : null}

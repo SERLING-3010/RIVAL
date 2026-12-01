@@ -114,3 +114,10 @@ export function livePill(live: LiveMatch | null, canStart: boolean): { text: str
   const minute = Number(clock.label.split(':')[0]);
   return { text: clock.overtime ? `● En vivo ${minute}+'` : `● En vivo ${minute + 1}'`, tone: 'live' };
 }
+
+/** Modo sugerido al iniciar: 2 × 25 en fútbol de hasta 7 por lado («F5», «F7»), 2 × 45 en lo demás. */
+export function defaultLiveMode(modalityCode: string): LiveMode {
+  const players = Number(/\d+/.exec(modalityCode)?.[0] ?? NaN);
+  return players <= 7 ? 'HALVES_25' : 'HALVES_45';
+}
+

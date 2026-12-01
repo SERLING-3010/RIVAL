@@ -4,11 +4,17 @@ import type { ActivityScope } from '../controllers/useActivity';
 import { useActivity } from '../controllers/useActivity';
 import { useContract, useContractProposal, useTeamContracts } from '../controllers/useContracts';
 import { useGoalClaims } from '../controllers/useGoalClaims';
+import type { Route } from '../controllers/useNavigator';
+import { useLiveMatch } from '../controllers/useLiveMatch';
 import { formFromTerms } from '../domain/contractForm';
 import type { Contract } from '../domain/contractModels';
+import { defaultLiveMode } from '../domain/liveModels';
+import { goalsByScorer, suggestedScore } from '../domain/livePrefill';
+import { LivePill } from '../ui/components/LivePill';
 import { ActivityScreen } from '../ui/screens/ActivityScreen';
 import { ContractScreen } from '../ui/screens/ContractScreen';
 import { ContractsScreen } from '../ui/screens/ContractsScreen';
+import { LiveMatchScreen } from '../ui/screens/LiveMatchScreen';
 import { ProposeContractScreen } from '../ui/screens/ProposeContractScreen';
 import { matchdayHandlers } from './matchdayHandlers';
 import type { MatchCtx } from './MatchFlow';
@@ -23,10 +29,24 @@ export function Contracts({ token, navigator, teamId }: MatchCtx & { teamId: num
   );
 }
 
+const LIVE_PILL_POLL_MS = 15000; // la píldora se refresca más lento que la pantalla en vivo
+
 export function ContractDetail({ token, navigator, contractId }: MatchCtx & { contractId: number }) {
+  const controller = useContract(token, contractId);
+  const liveState = useLiveMatch(token, contractId, LIVE_PILL_POLL_MS).state;
+  const live = liveState.kind === 'success' ? liveState.data : null;
+  const contract = controller.state.kind === 'success' ? controller.state.data : null;
+  const openLive = (c: Contract) =>
+    navigator.push({ name: 'live', contractId, host: { id: c.host.id, name: c.host.name },
+      guest: { id: c.guest.id, name: c.guest.name }, canStart: c.is_staff && c.signed !== null,
+      defaultMode: defaultLiveMode(c.host.modality_code) });
+  const pill = contract ? (
+    <LivePill live={live} canStart={contract.is_staff && contract.signed !== null} onPress={() => openLive(contract)} />
+  ) : null;
   return (
     <ContractScreen
-      controller={useContract(token, contractId)}
+      controller={controller}
+      live={{ pill, suggested: suggestedScore(live) }}
       goalClaims={useGoalClaims(token, contractId)}
       onPropose={(contract) => navigator.push({ name: 'proposeContract', contract })}
       onBookVenue={(contract) => {
@@ -48,6 +68,7 @@ export function ContractDetail({ token, navigator, contractId }: MatchCtx & { co
           contractId: contract.id,
           teamId: host ? contract.host.id : contract.guest.id,
           teamScore: score,
+          suggested: goalsByScorer(live, host ? contract.host.id : contract.guest.id),
         });
       }}
       onActivity={(id) =>
@@ -84,5 +105,18 @@ export function Activity({
 }: MatchCtx & { scope: ActivityScope; id: number; title: string }) {
   return (
     <ActivityScreen title={title} controller={useActivity(token, scope, id)} onBack={navigator.goBack} />
+  );
+}
+
+export function LiveRoute({ token, navigator, route }: MatchCtx & { route: Extract<Route, { name: 'live' }> }) {
+  return (
+    <LiveMatchScreen
+      controller={useLiveMatch(token, route.contractId)}
+      host={route.host}
+      guest={route.guest}
+      canStart={route.canStart}
+      defaultMode={route.defaultMode}
+      onBack={navigator.goBack}
+    />
   );
 }

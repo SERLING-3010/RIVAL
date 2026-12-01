@@ -17,13 +17,15 @@ interface Props {
   onReport: (hostScore: number, guestScore: number) => void;
   /** Solo para el DT o el capitán con resultado confirmado: abre la planilla del partido. */
   onLineup?: () => void;
+  /** Sprint 39: marcador del partido en vivo terminado; llena el formulario y cada equipo lo confirma. */
+  suggested?: { host: number; guest: number };
 }
 
 const score = (text: string): number | null => (/^\d{1,3}$/.test(text.trim()) ? Number(text) : null);
 
-export function ResultPanel({ contract, canReport, busy, onReport, onLineup }: Props) {
-  const [host, setHost] = useState('');
-  const [guest, setGuest] = useState('');
+export function ResultPanel({ contract, canReport, busy, onReport, onLineup, suggested }: Props) {
+  const [host, setHost] = useState(suggested ? String(suggested.host) : '');
+  const [guest, setGuest] = useState(suggested ? String(suggested.guest) : '');
   const [error, setError] = useState<string | null>(null);
   const result = contract.result;
   if (!result && !canReport) return null;
@@ -66,6 +68,7 @@ export function ResultPanel({ contract, canReport, busy, onReport, onLineup }: P
             value={guest}
             onChangeText={setGuest}
           />
+          {suggested ? <Text style={styles.meta}>Marcador del partido en vivo: confírmalo.</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <PrimaryButton label="Reportar marcador" disabled={busy} onPress={submit} />
           <Text style={styles.meta}>

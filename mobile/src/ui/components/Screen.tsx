@@ -10,10 +10,11 @@ interface Props {
   onBack?: () => void;
   tone?: 'light' | 'dark'; // oscuro: pantallas del modo juego del manager (Sprint 20)
   brand?: boolean; // sello de RIVAL arriba del título (Inicio)
+  right?: ReactNode; // arriba a la derecha, junto a «Volver» (Sprint 39: píldora «En vivo»)
   children: ReactNode;
 }
 
-export function Screen({ title, onBack, tone = 'light', brand = false, children }: Props) {
+export function Screen({ title, onBack, tone = 'light', brand = false, right, children }: Props) {
   const insets = useSafeAreaInsets();
   const dark = tone === 'dark';
   return (
@@ -25,16 +26,19 @@ export function Screen({ title, onBack, tone = 'light', brand = false, children 
       ]}
     >
       <View style={styles.header}>
-        {onBack ? (
-          <Pressable
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel="Volver"
-            style={styles.back}
-          >
-            <Text style={[styles.backText, dark ? styles.darkBack : null]}>‹ Volver</Text>
-          </Pressable>
-        ) : null}
+        <View style={styles.topRow}>
+          {onBack ? (
+            <Pressable
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Volver"
+              style={styles.back}
+            >
+              <Text style={[styles.backText, dark ? styles.darkBack : null]}>‹ Volver</Text>
+            </Pressable>
+          ) : null}
+          {right}
+        </View>
         {brand ? <BrandMark /> : null}
         <Text style={[styles.title, dark ? styles.darkTitle : null]} accessibilityRole="header">
           {title}
@@ -60,6 +64,7 @@ const styles = StyleSheet.create({
   darkBack: { color: '#2BD46B' },
   darkTitle: { color: '#EAF5EE' },
   header: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.sm },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   back: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { color: colors.link, fontSize: font.body },
   title: { color: colors.text, fontSize: font.title, fontWeight: '700' },

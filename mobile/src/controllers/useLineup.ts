@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 
 import type { GoalKind } from '../domain/goalKinds';
 import { addKind, removeKindAt } from '../domain/goalKinds';
+import { lineupSeed } from '../domain/livePrefill';
 import { lineupFromForm } from '../domain/managerRules';
 import { managerApi } from '../services/managerApi';
 import type { Action } from './useAction';
@@ -27,9 +28,10 @@ export function useLineup(
   contractId: number,
   teamScore: number,
   onDone: () => void,
+  suggested?: Record<number, number>, // Sprint 39: goles del partido en vivo
 ): LineupController {
-  const [played, setPlayed] = useState<number[]>([]);
-  const [goals, setGoals] = useState<Record<number, string>>({});
+  const [played, setPlayed] = useState<number[]>(() => lineupSeed(suggested).played);
+  const [goals, setGoals] = useState<Record<number, string>>(() => lineupSeed(suggested).goals);
   const [kinds, setKinds] = useState<Record<number, GoalKind[]>>({});
   const [error, setError] = useState<string | null>(null);
   const action = useAction();

@@ -87,13 +87,14 @@ export function Lineup({
   contractId,
   teamId,
   teamScore,
-}: MatchCtx & { contractId: number; teamId: number; teamScore: number }) {
+  suggested,
+}: MatchCtx & { contractId: number; teamId: number; teamScore: number; suggested?: Record<number, number> }) {
   const manager = useTeamManager(token, teamId);
   const squad: ViewState<SquadMember[]> =
     manager.state.kind === 'success' ? { kind: 'success', data: manager.state.data.squad } : manager.state;
   return (
     <LineupScreen
-      controller={useLineup(token, contractId, teamScore, navigator.goBack)}
+      controller={useLineup(token, contractId, teamScore, navigator.goBack, suggested)}
       squad={squad}
       teamScore={teamScore}
       onRetry={manager.handleReload}

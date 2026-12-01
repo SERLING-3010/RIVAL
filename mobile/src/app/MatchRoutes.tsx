@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { Route } from '../controllers/useNavigator';
 import { coachRoute } from './CoachFlow';
-import { Activity, ContractDetail, Contracts, ProposeContract } from './ContractFlow';
+import { Activity, ContractDetail, Contracts, LiveRoute, ProposeContract } from './ContractFlow';
 import { CreateLeague, CupRoute, LeagueDetail, Leagues, RefereeMatches, Season } from './LeagueFlow';
 import { Badges, Lineup, Manager, Market, PlayerCardRoute, SquadRoute, TransferOffers } from './ManagerFlow';
 import {
@@ -55,6 +55,8 @@ export function renderMatchRoute(route: Route, ctx: MatchCtx): ReactNode | null 
       return <Contracts {...ctx} teamId={route.teamId} />;
     case 'contract':
       return <ContractDetail {...ctx} contractId={route.contractId} />;
+    case 'live':
+      return <LiveRoute {...ctx} route={route} />;
     case 'proposeContract':
       return <ProposeContract {...ctx} contract={route.contract} />;
     case 'activity':
@@ -91,7 +93,8 @@ export function renderMatchRoute(route: Route, ctx: MatchCtx): ReactNode | null 
       return <TransferOffers {...ctx} />;
     case 'lineup':
       return (
-        <Lineup {...ctx} contractId={route.contractId} teamId={route.teamId} teamScore={route.teamScore} />
+        <Lineup {...ctx} contractId={route.contractId} teamId={route.teamId} teamScore={route.teamScore}
+          suggested={route.suggested} />
       );
     case 'season':
       return (

@@ -5,6 +5,8 @@ import { useCallback, useState } from 'react';
 import type { BadgeOwner } from '../domain/badgeModels';
 import type { Contract } from '../domain/contractModels';
 import type { RefereeEntry } from '../domain/leagueModels';
+import type { LiveMode } from '../domain/liveModels';
+import type { LiveTeam } from '../domain/livePrefill';
 import type { MatchRequest } from '../domain/matchModels';
 import type { ReportTarget } from '../domain/moderationModels';
 import type { MatchToBook } from '../domain/venueModels';
@@ -43,7 +45,8 @@ export type Route =
   | { name: 'market'; teamId: number; sport: string; city: string; balance: number }
   | { name: 'playerCard'; userId: number }
   | { name: 'transferOffers' }
-  | { name: 'lineup'; contractId: number; teamId: number; teamScore: number }
+  | { name: 'lineup'; contractId: number; teamId: number; teamScore: number; suggested?: Record<number, number> }
+  | { name: 'live'; contractId: number; host: LiveTeam; guest: LiveTeam; canStart: boolean; defaultMode: LiveMode }
   | { name: 'season'; leagueId: number; canManage: boolean; referees: RefereeEntry[] }
   | { name: 'refereeMatches' }
   | { name: 'callup'; contractId: number; teamId: number; isAdmin: boolean }
