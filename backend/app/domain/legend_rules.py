@@ -40,7 +40,7 @@ class Legend:
     code: str
     title: str
     objectives: tuple[Objective, ...]
-    positions: frozenset[str] | None = None
+    positions: frozenset[str] | None = None  # tipos de `attribute_rules.kind` (GK, DEF…); None: todas
 
 
 def objective(title: str, measure: Measure, live: bool = False) -> Objective:  # en vivo: solo con timeline

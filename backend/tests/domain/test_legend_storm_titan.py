@@ -64,7 +64,7 @@ def test_titan(n: int, ok: LegendContext, bad: LegendContext) -> None:
 
 
 def test_titan_only_for_keepers_and_defenders() -> None:
-    assert TITAN.positions == frozenset({"ARQ", "DEF"})
+    assert TITAN.positions == frozenset({"GK", "DEF"})
     assert RAYO.positions is None
 
 

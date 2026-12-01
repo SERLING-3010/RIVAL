@@ -1,4 +1,4 @@
-"""Láminas Tormenta Eléctrica (rayo) y Titán (solo ARQ o DEF): sus 10 objetivos, en el orden del lienzo."""
+"""Láminas Tormenta Eléctrica (rayo) y Titán (solo arqueros y defensas): sus 10 objetivos, en el orden del lienzo."""
 
 from app.domain.feat_rules import Progress
 from app.domain.legend_record import GoalEvent, LegendRecord
@@ -74,4 +74,4 @@ TITAN = Legend("LEYENDA_TITAN", "Titán", (
               lambda rs: any_of(rs, lambda r: won_final(r) and r.conceded == 0)),
     objective("50 partidos", lambda rs: count_where(rs, lambda r: True, 50)),
     objective("Valoración de 8 o más en 10 seguidos", lambda rs: streak_where(rs, rating_at_least(8.0), 10)),
-), positions=frozenset({"ARQ", "DEF"}))
+), positions=frozenset({"GK", "DEF"}))

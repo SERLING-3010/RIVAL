@@ -34,7 +34,7 @@ class LegendView:
 
 def refresh(ctx: ServiceContext, user_id: int, card_media: int, position: str | None) -> list[LegendView]:
     progress = legends.progress(legend_history.context(ctx, user_id))
-    eligible = {legend.code: legend.positions is None or position in legend.positions for legend, _p in progress}
+    eligible = {legend.code: legends.allows(legend, position) for legend, _p in progress}
     reached = [legend.code for legend, goals in progress
                if eligible[legend.code] and card_media >= LEGEND_MIN_MEDIA and all(g.reached for g in goals)]
     have = special_card_service.award(ctx, user_id, reached)

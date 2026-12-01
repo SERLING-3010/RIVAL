@@ -70,3 +70,12 @@ def test_showcase_legend(ctx, monkeypatch):
 def test_best_ignores_legend_codes():
     assert special_cards.best({"LEYENDA_FUEGO"}) is None
     assert special_cards.best({"LEYENDA_FUEGO", special_cards.CODES[0]}) == special_cards.CODES[0]
+
+
+@pytest.mark.parametrize("label", ["Arquero", "Defensa"])
+def test_titan_with_stored_position_label(ctx, monkeypatch, label):  # la ficha guarda la etiqueta, no el código
+    all_done(monkeypatch)
+    user = new_user(ctx, "d@r.test")
+    views = legend_service.refresh(ctx, user.id, 90, label)
+    assert "LEYENDA_TITAN" in codes(ctx, user)
+    assert next(v for v in views if v.code == "LEYENDA_TITAN").eligible
