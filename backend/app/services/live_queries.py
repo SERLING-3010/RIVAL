@@ -8,7 +8,7 @@ from app.domain.live_rules import LiveMode, durations, half_minutes
 from app.persistence.models_identity import UserAccount
 from app.services.context import ServiceContext
 from app.services.contract_queries import load_contract
-from app.services.live_access import controller_side, live_teams, staff_team
+from app.services.live_access import controller_side, live_teams
 from app.services.live_goal_service import active_goals, eligible_ids
 from app.services.live_service import get_live, phase
 
@@ -57,7 +57,7 @@ def _name(ctx: ServiceContext, user_id: int | None) -> str | None:
 
 def view(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> LiveView | None:
     contract = load_contract(ctx, contract_id)
-    _side, is_referee = live_teams(ctx, contract, actor)
+    live_teams(ctx, contract, actor)
     live = get_live(ctx, contract.id)
     if live is None:
         return None
@@ -67,9 +67,7 @@ def view(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> LiveView 
         can_control = not ended
     except PermissionDeniedError:
         can_control = False
-    staff = staff_team(ctx, contract, actor)
-    teams = [contract.host_team_id, contract.guest_team_id]
-    score_for = [] if ended else teams if is_referee else [staff[1]] if staff is not None else []
+    score_for = [contract.host_team_id, contract.guest_team_id] if can_control else []
     goals = active_goals(ctx, live.id)
     eligible = {t: sorted(((u, _name(ctx, u) or "") for u in eligible_ids(ctx, contract.id, t)), key=lambda p: p[1])
                 for t in score_for}
@@ -84,6 +82,6 @@ def view(ctx: ServiceContext, actor: UserAccount, contract_id: int) -> LiveView 
         guest_score=sum(g.team_id == contract.guest_team_id for g in goals),
         goals=[LiveGoalView(id=g.id, team_id=g.team_id, scorer_id=g.scorer_id, scorer_name=_name(ctx, g.scorer_id),
                             kind=g.kind, period=g.period, minute=g.minute, added=g.added,
-                            can_remove=not ended and (g.recorded_by == actor.id or can_control)) for g in goals],
+                            can_remove=can_control) for g in goals],
         can_control=can_control, can_score_for=score_for, eligible=eligible,
         first_seconds=first, second_seconds=second, total_seconds=total, server_now=now)

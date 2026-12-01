@@ -5,7 +5,6 @@ import pytest
 from app.domain.errors import DomainError
 from app.domain.live_rules import (
     LiveMode,
-    can_guest_start,
     check_start_window,
     default_mode,
     durations,
@@ -28,11 +27,6 @@ def test_window():
     with pytest.raises(DomainError) as late:
         check_start_window(KICKOFF, at(21, 1))
     assert late.value.code == "LIVE_OUT_OF_WINDOW"
-
-
-def test_guest_grace():
-    assert not can_guest_start(KICKOFF, at(18, 14))
-    assert can_guest_start(KICKOFF, at(18, 15))
 
 
 def test_goal_minute():

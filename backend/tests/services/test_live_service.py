@@ -71,13 +71,13 @@ def test_free_mode_optional_break(ctx, s):
     assert live_service.second_half(ctx, host, cid).second_half_start is not None
 
 
-def test_guest_waits_grace(ctx, s, clock):
+def test_scorekeeper_can_be_from_either_team(ctx, s):
     guest, cid = s["guest_owner"], s["contract_id"]
-    with pytest.raises(PermissionDeniedError) as early:
-        live_service.start(ctx, guest, cid, None)
-    assert early.value.code == "LIVE_NOT_CONTROLLER"
-    clock.advance(timedelta(minutes=15))
-    assert live_service.start(ctx, guest, cid, None).started_by == guest.id
+    assert live_service.start(ctx, guest, cid, None).started_by == guest.id  # el visitante inicia: es el planillero
+    with pytest.raises(PermissionDeniedError) as host:
+        live_service.half_time(ctx, s["host_owner"], cid)
+    assert host.value.code == "LIVE_NOT_CONTROLLER"
+    assert live_service.half_time(ctx, guest, cid).first_half_end is not None
 
 
 def test_referee_controls(ctx, s):

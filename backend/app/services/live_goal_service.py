@@ -1,4 +1,4 @@
-"""Goles en vivo (Sprint 39): cada equipo anota los suyos; el árbitro planillero, los de los dos.
+"""Goles en vivo (Sprint 39): el planillero anota y anula los goles de los dos equipos.
 
 El minuto lo calcula el servidor desde el inicio del periodo. En el entretiempo, el gol queda con la hora del
 final del primer tiempo. Quitar un gol no lo borra: queda marcado y en la auditoría.
@@ -6,7 +6,7 @@ final del primer tiempo. Quitar un gol no lo borra: queda marcado y en la audito
 
 from sqlalchemy import select
 
-from app.domain.errors import ConflictError, DomainError, NotFoundError, PermissionDeniedError
+from app.domain.errors import ConflictError, DomainError, NotFoundError
 from app.domain.live_rules import LiveMode, LivePhase, goal_minute, half_minutes
 from app.domain.special_cards import GOAL_KINDS
 from app.persistence.models_identity import UserAccount
@@ -16,7 +16,7 @@ from app.services import loan_service
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.contract_queries import load_contract
-from app.services.live_access import controller_side, live_teams, staff_team
+from app.services.live_access import controller_side, live_teams
 from app.services.live_service import get_live, phase
 
 
@@ -38,7 +38,7 @@ def _minute(live: MatchLive, now_or_break) -> tuple[int, int, int]:
 def add(ctx: ServiceContext, actor: UserAccount, contract_id: int, team_id: int, scorer_id: int | None,
         kind: str | None) -> MatchLiveGoal:
     contract = load_contract(ctx, contract_id, lock=True)
-    _side, is_referee = live_teams(ctx, contract, actor)
+    live_teams(ctx, contract, actor)
     live = get_live(ctx, contract.id)
     if live is None:
         raise ConflictError("LIVE_NOT_STARTED", "El partido en vivo aún no empieza.")
@@ -46,9 +46,7 @@ def add(ctx: ServiceContext, actor: UserAccount, contract_id: int, team_id: int,
         raise ConflictError("LIVE_ALREADY_ENDED", "El partido en vivo ya terminó.")
     if team_id not in (contract.host_team_id, contract.guest_team_id):
         raise DomainError("LIVE_BAD_TEAM", "Ese equipo no juega este partido.")
-    staff = staff_team(ctx, contract, actor)
-    if not is_referee and (staff is None or staff[1] != team_id):
-        raise PermissionDeniedError("LIVE_NOT_YOUR_TEAM", "Solo puedes anotar los goles de tu equipo.")
+    controller_side(ctx, contract, actor, ctx.clock.now(), live)
     if scorer_id is not None and scorer_id not in eligible_ids(ctx, contract.id, team_id):
         raise DomainError("LIVE_SCORER_NOT_IN_TEAM", "Ese jugador no juega con este equipo.")
     if kind is not None and kind not in GOAL_KINDS:
@@ -75,8 +73,7 @@ def remove(ctx: ServiceContext, actor: UserAccount, goal_id: int) -> MatchLiveGo
     live_teams(ctx, contract, actor)
     if get_live(ctx, contract.id) is not None and live.ended_at is not None:
         raise ConflictError("LIVE_ALREADY_ENDED", "El partido en vivo ya terminó.")
-    if goal.recorded_by != actor.id:
-        controller_side(ctx, contract, actor, ctx.clock.now(), live)
+    controller_side(ctx, contract, actor, ctx.clock.now(), live)  # anular es del planillero
     goal.removed_at, goal.removed_by = ctx.clock.now(), actor.id
     ctx.db.flush()
     record_event(ctx, action="LIVE_GOAL_REMOVED", entity="match_contract", entity_id=contract.id,

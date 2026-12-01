@@ -17,15 +17,17 @@ def _start(ctx, s, mode=LiveMode.HALVES_25):
     return live_service.start(ctx, s["host_owner"], s["contract_id"], mode)
 
 
-def test_each_team_scores_for_itself(ctx, s, clock):
+def test_scorekeeper_scores_both_teams(ctx, s, clock):
     _start(ctx, s)
     clock.advance(timedelta(minutes=10))
     goal = live_goal_service.add(ctx, s["host_owner"], s["contract_id"], s["host"].id, s["host_owner"].id, None)
     assert (goal.period, goal.minute, goal.added) == (1, 11, 0)
+    live_goal_service.add(ctx, s["host_owner"], s["contract_id"], s["guest"].id, s["guest_owner"].id, None)
     with pytest.raises(PermissionDeniedError) as other:
-        live_goal_service.add(ctx, s["host_owner"], s["contract_id"], s["guest"].id, None, None)
-    assert other.value.code == "LIVE_NOT_YOUR_TEAM"
-    assert live_queries.view(ctx, s["host_owner"], s["contract_id"]).host_score == 1
+        live_goal_service.add(ctx, s["guest_owner"], s["contract_id"], s["guest"].id, None, None)
+    assert other.value.code == "LIVE_NOT_CONTROLLER"  # solo el planillero anota
+    view = live_queries.view(ctx, s["host_owner"], s["contract_id"])
+    assert (view.host_score, view.guest_score) == (1, 1)
 
 
 def test_referee_scores_both(ctx, s):
@@ -45,7 +47,7 @@ def test_goal_during_break_uses_first_half_end(ctx, s, clock):
     clock.advance(timedelta(minutes=27))
     live_service.half_time(ctx, s["host_owner"], s["contract_id"])
     clock.advance(timedelta(minutes=3))
-    goal = live_goal_service.add(ctx, s["guest_owner"], s["contract_id"], s["guest"].id, None, None)
+    goal = live_goal_service.add(ctx, s["host_owner"], s["contract_id"], s["guest"].id, None, None)
     assert (goal.period, goal.minute, goal.added) == (1, 25, 3)  # 27:00 es el minuto 28: 25+3
 
 
@@ -100,7 +102,7 @@ def test_view_flags(ctx, s, clock):
     assert live_queries.view(ctx, s["host_owner"], s["contract_id"]) is None
     _start(ctx, s)
     host_view = live_queries.view(ctx, s["host_owner"], s["contract_id"])
-    assert (host_view.can_control, host_view.can_score_for) == (True, [s["host"].id])
+    assert (host_view.can_control, host_view.can_score_for) == (True, [s["host"].id, s["guest"].id])
     assert host_view.server_now == clock.now()
     assert host_view.started_by_name == s["host_owner"].display_name
     player = new_user(ctx, "jugador@r.test")

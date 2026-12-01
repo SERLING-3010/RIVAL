@@ -34,8 +34,9 @@ def test_api_live_flow(client):
 
 
 def test_api_errors(client):
-    _a, b, c, _team_a, contract_id, _kickoff = signed_at_kickoff(client)
+    a, b, c, _team_a, contract_id, _kickoff = signed_at_kickoff(client)
     url = f"/api/v1/contracts/{contract_id}/live"
     assert client.get(url, headers=auth(c["token"])).status_code == 404
-    early = client.post(f"{url}/start", headers=auth(b["token"]), json={})
-    assert (early.status_code, early.json()["code"]) == (403, "LIVE_NOT_CONTROLLER")
+    assert client.post(f"{url}/start", headers=auth(a["token"]), json={}).status_code == 200
+    late = client.post(f"{url}/end", headers=auth(b["token"]))
+    assert (late.status_code, late.json()["code"]) == (403, "LIVE_NOT_CONTROLLER")

@@ -15,6 +15,8 @@ Al terminar, la app sabe cuánto duró cada tiempo. La planilla y el marcador ya
 
 ## Lo que decidió el dueño
 
+> **Cambio del 30/11/2026 (después de ver el lienzo):** hay **un solo planillero por partido, de cualquiera de los dos equipos**: el DT o capitán que inicie primero, o el árbitro si hay uno. **El planillero anota los goles de los dos equipos y puede anular cualquiera.** Al final, cada equipo confirma el resultado. Esto reemplaza «cada equipo anota los suyos» y la espera de 15 minutos del visitante. [DECISIÓN] Si el teléfono del planillero falla, puede seguir el otro staff del día de su mismo equipo.
+
 - **Ubicación:** un botón **«En vivo»** arriba a la derecha de la pantalla del partido.
 - **Control: un solo planillero** (opción 1).
   - Si el partido tiene árbitro asignado, el planillero es el árbitro.

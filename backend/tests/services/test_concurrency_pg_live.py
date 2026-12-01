@@ -31,7 +31,8 @@ def _signed(factory, clock):  # noqa: F811
 
 def test_double_start_leaves_one_row(factory, clock):  # noqa: F811
     ids = _signed(factory, clock)
-    start = [lambda ctx: live_service.start(ctx, ctx.db.get(UserAccount, ids["host"]), ids["contract"], None)] * 2
+    start = [lambda ctx, u=u: live_service.start(ctx, ctx.db.get(UserAccount, ids[u]), ids["contract"], None)
+             for u in ("host", "guest")]
     assert race(factory, clock, start) == ["OK", "OK"]  # el segundo recibe el mismo partido
     with factory() as session:
         assert session.scalar(select(func.count()).select_from(MatchLive)) == 1
@@ -40,15 +41,15 @@ def test_double_start_leaves_one_row(factory, clock):  # noqa: F811
         assert audit_service.verify_chain(session) is True
 
 
-def test_both_teams_score_at_once(factory, clock):  # noqa: F811
+def test_scorekeeper_scores_twice_at_once(factory, clock):  # noqa: F811
     ids = _signed(factory, clock)
     with factory() as session:
         ctx = make_ctx(session, clock)
         live_service.start(ctx, ctx.db.get(UserAccount, ids["host"]), ids["contract"], None)
         session.commit()
-    score = [lambda ctx, u=u, t=t: live_goal_service.add(ctx, ctx.db.get(UserAccount, ids[u]), ids["contract"],
-                                                         ids[t], None, None)
-             for u, t in (("host", "host_team"), ("guest", "guest_team"))]
+    score = [lambda ctx, t=t: live_goal_service.add(ctx, ctx.db.get(UserAccount, ids["host"]), ids["contract"],
+                                                    ids[t], None, None)
+             for t in ("host_team", "guest_team")]
     assert race(factory, clock, score) == ["OK", "OK"]
     with factory() as session:
         assert session.scalar(select(func.count()).select_from(MatchLiveGoal)) == 2

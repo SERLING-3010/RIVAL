@@ -1,8 +1,9 @@
 """Quién ve y quién maneja el partido en vivo (Sprint 39).
 
 Lo ven los miembros de los dos equipos y el árbitro aceptado; para cualquier otro el partido no existe (404).
-Lo maneja el planillero: el árbitro si hay uno aceptado; si no, el staff del día del local, y también el del
-visitante pasados 15 minutos de la hora pactada o si fue él quien lo inició.
+Lo maneja un solo planillero por partido (decisión del dueño, 30/11/2026): el árbitro si hay uno aceptado; si no,
+el DT o capitán de cualquiera de los dos equipos que lo inicie primero. Si su teléfono falla, puede seguir el otro
+staff del día de su mismo equipo. El planillero anota y anula los goles de los dos equipos.
 """
 
 from datetime import datetime
@@ -10,7 +11,6 @@ from datetime import datetime
 from sqlalchemy import select
 
 from app.domain.errors import ConflictError, NotFoundError, PermissionDeniedError
-from app.domain.live_rules import can_guest_start
 from app.persistence.models_contracts import MatchContract
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_league_matches import RefereeAssignment
@@ -61,9 +61,9 @@ def controller_side(ctx: ServiceContext, contract: MatchContract, actor: UserAcc
     if staff is None:
         raise PermissionDeniedError("LIVE_NOT_CONTROLLER", NOT_CONTROLLER)
     side, _team_id = staff
-    if side == "HOST" or can_guest_start(kickoff_of(ctx, contract), now):
-        return side
-    guest = side_teams(ctx, contract)["GUEST"]
-    if live is not None and any(m.user_id == live.started_by for m in guest.memberships):
-        return side
+    if live is None:
+        return side  # aún no empieza: lo inicia el staff de cualquiera de los dos equipos
+    starter_team = side_teams(ctx, contract)[side]
+    if any(m.user_id == live.started_by for m in starter_team.memberships):
+        return side  # el planillero o el otro staff de su mismo equipo
     raise PermissionDeniedError("LIVE_NOT_CONTROLLER", NOT_CONTROLLER)

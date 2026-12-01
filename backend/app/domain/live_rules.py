@@ -11,7 +11,6 @@ from app.domain.errors import DomainError
 
 START_EARLY = timedelta(minutes=30)  # se puede iniciar 30 min antes de la hora pactada
 START_LATE = timedelta(hours=3)  # y hasta 3 h después
-GUEST_GRACE = timedelta(minutes=15)  # si el local no inicia, el visitante puede a los 15 min
 AUTO_END = timedelta(hours=4)  # si nadie termina, se cierra solo a las 4 h del inicio
 SMALL_SIDE = 7  # hasta 7 por lado, tiempos de 25 min por omisión
 
@@ -43,10 +42,6 @@ def check_start_window(kickoff: datetime, now: datetime) -> None:
     if not kickoff - START_EARLY <= now <= kickoff + START_LATE:
         raise DomainError("LIVE_OUT_OF_WINDOW",
                           "El partido en vivo se inicia desde 30 minutos antes hasta 3 horas después de la hora pactada.")
-
-
-def can_guest_start(kickoff: datetime, now: datetime) -> bool:
-    return now >= kickoff + GUEST_GRACE
 
 
 def goal_minute(period_start: datetime, at: datetime, half: int | None, offset: int) -> tuple[int, int]:
