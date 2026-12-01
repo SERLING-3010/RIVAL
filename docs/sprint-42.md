@@ -4,7 +4,7 @@
 - **Meta (PO):** las 8 láminas de leyenda aprobadas en el lienzo, cada una con 10 objetivos difíciles: se calcula su avance y se entregan solas.
 - **Diseño:** `docs/superpowers/specs/2026-11-30-laminas-especiales-design.md`. **Plan:** `docs/superpowers/plans/2026-11-30-laminas-especiales.md` (tareas 1 a 5).
 - **Método:** un agente nuevo implementó cada tarea y otro la revisó. Al final, un revisor independiente revisó toda la rama.
-- **Estado:** verificado en SQLite y en las pruebas. Falta la corrida en PostgreSQL, que va en segundo plano.
+- **Estado:** verificado en SQLite, en PostgreSQL y en las pruebas de la app. Falta verlo en el iPhone.
 
 ## Qué se hizo
 
@@ -32,7 +32,7 @@
 ## Pruebas
 
 - **Backend con SQLite:** `python -m pytest -q` → **619 passed, 14 skipped**. [VERIFICADO EN ENTORNO]
-- **PostgreSQL:** POR COMPLETAR (ver `docs/sprint-43.md`).
+- **PostgreSQL local** (`dev_tools/local_pg.py`): **633 passed** en 31 min, con las pruebas de concurrencia. [VERIFICADO EN ENTORNO]
 
 ## Pendiente (decisión del dueño)
 
