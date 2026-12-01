@@ -10,7 +10,7 @@ from app.domain.result_rules import ResultStatus, check_can_report, resolve_resu
 from app.persistence.models_contracts import MatchContract
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_results import MatchResult, MatchResultReport
-from app.services import card_awards, cup_advance, settlement_service
+from app.services import card_awards, cup_advance, pending_live, settlement_service
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.contract_queries import get_version, load_contract, terms_of
@@ -29,6 +29,8 @@ def _require_played(ctx: ServiceContext, contract: MatchContract) -> None:
         raise ConflictError("CONTRACT_CANCELLED", "Este partido fue cancelado.")
     if contract.signed_version_id is None:
         raise ConflictError("CONTRACT_NOT_SIGNED", "El resultado se reporta solo en partidos firmados por ambos.")
+    if pending_live.live_ended(ctx, contract.id):
+        return  # Sprint 39: el partido en vivo terminado puede reportarse antes de la hora pactada
     check_can_report(terms_of(get_version(ctx, contract.signed_version_id)).kickoff_at, ctx.clock.now())
 
 

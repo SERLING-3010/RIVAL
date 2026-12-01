@@ -15,6 +15,7 @@ from app.persistence.models_identity import UserAccount
 from app.persistence.models_teams import Team, TeamMembership
 from app.services import (coach_guest_service, coach_rating_service, goal_claim_service, guest_service,
                           loan_queries, pending_match_sources)
+from app.services import pending_live
 from app.services import pending_sources as sources
 from app.services.context import ServiceContext
 from app.services.team_service import member_views
@@ -50,6 +51,7 @@ def pending(ctx: ServiceContext, actor: UserAccount) -> list[PendingItem]:
         + sources.bookings(ctx, actor)
         + sources.leagues(ctx, actor)
         + sources.ratings(ctx, actor, member_teams)
+        + pending_live.running(ctx, member_teams)  # Sprint 39
         + goal_claim_service.awaiting(ctx, staff)  # Sprint 23
         + [("LOAN_PLAYER" if loan.status == "PENDING_PLAYER" else "LOAN_OWNER",
             f"Préstamo: {loan.player_name} para {loan.to_team}", "Acepta o rechaza el préstamo para un partido.",

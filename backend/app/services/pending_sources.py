@@ -19,6 +19,7 @@ from app.persistence.models_venues import Booking, Court, Slot, Venue
 from app.services import player_rating_service
 from app.services.context import ServiceContext
 from app.services.contract_queries import get_version, signed_sides, terms_of
+from app.services.pending_live import live_ended
 from app.services.result_queries import get_result, reports_of
 
 Row = tuple[str, str, str, str, int | None, datetime | None]
@@ -44,8 +45,8 @@ def contracts(ctx: ServiceContext, admin_teams: list[Team]) -> list[Row]:
         if c.status == ContractStatus.NEGOTIATING and kickoff > now and side not in signed_sides(ctx, c, current):
             rows.append(("SIGN_CONTRACT", f"Firmar: {_names(ctx, c)}", "Falta la firma de tu equipo.",
                          "contract", c.id, kickoff))
-        if c.signed_version_id is None or kickoff > now:
-            continue
+        if c.signed_version_id is None or (kickoff > now and not live_ended(ctx, c.id)):
+            continue  # Sprint 39: con el partido en vivo terminado se reporta aunque no llegue la hora
         result = get_result(ctx, c.id)
         if result is not None and result.status == ResultStatus.DISPUTED:
             rows.append(("RESULT_DISPUTED", f"Marcador en disputa: {_names(ctx, c)}",

@@ -18,6 +18,7 @@ MESSAGES: dict[str, str] = {
     "OFFERS_RECEIVED": "Hay ofertas nuevas para tu búsqueda.",
     "SIGN_CONTRACT": "Hay un contrato por firmar.",
     "REPORT_RESULT": "Hay un marcador por reportar.",
+    "LIVE_MATCH": "Empezó tu partido: síguelo en vivo.",  # Sprint 39
     "RESULT_DISPUTED": "Hay un marcador en disputa.",
     "CALLUP": "Tienes una convocatoria nueva.",
     "CONFIRM_GOAL_KINDS": "Hay goles especiales por confirmar.",
