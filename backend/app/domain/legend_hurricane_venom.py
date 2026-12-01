@@ -3,10 +3,11 @@
 from datetime import timedelta
 
 from app.domain.feat_rules import Progress
+from app.domain.legend_counts import count_where, sum_where, window_days
 from app.domain.legend_record import LegendRecord, equalizers, in_last, tie_breakers, winning_goal
 from app.domain.legend_rules import (
-    Legend, LegendContext, Objective, any_of, best_of, burst, count_where, my_goals, objective, streak_where,
-    sum_where, team_goals, window_days, won_final,
+    Legend, LegendContext, Objective, any_of, best_of, burst, my_goals, objective, streak_where, team_goals,
+    won_final,
 )
 
 CLIMB = 300  # puntos de nivel que sube el equipo (Huracán 9)
@@ -85,11 +86,12 @@ HURACAN = Legend("LEYENDA_HURACAN", "Huracán", (
     objective("Partido con 2 goles tuyos o más y 5 o más de tu equipo",
               lambda rs: any_of(rs, lambda r: r.goals >= 2 and r.scored >= 5)),
     objective("50 goles de tu equipo en 30 días",
-              lambda rs: window_days(rs, 30, lambda ch: sum(r.scored for r in ch), 50)),
+              lambda rs: window_days(rs, 30, lambda ch: sum(r.scored for r in ch), 50, counts=lambda r: r.scored > 0)),
     objective("Tu equipo marca en los dos tiempos en 10 partidos",
               lambda rs: count_where(rs, lambda r: {e.period for e in team_goals(r)} >= {1, 2}, 10), live=True),
     objective("Victorias contra 8 rivales distintos en 30 días",
-              lambda rs: window_days(rs, 30, lambda ch: len({r.opponent_id for r in ch if r.result == "W"}), 8)),
+              lambda rs: window_days(rs, 30, lambda ch: len({r.opponent_id for r in ch if r.result == "W"}), 8,
+                                     counts=lambda r: r.result == "W")),
     objective("Tu equipo sube 300 puntos de nivel desde tu primer partido con nivel registrado", _climb),
     objective("5 goleadores distintos de tu equipo en un partido, tú entre ellos",
               lambda rs: best_of(rs, _scorers, 5), live=True),

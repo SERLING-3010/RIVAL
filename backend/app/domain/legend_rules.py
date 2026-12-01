@@ -1,11 +1,12 @@
 """Láminas de leyenda (Sprint 42): 10 objetivos por lámina sobre el historial del jugador, en orden.
 
-El avance es lo mejor logrado (como `feat_rules`); rachas y ventanas exigen rivales distintos. En vivo: ver `objective`.
+El avance es lo mejor logrado (como `feat_rules`); rachas, totales y ventanas exigen rivales distintos
+(totales y ventanas en `legend_counts`). En vivo: ver `objective`.
 """
 
 from collections.abc import Callable, Hashable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from app.domain.feat_rules import MIN_RIVALS, Progress, flag
 from app.domain.legend_record import GoalEvent, LegendRecord
@@ -64,15 +65,6 @@ def streak_where(records: list[LegendRecord], pred: Pred, n: int, rivals: int = 
     return Progress(min(best, n), n, reached)
 
 
-def count_where(records: list[LegendRecord], pred: Pred, target: int) -> Progress:
-    return sum_where(records, lambda r: int(pred(r)), target)
-
-
-def sum_where(records: list[LegendRecord], value: Value, target: int) -> Progress:
-    got = sum(value(r) for r in records)
-    return Progress(min(got, target), target, got >= target)
-
-
 def best_of(records: list[LegendRecord], value: Value, target: int) -> Progress:
     got = max((value(r) for r in records), default=0)
     return Progress(min(max(got, 0), target), target, got >= target)
@@ -86,32 +78,6 @@ def distinct(records: list[LegendRecord], pred: Pred, key: Callable[[LegendRecor
              target: int) -> Progress:
     got = len({key(r) for r in records if pred(r)})
     return Progress(min(got, target), target, got >= target)
-
-
-def window_n(records: list[LegendRecord], n: int, metric: Metric, target: int) -> Progress:  # n seguidos
-    best, reached = 0, False
-    for start in range(max(len(records) - n, 0) + 1):
-        chunk = records[start:start + n]
-        value = metric(chunk)
-        best = max(best, value)
-        reached = reached or (len(chunk) == n and value >= target and varied(chunk))
-    return Progress(min(best, target), target, reached)
-
-
-def window_days(records: list[LegendRecord], days: int, metric: Metric, target: int,
-                keep: Pred | None = None) -> Progress:
-    """En alguna ventana de `days` días (inclusive), `metric` llega a `target`; `keep` corta la ventana."""
-    best, reached = 0, False
-    for i, first in enumerate(records):
-        chunk: list[LegendRecord] = []
-        for r in records[i:]:
-            if r.played_at - first.played_at > timedelta(days=days) or (keep and not keep(r)):
-                break
-            chunk.append(r)
-        value = metric(chunk) if chunk else 0
-        best = max(best, value)
-        reached = reached or (value >= target and varied(chunk))
-    return Progress(min(best, target), target, reached)
 
 
 def live_records(records: list[LegendRecord]) -> list[LegendRecord]:

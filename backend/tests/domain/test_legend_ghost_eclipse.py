@@ -26,14 +26,14 @@ def _away_run(last: str) -> LegendContext:
 
 FANTASMA_CASES: list[tuple[int, LegendContext, LegendContext]] = [
     (1, ctx([rec(day=0), rec(day=30, rival=2)]), ctx([rec(day=0), rec(day=29, rival=2)])),
-    (2, ctx([rec(kinds={"CABEZA": 3}), rec(kinds={"CABEZA": 2})]),
-     ctx([rec(kinds={"CABEZA": 3}), rec(kinds={"CABEZA": 1})])),
+    (2, ctx([rec(kinds={"CABEZA": 3}), rec(rival=2, kinds={"CABEZA": 1}), rec(rival=3, kinds={"CABEZA": 1})]),
+     ctx([rec(kinds={"CABEZA": 3}), rec(rival=2, kinds={"CABEZA": 1}), rec(rival=3)])),
     (3, ctx([live(ev(minute=50, added=1, kind="CABEZA"))]), ctx([live(ev(minute=50, added=1, kind="PENAL"))])),
     (4, ctx([rec(team_id=t, as_guest=True) for t in (2, 3, 4)]),
      ctx([rec(team_id=t, as_guest=True) for t in (2, 3, 3)])),
     (5, ctx([rec(opponent_neighborhood=n) for n in "ABCD"]), ctx([rec(opponent_neighborhood=n) for n in "ABCC"])),
-    (6, ctx([rec(day=i, cup_id=i, cup_final=True) for i in range(3)]),
-     ctx([rec(day=i, cup_id=i, cup_final=True, goals=int(i < 2)) for i in range(3)])),
+    (6, ctx([rec(day=i, rival=i, cup_id=i, cup_final=True) for i in range(3)]),
+     ctx([rec(day=i, rival=i, cup_id=i, cup_final=True, goals=int(i < 2)) for i in range(3)])),
     (7, _attendance(None), _attendance(7)),
     (8, ctx([rec(day=0), rec(day=5, team_id=2)]), ctx([rec(day=0), rec(day=31, team_id=2)])),
     (9, ctx(manylive(5, ev(minute=30))),

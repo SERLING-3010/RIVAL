@@ -1,15 +1,20 @@
 """Láminas Tormenta Eléctrica (rayo) y Titán (solo arqueros y defensas): sus 10 objetivos, en el orden del lienzo."""
 
 from app.domain.feat_rules import Progress
+from app.domain.legend_counts import count_where, window_days, window_n
 from app.domain.legend_record import GoalEvent, LegendRecord
 from app.domain.legend_rules import (
-    Legend, LegendContext, Objective, Pred, any_of, best_of, burst, count_where, early, my_goals, objective,
-    rating_at_least, streak_where, window_days, window_n, won_final,
+    Legend, LegendContext, Objective, Pred, any_of, best_of, burst, early, my_goals, objective, rating_at_least,
+    streak_where, won_final,
 )
 
 
 def _goal_sum(chunk: list[LegendRecord]) -> int:
     return sum(r.goals for r in chunk)
+
+
+def _scored(r: LegendRecord) -> bool:
+    return r.goals > 0
 
 
 def _kickoff_second_half(e: GoalEvent, r: LegendRecord) -> bool:
@@ -51,12 +56,12 @@ RAYO = Legend("LEYENDA_RAYO", "Tormenta Eléctrica", (
               lambda rs: best_of(rs, lambda r: sum(1 for e in my_goals(r) if early(e, 15)), 3), live=True),
     Objective("2 partidos seguidos con gol tuyo antes del minuto 5", True,
               lambda ctx: streak_where(ctx.records, _scored_before(5), 2)),
-    objective("15 goles en 10 partidos seguidos", lambda rs: window_n(rs, 10, _goal_sum, 15)),
+    objective("15 goles en 10 partidos seguidos", lambda rs: window_n(rs, 10, _goal_sum, 15, counts=_scored)),
     objective("Gol en 6 partidos seguidos", lambda rs: streak_where(rs, lambda r: r.goals > 0, 6)),
     objective("Gol en los dos tiempos, en 5 partidos", lambda rs: count_where(rs, _both_halves, 5), live=True),
     objective("Gol antes del minuto 3 en una final de copa ganada",
               lambda rs: any_of(rs, lambda r: won_final(r) and _scored_before(3)(r)), live=True),
-    objective("30 goles en 60 días", lambda rs: window_days(rs, 60, _goal_sum, 30)),
+    objective("30 goles en 60 días", lambda rs: window_days(rs, 60, _goal_sum, 30, counts=_scored)),
 ))
 
 TITAN = Legend("LEYENDA_TITAN", "Titán", (
@@ -67,7 +72,7 @@ TITAN = Legend("LEYENDA_TITAN", "Titán", (
     Objective("Copa ganada recibiendo 2 goles o menos en todo el torneo", False, _cup_wall),
     objective("20 seguidos sin perder", lambda rs: streak_where(rs, lambda r: r.result != "L", 20)),
     objective("Una ventana de 30 días con 6 partidos o más y ninguno con más de un gol recibido",
-              lambda rs: window_days(rs, 30, len, 6, keep=lambda r: r.conceded <= 1)),
+              lambda rs: window_days(rs, 30, len, 6, counts=lambda r: True, keep=lambda r: r.conceded <= 1)),
     objective("5 victorias por un gol sin recibir en el segundo tiempo",
               lambda rs: count_where(rs, _tight_clean_second_half, 5), live=True),
     objective("Final de copa ganada sin recibir gol",

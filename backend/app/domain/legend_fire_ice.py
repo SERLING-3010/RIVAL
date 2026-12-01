@@ -1,10 +1,11 @@
 """Láminas En Llamas (fuego) y Bajo Cero (hielo): los 10 objetivos de cada una, en el orden del lienzo."""
 
 from app.domain.feat_rules import Progress
+from app.domain.legend_counts import count_where, sum_where, window_days
 from app.domain.legend_record import LegendRecord, in_last, in_stoppage, max_deficit, winning_goal
 from app.domain.legend_rules import (
-    Legend, LegendContext, Objective, any_of, best_of, burst, count_where, early, my_goals, objective,
-    rating_at_least, streak_where, sum_where, window_days, won_final,
+    Legend, LegendContext, Objective, any_of, best_of, burst, early, my_goals, objective, rating_at_least,
+    streak_where, won_final,
 )
 
 FIRE_KINDS = ("CABEZA", "PENAL", "TIRO_LIBRE", "CHILENA")
@@ -60,9 +61,11 @@ FUEGO = Legend("LEYENDA_FUEGO", "En Llamas", (
     objective("3 goles en 10 minutos o menos", lambda rs: best_of(rs, lambda r: burst(my_goals(r), 10), 3),
               live=True),
     objective("3 hat-tricks en 30 días",
-              lambda rs: window_days(rs, 30, lambda ch: sum(1 for r in ch if r.goals >= 3), 3)),
+              lambda rs: window_days(rs, 30, lambda ch: sum(1 for r in ch if r.goals >= 3), 3,
+                                     counts=lambda r: r.goals >= 3)),
     objective("5 goles en un partido", lambda rs: best_of(rs, _goals, 5)),
-    objective("25 goles en 30 días", lambda rs: window_days(rs, 30, lambda ch: sum(map(_goals, ch)), 25)),
+    objective("25 goles en 30 días",
+              lambda rs: window_days(rs, 30, lambda ch: sum(map(_goals, ch)), 25, counts=lambda r: r.goals > 0)),
     objective("Gol antes del minuto 2", lambda rs: any_of(rs, lambda r: any(early(e, 2) for e in my_goals(r))),
               live=True),
     objective("Goles confirmados de cabeza, penal, tiro libre y chilena", _kinds_done),

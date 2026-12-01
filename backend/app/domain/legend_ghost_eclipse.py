@@ -3,10 +3,11 @@
 from datetime import timedelta
 
 from app.domain.feat_rules import Progress, flag
+from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_record import LegendRecord, in_stoppage
 from app.domain.legend_rules import (
-    Legend, LegendContext, Objective, any_of, best_of, count_where, distinct, my_goals, objective, streak_where,
-    sum_where, team_goals, varied, won_final,
+    Legend, LegendContext, Objective, any_of, best_of, distinct, my_goals, objective, streak_where, team_goals,
+    varied, won_final,
 )
 
 COMEBACK_GAP = timedelta(days=30)  # Fantasma 1: días sin jugar
@@ -22,9 +23,10 @@ def _away_win(r: LegendRecord) -> bool:
 
 
 def _comeback_goal(records: list[LegendRecord]) -> Progress:
-    """Gol en el primer partido después de 30 días o más sin jugar."""
+    """Gol en el primer partido después de 30 días o más sin jugar (por fecha jugada, no de confirmación)."""
+    ordered = sorted(records, key=lambda r: r.played_at)
     return flag(any(r.goals > 0 and r.played_at - prev.played_at >= COMEBACK_GAP
-                    for prev, r in zip(records, records[1:])))
+                    for prev, r in zip(ordered, ordered[1:])))
 
 
 def _stoppage_header(r: LegendRecord) -> bool:
