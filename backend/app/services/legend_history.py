@@ -75,7 +75,7 @@ def _record(ctx: ServiceContext, user_id: int, p: Played, contract: MatchContrac
     if rating is not None:
         my_before, opp_before, my_after = ((rating.guest_before, rating.host_before, rating.guest_after) if away
                                            else (rating.host_before, rating.guest_before, rating.host_after))
-    live = timeline(ctx, p.contract_id, p.team_id, user_id, m.scored, m.conceded)
+    live = timeline(ctx, p.contract_id, p.team_id, user_id, m.goals, m.scored, m.conceded)
     return LegendRecord(
         contract_id=p.contract_id, played_at=played_at, team_id=p.team_id, opponent_id=m.opponent_id, away=away,
         opponent_neighborhood=rival.neighborhood, same_city=mine.city_key == rival.city_key, goals=m.goals,

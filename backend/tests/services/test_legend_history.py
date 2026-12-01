@@ -44,7 +44,7 @@ def _live_match(ctx, clock, s, host_score, guest_score):
     host, cid = s["host_owner"], s["contract_id"]
     live_service.start(ctx, host, cid, None)
     clock.advance(timedelta(minutes=10))
-    live_goal_service.add(ctx, host, cid, s["host"].id, host.id, None)
+    live_goal_service.add(ctx, host, cid, s["host"].id, host.id, "CABEZA")
     clock.advance(timedelta(minutes=20))
     live_service.half_time(ctx, host, cid)
     live_service.second_half(ctx, host, cid)

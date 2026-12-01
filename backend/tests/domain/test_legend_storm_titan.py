@@ -42,9 +42,9 @@ TITAN_CASES: list[tuple[int, LegendContext, LegendContext]] = [
     (5, ctx(many(20, result="D")), ctx([*many(19, result="D"), rec(day=19, result="L")])),
     (6, ctx([rec(day=i * 6, rival=i % 3, conceded=1) for i in range(6)]),
      ctx([rec(day=i * 6, rival=i % 3, conceded=2 if i == 3 else 1) for i in range(6)])),
-    (7, ctx(manylive(5, ev(F, minute=10), ev(minute=20), ev(minute=40))),
-     ctx([*manylive(4, ev(F, minute=10), ev(minute=20), ev(minute=40)),
-          live(ev(minute=10), ev(F, minute=30), ev(minute=40), day=4)])),
+    (7, ctx(manylive(5, ev(F, minute=10), ev(minute=20), ev(minute=40), half_time=(1, 1))),
+     ctx([*manylive(4, ev(F, minute=10), ev(minute=20), ev(minute=40), half_time=(1, 1)),
+          live(ev(minute=10), ev(F, minute=30), ev(minute=40), day=4, rival=4, half_time=(1, 0))])),
     (8, ctx([rec(**FINAL)]), ctx([rec(conceded=1, **FINAL)])),
     (9, ctx(many(50)), ctx(many(49))),
     (10, ctx(many(10, stars_avg=4.0)), ctx([*many(9, stars_avg=4.0), rec(day=9, stars_avg=3.9)])),
@@ -82,3 +82,9 @@ def test_titan_cup_counts_the_whole_tournament() -> None:
 def test_storm_streak_breaks_on_a_match_without_live() -> None:
     gap = [live(ev(minute=4), day=0, rival=1), rec(day=1, rival=3), live(ev(minute=4), day=2, rival=2)]
     assert not measure(RAYO, 5, ctx(gap)).reached
+
+
+def test_clean_second_half_needs_a_marked_half_time() -> None:
+    goals = (ev(F, minute=10), ev(minute=20), ev(minute=40))
+    assert not measure(TITAN, 7, ctx(manylive(5, *goals))).reached
+    assert measure(TITAN, 7, ctx(manylive(5, *goals, half_time=(1, 1)))).reached

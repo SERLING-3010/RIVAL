@@ -35,9 +35,9 @@ def _cup_wall(ctx: LegendContext) -> Progress:
 
 
 def _tight_clean_second_half(r: LegendRecord) -> bool:
-    """Victoria por un gol sin goles del rival en el segundo tiempo."""
+    """Victoria por un gol sin goles del rival en el segundo tiempo (con descanso marcado en vivo)."""
     rival_late = any(not e.mine_team and e.period == 2 for e in r.timeline or ())
-    return r.result == "W" and r.scored - r.conceded == 1 and not rival_late
+    return r.half_time is not None and r.result == "W" and r.scored - r.conceded == 1 and not rival_late
 
 
 RAYO = Legend("LEYENDA_RAYO", "Tormenta Eléctrica", (

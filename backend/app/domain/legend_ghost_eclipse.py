@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from app.domain.feat_rules import Progress, flag
-from app.domain.legend_record import LegendRecord
+from app.domain.legend_record import LegendRecord, in_stoppage
 from app.domain.legend_rules import (
     Legend, LegendContext, Objective, any_of, best_of, count_where, distinct, my_goals, objective, streak_where,
     sum_where, team_goals, varied, won_final,
@@ -28,8 +28,9 @@ def _comeback_goal(records: list[LegendRecord]) -> Progress:
 
 
 def _stoppage_header(r: LegendRecord) -> bool:
-    """Gol mío de cabeza (tipo confirmado por el rival) en el descuento de cualquiera de los dos tiempos."""
-    return r.half_minutes is not None and any(e.added > 0 and e.kind == "CABEZA" for e in my_goals(r))
+    """Gol mío de cabeza (tipo confirmado por el rival) en el descuento del segundo tiempo: sin descanso marcado,
+    un gol del segundo tiempo queda como descuento del primero, así que ese descuento no cuenta."""
+    return any(in_stoppage(e, r) and e.kind == "CABEZA" for e in my_goals(r))
 
 
 def _attendance(ctx: LegendContext) -> Progress:

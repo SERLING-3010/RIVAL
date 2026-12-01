@@ -28,7 +28,7 @@ FANTASMA_CASES: list[tuple[int, LegendContext, LegendContext]] = [
     (1, ctx([rec(day=0), rec(day=30, rival=2)]), ctx([rec(day=0), rec(day=29, rival=2)])),
     (2, ctx([rec(kinds={"CABEZA": 3}), rec(kinds={"CABEZA": 2})]),
      ctx([rec(kinds={"CABEZA": 3}), rec(kinds={"CABEZA": 1})])),
-    (3, ctx([live(ev(minute=25, added=1, kind="CABEZA"))]), ctx([live(ev(minute=25, added=1, kind="PENAL"))])),
+    (3, ctx([live(ev(minute=50, added=1, kind="CABEZA"))]), ctx([live(ev(minute=50, added=1, kind="PENAL"))])),
     (4, ctx([rec(team_id=t, as_guest=True) for t in (2, 3, 4)]),
      ctx([rec(team_id=t, as_guest=True) for t in (2, 3, 3)])),
     (5, ctx([rec(opponent_neighborhood=n) for n in "ABCD"]), ctx([rec(opponent_neighborhood=n) for n in "ABCC"])),
@@ -70,3 +70,8 @@ def test_eclipse(n: int, ok: LegendContext, bad: LegendContext) -> None:
 
 def test_attendance_progress_is_the_longest_run() -> None:
     assert measure(FANTASMA, 7, _attendance(7)).current == 7
+
+
+def test_stoppage_header_only_in_the_second_half() -> None:  # sin descanso marcado, todo queda en el 1.er tiempo
+    assert not measure(FANTASMA, 3, ctx([live(ev(minute=25, added=1, kind="CABEZA"))])).reached
+    assert measure(FANTASMA, 3, ctx([live(ev(minute=50, added=1, kind="CABEZA"))])).reached
