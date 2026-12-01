@@ -1,7 +1,6 @@
 """Láminas de leyenda (Sprint 42): 10 objetivos por lámina sobre el historial del jugador, en orden.
 
-El avance es lo mejor logrado hacia la meta (como `feat_rules`); rachas y ventanas exigen rivales distintos.
-Los objetivos «en vivo» solo miran partidos con línea de tiempo válida (`timeline` distinto de None).
+El avance es lo mejor logrado (como `feat_rules`); rachas y ventanas exigen rivales distintos. En vivo: ver `objective`.
 """
 
 from collections.abc import Callable, Hashable
@@ -26,6 +25,7 @@ class LegendContext:
     team_matches: dict[int, list[int]]  # por equipo, sus contratos confirmados en orden
     position: str | None
     teammate_goals: dict[int, TeamGoals] = field(default_factory=dict)  # por equipo, goles de los demás
+    cup_conceded: dict[tuple[int, int], int] = field(default_factory=dict)  # (equipo, copa): goles recibidos
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ class Legend:
     positions: frozenset[str] | None = None
 
 
-def objective(title: str, measure: Measure, live: bool = False) -> Objective:  # en vivo: solo con línea
+def objective(title: str, measure: Measure, live: bool = False) -> Objective:  # en vivo: solo con timeline
     if live:
         return Objective(title, True, lambda ctx: measure(live_records(ctx.records)))
     return Objective(title, False, lambda ctx: measure(ctx.records))

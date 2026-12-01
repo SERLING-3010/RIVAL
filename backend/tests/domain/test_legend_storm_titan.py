@@ -10,9 +10,10 @@ F = False  # gol del rival
 FINAL = dict(cup_id=7, cup_round=3, cup_final=True, cup_champion=True)
 
 
-def _cup(conceded_first: int) -> list:  # type: ignore[type-arg]
-    return [rec(cup_id=7, cup_round=1, scored=3, conceded=conceded_first, cup_champion=True),
-            rec(day=7, rival=2, scored=3, conceded=1, **FINAL)]
+def _cup(whole_cup: int, played_conceded: int = 1) -> LegendContext:
+    played = [rec(cup_id=7, cup_round=1, scored=3, conceded=played_conceded, cup_champion=True),
+              rec(day=7, rival=2, scored=3, conceded=0, **FINAL)]
+    return ctx(played, cup_conceded={(1, 7): whole_cup})
 
 
 RAYO_CASES: list[tuple[int, LegendContext, LegendContext]] = [
@@ -37,7 +38,7 @@ TITAN_CASES: list[tuple[int, LegendContext, LegendContext]] = [
     (1, ctx(many(10)), ctx([*many(9), rec(day=9, conceded=1)])),
     (2, ctx(many(5)), ctx([*many(4), rec(day=4, conceded=1)])),
     (3, ctx(many(5, scored=1)), ctx([*many(4, scored=1), rec(day=4, scored=2)])),
-    (4, ctx(_cup(1)), ctx(_cup(2))),
+    (4, _cup(2), _cup(3)),
     (5, ctx(many(20, result="D")), ctx([*many(19, result="D"), rec(day=19, result="L")])),
     (6, ctx([rec(day=i * 6, rival=i % 3, conceded=1) for i in range(6)]),
      ctx([rec(day=i * 6, rival=i % 3, conceded=2 if i == 3 else 1) for i in range(6)])),
@@ -70,3 +71,14 @@ def test_titan_only_for_keepers_and_defenders() -> None:
 def test_two_match_streak_needs_two_rivals() -> None:
     same = [live(ev(minute=4), day=0, rival=1), live(ev(minute=4), day=1, rival=1)]
     assert not measure(RAYO, 5, ctx(same)).reached
+
+
+def test_titan_cup_counts_the_whole_tournament() -> None:
+    assert not measure(TITAN, 4, _cup(5)).reached  # sus partidos recibieron 1, la copa entera 5
+    played = [rec(conceded=0, **FINAL)]
+    assert not measure(TITAN, 4, ctx(played)).reached  # sin dato de la copa no se cumple
+
+
+def test_storm_streak_breaks_on_a_match_without_live() -> None:
+    gap = [live(ev(minute=4), day=0, rival=1), rec(day=1, rival=3), live(ev(minute=4), day=2, rival=2)]
+    assert not measure(RAYO, 5, ctx(gap)).reached
