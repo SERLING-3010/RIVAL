@@ -53,7 +53,7 @@ export function MiniCard({ card, teamName, tag, onOpen }: Props) {
       >
         <Animated.View style={[styles.side, { transform: [{ perspective: 600 }, { rotateY: front }] }]}>
           <ScaledCard width={MINI_W}>
-            <ShowcaseFront face={squadFace(card, teamName)} showcase={card.showcase} />
+            <ShowcaseFront face={squadFace(card, teamName)} showcase={card.showcase} still />
           </ScaledCard>
           {mark ? (
             <View style={styles.mark}>

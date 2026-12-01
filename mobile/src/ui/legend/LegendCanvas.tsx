@@ -1,12 +1,16 @@
-// Lienzo animado de las láminas de leyenda: un sombreador de GPU (Skia RuntimeEffect)
-// recortado con la silueta de la carta y animado con el reloj de Reanimated.
+// Lienzo de las láminas de leyenda: un sombreador de GPU (Skia RuntimeEffect) recortado con la silueta
+// de la carta. Solo el lienzo animado se suscribe al reloj de Skia; el quieto (`still` o «reducir
+// movimiento») usa un tiempo fijo y no registra nada por fotograma.
 // Los uniformes siguen la convención de ./uniforms (time, resolution, c0, c1, c2).
 import { Canvas, Fill, Group, Shader, Skia, useClock } from '@shopify/react-native-skia';
+import type { SkRuntimeEffect } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { cardPath } from './cardPath';
 import { colorUniforms, STILL_TIME } from './uniforms';
+import type { ColorUniforms } from './uniforms';
 
 type Props = {
   sksl: string;
@@ -16,24 +20,25 @@ type Props = {
   still?: boolean; // fotograma fijo: para listas, sin reloj
 };
 
+type Uniforms = ColorUniforms & { time: number; resolution: number[] };
+type Setup = { effect: SkRuntimeEffect | null; palette: ColorUniforms };
+
 const FALLBACK_COLOR = '#000000';
 
-export function LegendCanvas({ sksl, width, height, colors, still = false }: Props) {
+function useSetup({ sksl, colors }: Props): Setup {
   // Compilar el sombreador es caro: solo se repite si cambia el código.
   const effect = useMemo(() => Skia.RuntimeEffect.Make(sksl), [sksl]);
-  const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(width, height)), [width, height]);
-  const reduceMotion = useReducedMotion();
-  const clock = useClock();
   const colorKey = colors.join('|');
   // Se memoriza por contenido: un arreglo nuevo con los mismos colores no rehace nada.
   const palette = useMemo(() => colorUniforms(colorKey.split('|')), [colorKey]);
+  return { effect, palette };
+}
 
-  const uniforms = useDerivedValue(() => ({
-    time: reduceMotion || still ? STILL_TIME : clock.value / 1000,
-    resolution: [width, height],
-    ...palette,
-  }));
-
+function Painted({ width, height, colors, effect, uniforms }: Props & {
+  effect: SkRuntimeEffect | null;
+  uniforms: SharedValue<Uniforms>;
+}) {
+  const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(width, height)), [width, height]);
   const size = { width, height };
   if (effect === null) {
     // Sombreador inválido: relleno liso con el primer color, sin romper la pantalla.
@@ -54,4 +59,28 @@ export function LegendCanvas({ sksl, width, height, colors, still = false }: Pro
       </Group>
     </Canvas>
   );
+}
+
+function StillLegendCanvas(props: Props) {
+  const { effect, palette } = useSetup(props);
+  const { width, height } = props;
+  const uniforms = useDerivedValue(() => ({ time: STILL_TIME, resolution: [width, height], ...palette }));
+  return <Painted {...props} effect={effect} uniforms={uniforms} />;
+}
+
+function AnimatedLegendCanvas(props: Props) {
+  const { effect, palette } = useSetup(props);
+  const { width, height } = props;
+  const clock = useClock();
+  const uniforms = useDerivedValue(() => ({
+    time: clock.value / 1000,
+    resolution: [width, height],
+    ...palette,
+  }));
+  return <Painted {...props} effect={effect} uniforms={uniforms} />;
+}
+
+export function LegendCanvas(props: Props) {
+  const reduceMotion = useReducedMotion();
+  return reduceMotion || props.still ? <StillLegendCanvas {...props} /> : <AnimatedLegendCanvas {...props} />;
 }

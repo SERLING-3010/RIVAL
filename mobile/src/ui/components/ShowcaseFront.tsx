@@ -35,9 +35,11 @@ function Fit({ w, h, children }: { w: number; h: number; children: React.ReactNo
 export function ShowcaseFront({
   face,
   showcase,
+  still = false,
 }: {
   face: CardFaceData;
   showcase: Showcase | null | undefined;
+  still?: boolean; // vistas previas y plantilla: la lámina de leyenda sin animar
 }) {
   if (showcase?.kind === 'EVENT' && showcase.event) {
     return (
@@ -62,7 +64,7 @@ export function ShowcaseFront({
   if (showcase?.kind === 'LEGEND' && showcase.ref in LEGEND_LOOK) {
     return (
       <Fit w={280} h={400}>
-        <LegendShowcase code={showcase.ref as LegendCode} face={face} />
+        <LegendShowcase code={showcase.ref as LegendCode} face={face} still={still} />
       </Fit>
     );
   }

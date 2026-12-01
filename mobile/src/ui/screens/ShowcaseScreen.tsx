@@ -53,7 +53,7 @@ export function ShowcaseScreen({ controller, legends, onChoose, onBack }: Props)
                   style={[styles.option, isShown(o, player.showcase) ? styles.chosen : null]}
                 >
                   <ScaledCard width={96}>
-                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} />
+                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} still />
                   </ScaledCard>
                   <Text style={styles.title} numberOfLines={2}>
                     {o.title}
