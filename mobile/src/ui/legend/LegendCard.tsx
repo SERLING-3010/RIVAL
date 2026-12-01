@@ -15,12 +15,13 @@ type Props = {
   name: string;
   attributes: readonly string[];
   width?: number;
+  still?: boolean; // sin animación (listas)
 };
 
 const BASE_W = 280;
 const BASE_H = 400;
 
-export function LegendCard({ code, media, position, name, attributes, width = BASE_W }: Props) {
+export function LegendCard({ code, media, position, name, attributes, width = BASE_W, still }: Props) {
   const look = LEGEND_LOOK[code];
   const { sksl, colors } = LEGEND_SHADERS[code];
   const height = Math.round((width * BASE_H) / BASE_W);
@@ -40,7 +41,7 @@ export function LegendCard({ code, media, position, name, attributes, width = BA
       style={[styles.card, { width, height }]}
       accessibilityLabel={`Lámina de leyenda ${look.title}: ${name}, media ${media}`}
     >
-      <LegendCanvas sksl={sksl} width={width} height={height} colors={colors} />
+      <LegendCanvas sksl={sksl} width={width} height={height} colors={colors} still={still} />
       <View style={[StyleSheet.absoluteFill, { padding: 34 * k }]} pointerEvents="none">
         <View style={styles.top}>
           <View>

@@ -10,6 +10,8 @@ import { TIERS } from '../../domain/cardTiers';
 import type { Showcase } from '../../domain/eventModels';
 import { eventLook } from '../../domain/eventModels';
 import { featLook } from '../../domain/featLooks';
+import { LEGEND_LOOK } from '../../domain/legendModels';
+import type { LegendCode } from '../../domain/legendModels';
 import type { TierBg, TierFx } from '../../domain/tierFx';
 import { CARD_SHAPE, TierFoil } from './TierFoil';
 import { TierBgLayer } from './TierBg';
@@ -40,6 +42,10 @@ export function showcaseSkin(showcase: Showcase | null | undefined): Skin | null
       return { bg: even(180, ['#10151C', '#030406']), ink: '#FFFFFF', frame: 'neon', rim: [neon, neon] };
     }
     return { bg: even(135, look.colors), ink: look.ink, frame: 'plain', rim: null };
+  }
+  if (showcase?.kind === 'LEGEND' && showcase.ref in LEGEND_LOOK) {
+    const look = LEGEND_LOOK[showcase.ref as LegendCode];
+    return { bg: even(180, [look.halo, look.ink]), ink: '#FFFFFF', frame: 'plain', rim: null };
   }
   return null;
 }

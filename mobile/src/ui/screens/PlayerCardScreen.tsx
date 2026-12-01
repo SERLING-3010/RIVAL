@@ -33,6 +33,7 @@ interface Props {
   onEditProfile?: () => void; // Sprint 35: solo en la ficha propia
   onChooseCard?: () => void; // Sprint 36: mantener presionada la carta propia
   newExtra?: NewExtraController; // Sprint 36: hazañas y eventos recién ganados
+  onLegends?: () => void; // láminas de leyenda del jugador
 }
 
 export function PlayerCardScreen({
@@ -44,6 +45,7 @@ export function PlayerCardScreen({
   onEditProfile,
   onChooseCard,
   newExtra,
+  onLegends,
 }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
@@ -81,6 +83,7 @@ export function PlayerCardScreen({
             <FeatGallery player={card} />
             <FeatList feats={card.card.feats} bonus={card.card.feat_bonus} />
             <CardProgress card={card.card} />
+            {onLegends ? <PrimaryButton label="Láminas de leyenda" onPress={onLegends} /> : null}
             <PrimaryButton label="Insignias" onPress={() => onBadges(card.user_id, card.display_name)} />
             <Pressable
               onPress={() => onReport(card.user_id, card.display_name)}

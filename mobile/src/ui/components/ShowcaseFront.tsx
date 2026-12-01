@@ -7,6 +7,9 @@ import type { CardFaceData } from '../../domain/cardModels';
 import type { CardTier } from '../../domain/cardTiers';
 import { TIERS } from '../../domain/cardTiers';
 import type { Showcase } from '../../domain/eventModels';
+import { LEGEND_LOOK } from '../../domain/legendModels';
+import type { LegendCode } from '../../domain/legendModels';
+import { LegendShowcase } from '../legend/LegendShowcase';
 import { CardFront } from './CardFront';
 import { EVENT_H, EVENT_W, EventCardFace } from './EventCardFace';
 import { FEAT_H, FEAT_W, FeatCardFace } from './FeatCardFace';
@@ -53,6 +56,13 @@ export function ShowcaseFront({
           position={face.position}
           stats={face.stats}
         />
+      </Fit>
+    );
+  }
+  if (showcase?.kind === 'LEGEND' && showcase.ref in LEGEND_LOOK) {
+    return (
+      <Fit w={280} h={400}>
+        <LegendShowcase code={showcase.ref as LegendCode} face={face} />
       </Fit>
     );
   }

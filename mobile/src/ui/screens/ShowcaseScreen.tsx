@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Loader } from '../../controllers/useLoader';
 import { toAppError } from '../../domain/appError';
 import { faceFromPlayer } from '../../domain/cardModels';
+import type { Legend } from '../../domain/legendModels';
 import type { PlayerCard } from '../../domain/managerModels';
 import type { ShowcaseOption } from '../../domain/showcaseModels';
 import { isShown, showcaseOptions } from '../../domain/showcaseModels';
@@ -19,11 +20,12 @@ import { colors, font } from '../theme';
 
 interface Props {
   controller: Loader<PlayerCard>;
+  legends?: Legend[]; // láminas de leyenda ganadas, para poder mostrarlas
   onChoose: (option: ShowcaseOption | null) => Promise<void>;
   onBack: () => void;
 }
 
-export function ShowcaseScreen({ controller, onChoose, onBack }: Props) {
+export function ShowcaseScreen({ controller, legends, onChoose, onBack }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const choose = async (option: ShowcaseOption | null) => {
     try {
@@ -41,7 +43,7 @@ export function ShowcaseScreen({ controller, onChoose, onBack }: Props) {
         {(player) => (
           <>
             <ScrollView contentContainerStyle={styles.grid}>
-              {showcaseOptions(player).map((o) => (
+              {showcaseOptions(player, legends).map((o) => (
                 <Pressable
                   key={`${o.kind}-${o.ref}`}
                   onPress={() => void choose(o)}

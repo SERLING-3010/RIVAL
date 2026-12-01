@@ -73,6 +73,7 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
       onEditProfile={own ? () => navigator.push({ name: 'editCardProfile' }) : undefined}
       onChooseCard={own ? () => navigator.push({ name: 'showcase' }) : undefined}
       newExtra={newExtra}
+      onLegends={() => navigator.push({ name: 'legends', userId })}
     />
   );
 }

@@ -13,11 +13,12 @@ type Props = {
   width: number;
   height: number;
   colors: readonly string[];
+  still?: boolean; // fotograma fijo: para listas, sin reloj
 };
 
 const FALLBACK_COLOR = '#000000';
 
-export function LegendCanvas({ sksl, width, height, colors }: Props) {
+export function LegendCanvas({ sksl, width, height, colors, still = false }: Props) {
   // Compilar el sombreador es caro: solo se repite si cambia el código.
   const effect = useMemo(() => Skia.RuntimeEffect.Make(sksl), [sksl]);
   const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(width, height)), [width, height]);
@@ -28,7 +29,7 @@ export function LegendCanvas({ sksl, width, height, colors }: Props) {
   const palette = useMemo(() => colorUniforms(colorKey.split('|')), [colorKey]);
 
   const uniforms = useDerivedValue(() => ({
-    time: reduceMotion ? STILL_TIME : clock.value / 1000,
+    time: reduceMotion || still ? STILL_TIME : clock.value / 1000,
     resolution: [width, height],
     ...palette,
   }));
