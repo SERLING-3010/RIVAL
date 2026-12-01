@@ -7,6 +7,7 @@ equipos en orden de id (igual que un traspaso) para que dos operaciones no se bl
 from sqlalchemy import select
 
 from app.domain.glicko2 import GameResult, Rating, update
+from app.persistence.models_match_rating import MatchRating
 from app.persistence.models_matchday import TeamRating
 from app.persistence.models_teams import Team
 from app.services import coin_service
@@ -35,6 +36,9 @@ def settle(ctx: ServiceContext, contract_id: int, host_id: int, guest_id: int, h
             ctx.db.add(row)
         row.rating, row.rd, row.volatility = rating.rating, rating.rd, rating.volatility
         row.matches, row.updated_at = played + 1, ctx.clock.now()
+    if ctx.db.get(MatchRating, contract_id) is None:
+        ctx.db.add(MatchRating(contract_id=contract_id, host_before=host.rating, guest_before=guest.rating,
+                               host_after=new_host.rating, guest_after=new_guest.rating, rated_at=ctx.clock.now()))
     ctx.db.flush()
     record_event(ctx, action="TEAM_RATINGS_UPDATED", entity="match_contract", entity_id=contract_id,
                  initiated_by=None, actor_type="SYSTEM_RULE",
