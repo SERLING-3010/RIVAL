@@ -68,6 +68,7 @@ def load_models() -> None:
         models_identity,
         models_league_matches,
         models_leagues,
+        models_live,
         models_manager,
         models_matchday,
         models_matches,
