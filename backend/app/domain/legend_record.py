@@ -18,6 +18,7 @@ class GoalEvent:
     minute: int  # minuto acumulado
     added: int  # minutos de descuento
     kind: str | None  # tipo confirmado por el rival, si lo hay
+    scorer: int | None = None  # jugador asignado al gol (None si quedó «sin asignar»)
 
 
 @dataclass(frozen=True)
