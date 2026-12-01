@@ -12,9 +12,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import (
     routes_account, routes_achievements, routes_auth, routes_chat, routes_checkin, routes_coach, routes_coach_guests,
     routes_contracts, routes_cup, routes_goal_claims, routes_guests, routes_health, routes_league_matches,
-    routes_leagues, routes_loans, routes_manager, routes_matchday, routes_matches, routes_moderation, routes_pending,
-    routes_public, routes_push, routes_scouting, routes_squad, routes_suggestions, routes_tactics, routes_teams,
-    routes_venues,
+    routes_leagues, routes_live, routes_loans, routes_manager, routes_matchday, routes_matches, routes_moderation,
+    routes_pending, routes_public, routes_push, routes_scouting, routes_squad, routes_suggestions, routes_tactics,
+    routes_teams, routes_venues,
 )
 from app.api.dependencies import IpLimits, venues_on
 from app.api.errors import install_error_handling
@@ -87,6 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_guests.router)  # Sprint 32
     app.include_router(routes_coach.router)  # Sprint 33
     app.include_router(routes_coach_guests.router)  # Sprint 37
+    app.include_router(routes_live.router)  # Sprint 39
     app.include_router(routes_public.router)  # Sprint 38: páginas que pide Google Play
     app.include_router(routes_chat.router)
     app.include_router(routes_checkin.router)
