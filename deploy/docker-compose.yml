@@ -1,6 +1,7 @@
 # Despliegue de RIVAL con Docker Compose (Sprint 28). Ver docs/despliegue.md.
-# Uso:  cd deploy && cp .env.example .env  (y llenar los valores)  &&  docker compose up -d --build
-# La API queda solo en 127.0.0.1:8000: el proxy HTTPS del servidor (Caddy, Nginx…) la publica.
+# Uso:  cd deploy && cp .env.example .env  (y llenar los valores)  &&  docker compose --profile https up -d --build
+# La API queda solo en 127.0.0.1:8000. La publica por HTTPS el servicio caddy (perfil «https», Sprint 41),
+# que saca y renueva solo el certificado para RIVAL_DOMAIN. Sin el perfil (como en el CI) no se levanta.
 
 x-backend: &backend
   build: ../backend
@@ -59,5 +60,33 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  caddy:  # proxy HTTPS (Sprint 41): certificado automático de Let's Encrypt para RIVAL_DOMAIN
+    image: caddy:2
+    profiles: ["https"]
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.28.0.10  # la API solo confía en esta IP para leer la IP real (FORWARDED_ALLOW_IPS)
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          ip_range: 172.28.0.128/25  # las IP automáticas van de .128 en adelante: la .10 queda para caddy
+
 volumes:
   pgdata:
+  caddy_data:  # certificados: si se borra, Caddy los vuelve a pedir
+  caddy_config:
