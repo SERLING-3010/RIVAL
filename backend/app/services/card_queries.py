@@ -40,7 +40,8 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
     feats = special_card_service.feats(ctx, user_id, stats.goals, [a.goals for a, _c, _r in rows],
                                        any(b.code == "CUP_CHAMPION" for b in badges), card_media)
     progress = special_cards.progress(feats)
-    legend_service.refresh(ctx, user_id, card_media, position)  # Sprint 42: antes, para el valor de mercado
+    if card_media >= legend_service.LEGEND_MIN_MEDIA:  # bajo 85 no se puede ganar ninguna (y es costoso armarlas)
+        legend_service.refresh(ctx, user_id, card_media, position)  # antes: el valor de mercado cuenta las láminas
     have = special_card_service.award(ctx, user_id, [p.code for p in progress if p.reached(card_media)])
     specials = [SpecialCardView(p.code, p.min_media, have.get(p.code),
                                 [FeatGoalView(g.label, g.current, g.target) for g in p.goals]) for p in progress]
