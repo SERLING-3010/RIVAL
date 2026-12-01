@@ -9,7 +9,8 @@ from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import MatchCheckIn
 from app.persistence.models_results import MatchResult
-from app.services import achievement_queries, attribute_service, feat_card_service, special_card_service
+from app.services import (achievement_queries, attribute_service, feat_card_service, legend_service,
+                          special_card_service)
 from app.services.context import ServiceContext
 from app.services.manager_views import (AttributeView, CardFaceView, FeatCardView, FeatGoalView, PlayerStats,
                                         SpecialCardView)
@@ -39,6 +40,7 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
     feats = special_card_service.feats(ctx, user_id, stats.goals, [a.goals for a, _c, _r in rows],
                                        any(b.code == "CUP_CHAMPION" for b in badges), card_media)
     progress = special_cards.progress(feats)
+    legend_service.refresh(ctx, user_id, card_media, position)  # Sprint 42: antes, para el valor de mercado
     have = special_card_service.award(ctx, user_id, [p.code for p in progress if p.reached(card_media)])
     specials = [SpecialCardView(p.code, p.min_media, have.get(p.code),
                                 [FeatGoalView(g.label, g.current, g.target) for g in p.goals]) for p in progress]

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import select
 
-from app.domain import card_rules, feat_cards, special_cards
+from app.domain import card_rules, feat_cards, legends, special_cards
 from app.domain.errors import DomainError
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
 from app.persistence.models_identity import UserAccount
@@ -17,12 +17,12 @@ from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.event_card_service import EventCardView
 
-KINDS = ("TIER", "FEAT", "EVENT")
+KINDS = ("TIER", "FEAT", "EVENT", "LEGEND")
 
 
 @dataclass(frozen=True)
 class ShowcaseView:
-    kind: str  # TIER, FEAT o EVENT
+    kind: str  # TIER, FEAT, LEGEND o EVENT
     ref: str  # código del nivel o de la hazaña, o id de la carta de evento
     event: EventCardView | None = None
 
@@ -35,6 +35,9 @@ def _owns(ctx: ServiceContext, user: UserAccount, kind: str, ref: str) -> EventC
     if kind == "FEAT":
         return ref in feat_cards.BY_CODE and ctx.db.scalar(select(FeatCard.id).where(
             FeatCard.user_id == user.id, FeatCard.code == ref)) is not None
+    if kind == "LEGEND":
+        return ref in legends.CODES and ctx.db.scalar(select(SpecialCard.id).where(
+            SpecialCard.user_id == user.id, SpecialCard.code == ref)) is not None
     card = ctx.db.get(EventCard, int(ref)) if ref.isdigit() else None
     return card if card is not None and card.user_id == user.id else False
 
