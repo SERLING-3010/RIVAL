@@ -10,7 +10,7 @@ import type { Showcase } from '../../domain/eventModels';
 import { LEGEND_LOOK } from '../../domain/legendModels';
 import type { LegendCode } from '../../domain/legendModels';
 import { PRODIGY_POWER } from '../../domain/prodigyModels';
-import type { KarmaSide, ProdigyCode } from '../../domain/prodigyModels';
+import type { ProdigyCode } from '../../domain/prodigyModels';
 import { LegendShowcase } from '../legend/LegendShowcase';
 import { faceProps } from '../prodigy/cardData';
 import { ProdigyCard } from '../prodigy/ProdigyCard';
@@ -40,12 +40,10 @@ export function ShowcaseFront({
   face,
   showcase,
   still = false,
-  karma = 'HEROE',
 }: {
   face: CardFaceData;
   showcase: Showcase | null | undefined;
   still?: boolean; // vistas previas y plantilla: la lámina de leyenda o el prodigio sin animar
-  karma?: KarmaSide; // lado vigente del jugador: el color del prodigio (sin dato, Héroe)
 }) {
   if (showcase?.kind === 'EVENT' && showcase.event) {
     return (
@@ -77,7 +75,12 @@ export function ShowcaseFront({
   if (showcase?.kind === 'PRODIGY' && showcase.ref in PRODIGY_POWER) {
     return (
       <Fit w={280} h={400}>
-        <ProdigyCard power={PRODIGY_POWER[showcase.ref as ProdigyCode]} karma={karma} {...faceProps(face)} still={still} />
+        <ProdigyCard
+          power={PRODIGY_POWER[showcase.ref as ProdigyCode]}
+          karma={showcase.karma ?? 'HEROE'}
+          {...faceProps(face)}
+          still={still}
+        />
       </Fit>
     );
   }

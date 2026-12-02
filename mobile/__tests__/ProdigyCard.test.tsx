@@ -99,6 +99,19 @@ describe('ProdigyCard', () => {
   });
 });
 
+describe('useReveal', () => {
+  test('con movimiento, la revelación arranca oculta (sin destello de la carta final)', async () => {
+    let seen: { opacity: number; scale: number; ignite: number } | null = null;
+    function Probe() {
+      const r = useReveal(false);
+      seen = { opacity: r.opacity.value, scale: r.scale.value, ignite: r.ignite.value };
+      return null;
+    }
+    await render(<Probe />);
+    expect(seen).toEqual({ opacity: 0, scale: 0.6, ignite: 0 });
+  });
+});
+
 describe('statLines', () => {
   test('agrupa de a tres por línea, como mucho dos líneas', () => {
     expect(statLines(STATS)).toEqual(['VEL 97 · REG 93 · TIR 91', 'PAS 88 · FÍS 84 · DEF 52']);

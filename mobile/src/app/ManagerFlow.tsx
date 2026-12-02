@@ -3,7 +3,6 @@
 import { useBadges } from '../controllers/useBadges';
 import { useNewCard } from '../controllers/useNewCard';
 import { useNewExtra } from '../controllers/useNewExtra';
-import { useShowcaseKarma } from '../controllers/useShowcaseKarma';
 import { useSquad } from '../controllers/useSquad';
 import { seenKey } from '../domain/newCards';
 import { extraKey, playerItems } from '../domain/newExtras';
@@ -62,7 +61,6 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
   const data = controller.state.kind === 'success' ? controller.state.data : null;
   const items = data ? playerItems(data.card.feats, data.events ?? []) : null; // Sprint 36
   const newExtra = useNewExtra(own ? extraKey('player', userId, user.id) : null, items);
-  const karma = useShowcaseKarma(token, userId, data?.showcase?.kind === 'PRODIGY');
   return (
     <PlayerCardScreen
       controller={controller}
@@ -77,7 +75,6 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
       newExtra={newExtra}
       onLegends={() => navigator.push({ name: 'legends', userId })}
       onProdigies={() => navigator.push({ name: 'prodigies', userId })}
-      karma={karma}
     />
   );
 }

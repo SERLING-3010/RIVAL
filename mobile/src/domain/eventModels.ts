@@ -1,6 +1,7 @@
 // Cartas de evento (Sprint 36): diseños del lienzo («Cartas de evento»), sin bono ni sellos en el frente.
 // Cada edición guarda la foto de la ficha cuando se ganó (media, atributos y hechos).
 
+import type { KarmaSide } from './prodigyModels.ts';
 import type { TierBg } from './tierFx.ts';
 
 export interface EventCard {
@@ -19,6 +20,7 @@ export interface Showcase {
   kind: 'TIER' | 'FEAT' | 'EVENT' | 'LEGEND' | 'PRODIGY';
   ref: string;
   event: EventCard | null;
+  karma?: KarmaSide | null; // solo PRODIGY: lado actual del dueño, el color de la carta (sin dato, Héroe)
 }
 
 export type EventFx =

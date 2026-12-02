@@ -4,7 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from app.domain import prodigies, special_cards
+from app.api.schemas_cards import showcase_out
+from app.domain import card_rules, prodigies, special_cards
 from app.domain.errors import DomainError
 from app.domain.feat_rules import Progress
 from app.domain.prodigy_rules import ProdigyContext
@@ -95,6 +96,20 @@ def test_showcase_prodigy(ctx, monkeypatch):
     assert shown is not None and (shown.kind, shown.ref) == ("PRODIGY", "PRODIGIO_NEON")
     with pytest.raises(DomainError):
         showcase_service.choose(ctx, user, "PRODIGY", "PRODIGIO_NADA")
+
+
+def test_showcase_carries_karma_only_for_prodigy(ctx, monkeypatch):
+    all_done(monkeypatch)
+    user = new_user(ctx, "d@r.test")
+    prodigy_service.refresh(ctx, user.id, 97)
+    real = prodigy_karma_service.for_user
+    monkeypatch.setattr(prodigy_karma_service, "for_user",
+                        lambda *a: replace(real(*a), hero=1, villain=6, side="VILLANO"))
+    shown = showcase_out(showcase_service.choose(ctx, user, "PRODIGY", "PRODIGIO_NEON"))
+    assert shown is not None and shown.karma == "VILLANO"
+    basic = card_rules.tier(attribute_service.sheet(ctx, user.id, user.position).media).name
+    tier = showcase_out(showcase_service.choose(ctx, user, "TIER", basic))
+    assert tier is not None and tier.karma is None
 
 
 def test_best_ignores_prodigy_codes():

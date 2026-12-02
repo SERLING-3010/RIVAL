@@ -42,6 +42,9 @@ test('showcaseOptions incluye el prodigio solo si está ganado', () => {
   assert.deepEqual(opts.map((o) => o.ref), ['PRODIGIO_BRASA']);
   assert.equal(opts[0]?.showcase.kind, 'PRODIGY');
   assert.equal(showcaseOptions(player).some((o) => o.kind === 'PRODIGY'), false);
+  assert.equal(opts[0]?.showcase.karma, 'HEROE');
+  const villain = showcaseOptions(player, [], list, 'VILLANO').find((o) => o.kind === 'PRODIGY');
+  assert.equal(villain?.showcase.karma, 'VILLANO');
 });
 
 test('la página de prodigios trae karma con lado', () => {

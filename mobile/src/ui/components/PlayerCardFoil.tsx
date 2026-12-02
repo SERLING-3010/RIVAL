@@ -5,13 +5,10 @@ import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
 
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
-import type { KarmaSide } from '../../domain/prodigyModels';
 import { CardBack } from './CardBack';
 import { ShowcaseFront } from './ShowcaseFront';
 
-type Props = { player: PlayerCard; onLongPress?: () => void; karma?: KarmaSide };
-
-export function PlayerCardFoil({ player, onLongPress, karma }: Props) {
+export function PlayerCardFoil({ player, onLongPress }: { player: PlayerCard; onLongPress?: () => void }) {
   const turn = useRef(new Animated.Value(0)).current;
   const [flipped, setFlipped] = useState(false);
   const flip = () => {
@@ -39,8 +36,9 @@ export function PlayerCardFoil({ player, onLongPress, karma }: Props) {
       }
       style={styles.card}
     >
+      {/* Volteada, el frente no se ve: queda quieto y no gasta fotogramas. */}
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: front }] }]}>
-        <ShowcaseFront face={faceFromPlayer(player)} showcase={player.showcase} karma={karma} />
+        <ShowcaseFront face={faceFromPlayer(player)} showcase={player.showcase} still={flipped} />
       </Animated.View>
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: back }] }]}>
         <CardBack player={player} />

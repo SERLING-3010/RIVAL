@@ -12,7 +12,7 @@ from app.domain import card_rules, feat_cards, legends, prodigies, special_cards
 from app.domain.errors import DomainError
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
 from app.persistence.models_identity import UserAccount
-from app.services import attribute_service, event_card_service
+from app.services import attribute_service, event_card_service, legend_history, prodigy_karma_service
 from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.event_card_service import EventCardView
@@ -25,6 +25,7 @@ class ShowcaseView:
     kind: str  # TIER, FEAT, LEGEND, PRODIGY o EVENT
     ref: str  # código del nivel o de la hazaña, o id de la carta de evento
     event: EventCardView | None = None
+    karma: str | None = None  # solo PRODIGY: lado actual del dueño (HEROE o VILLANO), el color de la carta
 
 
 def _owns(ctx: ServiceContext, user: UserAccount, kind: str, ref: str) -> EventCard | bool:
@@ -66,4 +67,10 @@ def current(ctx: ServiceContext, user: UserAccount) -> ShowcaseView | None:
     owned = _owns(ctx, user, kind, ref)
     if not owned:
         return None
-    return ShowcaseView(kind, ref, event_card_service.view(owned) if isinstance(owned, EventCard) else None)
+    event = event_card_service.view(owned) if isinstance(owned, EventCard) else None
+    return ShowcaseView(kind, ref, event, _karma(ctx, user.id) if kind == "PRODIGY" else None)
+
+
+def _karma(ctx: ServiceContext, user_id: int) -> str:
+    """Lado actual del karma: se recalcula cada vez, así el color sigue al karma de ese momento."""
+    return prodigy_karma_service.for_user(ctx, user_id, legend_history.context(ctx, user_id).records).side

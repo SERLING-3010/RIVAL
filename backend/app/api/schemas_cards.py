@@ -1,5 +1,7 @@
 """Esquemas de las cartas de evento y de la carta que se muestra (Sprint 36)."""
 
+from typing import Literal
+
 from pydantic import AwareDatetime, BaseModel
 
 from app.api.schemas_auth import StrictModel
@@ -22,6 +24,7 @@ class ShowcaseOut(BaseModel):
     kind: str
     ref: str
     event: EventCardOut | None = None
+    karma: Literal["HEROE", "VILLANO"] | None = None  # solo PRODIGY: el color de la carta
 
 
 class ShowcaseBody(StrictModel):
@@ -37,4 +40,5 @@ def event_out(v: EventCardView) -> EventCardOut:
 def showcase_out(v: ShowcaseView | None) -> ShowcaseOut | None:
     if v is None:
         return None
-    return ShowcaseOut(kind=v.kind, ref=v.ref, event=event_out(v.event) if v.event else None)
+    return ShowcaseOut.model_validate({"kind": v.kind, "ref": v.ref, "karma": v.karma,
+                                       "event": event_out(v.event) if v.event else None})

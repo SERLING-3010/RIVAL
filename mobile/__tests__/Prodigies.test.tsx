@@ -1,19 +1,34 @@
-// Pantalla «Prodigios», vitrina PRODIGY y revelación que arranca oculta.
+// Pantalla «Prodigios» y vitrina PRODIGY: una sola carta animada a la vez.
 import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useEffect } from 'react';
 
 import type { Loader } from '../src/controllers/useLoader';
 import type { CardFaceData } from '../src/domain/cardModels';
 import type { Prodigy, ProdigyCode, ProdigyPage } from '../src/domain/prodigyModels';
 import { PRODIGY_POWER } from '../src/domain/prodigyModels';
 import { ShowcaseFront } from '../src/ui/components/ShowcaseFront';
-import { useReveal } from '../src/ui/prodigy/useReveal';
 import { ProdigiesScreen } from '../src/ui/screens/ProdigiesScreen';
 
 // El objeto real del módulo (no la copia del import): ahí miran los ganchos de la carta.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const skiaModule = require('@shopify/react-native-skia') as typeof import('@shopify/react-native-skia');
 const mockClock = jest.spyOn(skiaModule, 'useClock');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const reaModule = require('react-native-reanimated') as typeof import('react-native-reanimated');
+// Cartas animadas montadas ahora mismo: cada una registra un sensor al montarse y lo suelta al desmontarse.
+let liveCards = 0;
+const realSensor = reaModule.useAnimatedSensor;
+jest.spyOn(reaModule, 'useAnimatedSensor').mockImplementation((...args: Parameters<typeof realSensor>) => {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useEffect(() => {
+    liveCards += 1;
+    return () => {
+      liveCards -= 1;
+    };
+  }, []);
+  return realSensor(...args);
+});
 jest.mock('react-native-reanimated', () => {
   const actual: Record<string, unknown> = jest.requireActual('react-native-reanimated');
   return { __esModule: true, ...actual, useReducedMotion: () => false };
@@ -94,14 +109,28 @@ describe('ProdigiesScreen', () => {
     await fireEvent.press(screen.getByText('Ver revelación'));
     expect(screen.getByLabelText('Cerrar la revelación')).toBeTruthy();
   });
+
+  test('con una carta abierta, «Ver revelación» deja una sola carta animada', async () => {
+    const won = prodigy('PRODIGIO_BRASA', { earned_at: '2026-11-28T22:30:00Z' });
+    await render(show(CODES.map((c) => (c === 'PRODIGIO_BRASA' ? won : prodigy(c)))));
+    await fireEvent.press(screen.getByLabelText('Ver desafíos de Título PRODIGIO_BRASA'));
+    expect(liveCards).toBe(1); // la abierta
+    await fireEvent.press(screen.getByText('Ver revelación'));
+    expect(screen.getAllByTestId('prodigy-canvas')).toHaveLength(8); // 7 en la lista + la revelación
+    expect(liveCards).toBe(1); // solo la de la revelación
+    await fireEvent.press(screen.getByLabelText('Cerrar la revelación'));
+    expect(liveCards).toBe(1); // vuelve a animarse la abierta
+  });
 });
 
 describe('vitrina PRODIGY', () => {
   const showcase = { kind: 'PRODIGY' as const, ref: 'PRODIGIO_NEON', event: null };
 
-  test('se dibuja con la carta Prodigio en el color del karma', async () => {
-    await render(<ShowcaseFront face={face} showcase={showcase} karma="VILLANO" still />);
+  test('se dibuja con la carta Prodigio en el color del karma que trae la vitrina (sin dato, Héroe)', async () => {
+    await render(<ShowcaseFront face={face} showcase={{ ...showcase, karma: 'VILLANO' }} still />);
     expect(screen.getByLabelText(/Neón, Villano: Ana Ruiz/)).toBeTruthy();
+    await render(<ShowcaseFront face={face} showcase={showcase} still />);
+    expect(screen.getByLabelText(/Neón, Héroe: Ana Ruiz/)).toBeTruthy();
   });
 
   test('las vistas previas no usan el reloj; la carta grande sí', async () => {
@@ -109,18 +138,5 @@ describe('vitrina PRODIGY', () => {
     expect(mockClock).not.toHaveBeenCalled();
     await render(<ShowcaseFront face={face} showcase={showcase} />);
     expect(mockClock).toHaveBeenCalled();
-  });
-});
-
-describe('useReveal', () => {
-  test('con movimiento, la revelación arranca oculta (sin destello de la carta final)', async () => {
-    let seen: { opacity: number; scale: number; ignite: number } | null = null;
-    function Probe() {
-      const r = useReveal(false);
-      seen = { opacity: r.opacity.value, scale: r.scale.value, ignite: r.ignite.value };
-      return null;
-    }
-    await render(<Probe />);
-    expect(seen).toEqual({ opacity: 0, scale: 0.6, ignite: 0 });
   });
 });

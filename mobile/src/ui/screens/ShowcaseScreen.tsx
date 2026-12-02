@@ -46,7 +46,7 @@ export function ShowcaseScreen({ controller, legends, prodigies, karma, onChoose
         {(player) => (
           <>
             <ScrollView contentContainerStyle={styles.grid}>
-              {showcaseOptions(player, legends, prodigies).map((o) => (
+              {showcaseOptions(player, legends, prodigies, karma).map((o) => (
                 <Pressable
                   key={`${o.kind}-${o.ref}`}
                   onPress={() => void choose(o)}
@@ -56,7 +56,7 @@ export function ShowcaseScreen({ controller, legends, prodigies, karma, onChoose
                   style={[styles.option, isShown(o, player.showcase) ? styles.chosen : null]}
                 >
                   <ScaledCard width={96}>
-                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} karma={karma} still />
+                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} still />
                   </ScaledCard>
                   <Text style={styles.title} numberOfLines={2}>
                     {o.title}

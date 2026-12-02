@@ -8,7 +8,6 @@ import type { NewCardController } from '../../controllers/useNewCard';
 import type { NewExtraController } from '../../controllers/useNewExtra';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
-import type { KarmaSide } from '../../domain/prodigyModels';
 import { revealShowcase } from '../../domain/newExtras';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
@@ -36,7 +35,6 @@ interface Props {
   newExtra?: NewExtraController; // Sprint 36: hazañas y eventos recién ganados
   onLegends?: () => void; // láminas de leyenda del jugador
   onProdigies?: () => void; // cartas Prodigio del jugador
-  karma?: KarmaSide; // color de la vitrina PRODIGY
 }
 
 export function PlayerCardScreen({
@@ -50,7 +48,6 @@ export function PlayerCardScreen({
   newExtra,
   onLegends,
   onProdigies,
-  karma,
 }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
@@ -67,11 +64,11 @@ export function PlayerCardScreen({
             {!newCard.reveal && newExtra?.reveal ? (
               <NewCardReveal tier={null} info={newExtra.reveal} owner="tuya" onDone={newExtra.handleDone}>
                 <ScaledCard width={210}>
-                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} karma={karma} />
+                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} />
                 </ScaledCard>
               </NewCardReveal>
             ) : null}
-            <PlayerCardFoil player={card} onLongPress={onChooseCard} karma={karma} />
+            <PlayerCardFoil player={card} onLongPress={onChooseCard} />
             <Text style={styles.hint}>
               Toca la carta para ver la ficha completa
               {onChooseCard ? '; mantenla presionada para elegir cuál mostrar' : ''}.
