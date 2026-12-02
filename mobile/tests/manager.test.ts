@@ -33,12 +33,14 @@ test('solo jugadores rasos se ponen en el mercado', () => {
   );
 });
 
+const Z = { assists: 0, saves: 0, penalties_saved: 0, goalkeeper: false };
+
 test('planilla: al menos un jugador, goles válidos y sin superar el marcador', () => {
   assert.deepEqual(lineupFromForm([1, 2], { 1: '2' }, 2), {
     ok: true,
     players: [
-      { user_id: 1, goals: 2, kinds: [] },
-      { user_id: 2, goals: 0, kinds: [] },
+      { user_id: 1, goals: 2, kinds: [], ...Z },
+      { user_id: 2, goals: 0, kinds: [], ...Z },
     ],
   });
   const withKind = lineupFromForm([1], { 1: '2' }, 2, { 1: ['CHILENA'] });

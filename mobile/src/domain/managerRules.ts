@@ -2,6 +2,8 @@
 
 import type { SquadMember, TransferStatus } from './managerModels';
 import type { GoalKind } from './goalKinds.ts';
+import type { StatsForm } from './matchStats.ts';
+import { NO_STATS, validateStats } from './matchStats.ts';
 
 export const TRANSFER_STATUS_LABEL: Record<TransferStatus, string> = {
   PENDING_OWNER: 'Espera al DT del equipo dueño',
@@ -50,6 +52,10 @@ export interface LineupPlayer {
   user_id: number;
   goals: number;
   kinds: GoalKind[]; // goles con tipo (Sprint 23)
+  assists: number;
+  saves: number;
+  penalties_saved: number;
+  goalkeeper: boolean;
 }
 
 export type LineupResult = { ok: true; players: LineupPlayer[] } | { ok: false; error: string };
@@ -60,6 +66,8 @@ export function lineupFromForm(
   goals: Record<number, string>,
   teamScore: number,
   kinds: Record<number, GoalKind[]> = {},
+  stats: Record<number, StatsForm> = {},
+  goalkeeper: number | null = null,
 ): LineupResult {
   if (played.length === 0) return { ok: false, error: 'Marca al menos un jugador que jugó el partido.' };
   const players: LineupPlayer[] = [];
@@ -70,10 +78,21 @@ export function lineupFromForm(
     const marked = kinds[id] ?? [];
     if (marked.length > Number(text))
       return { ok: false, error: 'Marcaste más goles con tipo que goles del jugador.' };
-    players.push({ user_id: id, goals: Number(text), kinds: marked });
+    players.push({ user_id: id, goals: Number(text), kinds: marked, ...NO_STATS, goalkeeper: false });
   }
   if (players.reduce((sum, p) => sum + p.goals, 0) > teamScore) {
     return { ok: false, error: `La suma de goles supera el marcador de tu equipo (${teamScore}).` };
   }
-  return { ok: true, players };
+  const keeper = goalkeeper !== null && played.includes(goalkeeper) ? goalkeeper : null;
+  const goalsById = Object.fromEntries(players.map((p) => [p.user_id, p.goals]));
+  const checked = validateStats(played, stats, goalsById, teamScore, keeper);
+  if (!checked.ok) return checked;
+  return {
+    ok: true,
+    players: players.map((p) => ({
+      ...p,
+      ...(checked.stats[p.user_id] ?? NO_STATS),
+      goalkeeper: p.user_id === keeper,
+    })),
+  };
 }

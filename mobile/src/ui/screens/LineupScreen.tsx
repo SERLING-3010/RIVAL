@@ -7,6 +7,7 @@ import type { SquadMember } from '../../domain/managerModels';
 import type { ViewState } from '../../domain/viewState';
 import { Card } from '../components/Card';
 import { ChoiceChips } from '../components/ChoiceChips';
+import { LineupStatsFields } from '../components/LineupStatsFields';
 import { GoalKindPicker } from '../components/GoalKindPicker';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Screen } from '../components/Screen';
@@ -38,6 +39,14 @@ export function LineupScreen({ controller, squad, teamScore, onRetry, onBack }: 
               choices={members.map((m) => ({ value: String(m.user_id), label: m.display_name }))}
               onToggle={(v) => controller.handleToggle(Number(v))}
             />
+            <ChoiceChips
+              label="Arquero"
+              selected={controller.goalkeeper === null ? [] : [String(controller.goalkeeper)]}
+              choices={members
+                .filter((m) => played.includes(m.user_id))
+                .map((m) => ({ value: String(m.user_id), label: m.display_name }))}
+              onToggle={(v) => controller.handleGoalkeeper(Number(v))}
+            />
             {members
               .filter((m) => played.includes(m.user_id))
               .map((m) => (
@@ -55,6 +64,12 @@ export function LineupScreen({ controller, squad, teamScore, onRetry, onBack }: 
                     marked={kinds[m.user_id] ?? []}
                     onAdd={(kind) => controller.handleAddKind(m.user_id, kind)}
                     onRemove={(i) => controller.handleRemoveKind(m.user_id, i)}
+                  />
+                  <LineupStatsFields
+                    name={m.display_name}
+                    form={controller.stats[m.user_id]}
+                    isGoalkeeper={controller.goalkeeper === m.user_id}
+                    onChange={(field, text) => controller.handleStat(m.user_id, field, text)}
                   />
                 </Card>
               ))}
