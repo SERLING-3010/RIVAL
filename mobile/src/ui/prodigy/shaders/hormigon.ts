@@ -1,116 +1,128 @@
-// Poder «Hormigón»: erupción de concreto. Ciclo de 4 s que comparten fondo y partículas.
-// Fondo: pared de concreto rugoso (fbm 1, poros); al empezar el ciclo, cinco losas brotan desde
-// abajo con rebote, la imagen tiembla por el impacto, una telaraña de grietas brillantes se
-// extiende desde el punto de impacto y una nube de polvo (fbm 2) se levanta y se asienta.
-// Al final del ciclo las losas se hunden y las grietas se apagan.
-// Partículas: trozos pesados y angulosos lanzados hacia arriba que giran y caen con gravedad.
+// Poder «Hormigón»: campo de columnas hexagonales de piedra (tipo basalto) visto desde arriba en
+// falso 3D. Cada columna sube y baja con su fase (ola) y algunas golpean hacia arriba.
+// Fondo: para cada píxel solo se miran 3 celdas en vertical (la propia y las de abajo, cuyas
+// paredes pueden taparlo); gana la de más abajo en pantalla (está delante). La cara superior se
+// desplaza hacia arriba según la altura y deja ver las paredes laterales, más oscuras hacia la base
+// (oclusión). Cara superior con textura de concreto (fbm 1), bisel iluminado desde arriba a la
+// izquierda (la luz sigue la inclinación) y juntas oscuras; si la piedra es oscura (Villano), las
+// juntas brillan en rojo. Nubes de polvo (fbm 2) al golpear, mirando la celda y sus 6 vecinas.
+// Partículas: esquirlas que saltan del golpe y caen con gravedad, y bocanadas de polvo.
 import { BG_UNIFORMS, COMMON, FINISH, FX_UNIFORMS } from './common';
+import { HEX_FIELD } from './hexfield';
 
 export const HORMIGON_BG = `${BG_UNIFORMS}
 ${COMMON}
 ${FINISH}
-float crack(float d) {
-  return (1.0 - smoothstep(0.0, 0.0028, d)) + exp(-d * 90.0) * 0.5;
-}
-
+${HEX_FIELD}
 half4 main(float2 xy) {
-  float ct = fract(time / 4.0) * 4.0;
-  float2 jolt = float2(hash(float2(floor(time * 40.0), 1.0)), hash(float2(floor(time * 40.0), 2.0))) - 0.5;
-  float2 p = (xy - 0.5 * resolution) / resolution.y + tilt * 0.05 + jolt * 0.024 * exp(-ct * 6.0);
+  float2 p = (xy - 0.5 * resolution) / resolution.y + tilt * 0.05;
   float3 deep = float3(c0.rgb);
   float3 glow = float3(c1.rgb);
-  float3 concrete = float3(c2.rgb);
+  float3 stone = float3(c2.rgb);
+  float lum = dot(stone, float3(0.3, 0.59, 0.11));
+  float seamK = clamp((1.0 - lum) * (1.0 - lum) * 2.0, 0.12, 1.0);
+  float warm = clamp(lum * 1.4, 0.0, 1.0);
+  float2 L = normalize(float2(-0.6 + tilt.x * 1.5, -0.8 + tilt.y * 1.5));
+  float2 g = p / HEX_S;
 
-  float tex = fbm(p * 7.0);
-  float pores = smoothstep(0.78, 0.84, noise(p * 60.0));
-  float3 col = mix(deep, concrete * 0.45, tex) * (1.0 - 0.35 * pores);
-
-  // Telaraña de grietas: radios ondulados y anillos poligonales rotos, crecen tras el impacto.
-  float2 cp = p - float2(0.0, 0.02);
-  float r = length(cp);
-  float n = 11.0;
-  float aw = atan(cp.y, cp.x) + 0.25 * (noise(float2(r * 9.0, 1.0)) - 0.5);
-  float u = fract(aw / TAU * n) - 0.5;
-  float radial = abs(u) * TAU / n * r;
-  float sectorId = floor(aw / TAU * n);
-  float rr = r * cos(u * TAU / n);
-  float ringId = floor(rr / 0.075 + 0.5);
-  float ringD = abs(rr - ringId * 0.075);
-  float keep = step(0.35, hash(float2(sectorId, ringId))) * step(0.5, ringId);
-  float sink = smoothstep(3.3, 4.0, ct);
-  float reach = 0.5 * smoothstep(0.0, 0.45, ct) * (1.0 - sink);
-  float mask = 1.0 - smoothstep(reach - 0.05, reach, r);
-  float cracks = (crack(radial) + crack(ringD) * keep) * mask;
-  float burn = 0.55 + 1.4 * exp(-ct * 2.0);
-  col += glow * cracks * burn + glow * exp(-min(radial, ringD + (1.0 - keep)) * 50.0) * 0.25 * mask * burn;
-  col += mix(glow, float3(1.0), 0.5) * exp(-ct * 10.0) * exp(-r * 4.0) * 0.9;
-
-  // Losas que brotan desde abajo con rebote; se guarda la de delante para texturizarla una vez.
-  float slab = 0.0;
-  float rise = 0.0;
-  float shade = 0.0;
-  float lit = 0.0;
-  for (int i = 0; i < 5; i++) {
-    float fi = float(i);
-    float hx = hash(float2(fi, 3.0));
-    float x0 = -0.3 + fi * 0.15 + (hx - 0.5) * 0.04;
-    float wdt = 0.045 + 0.025 * hx;
-    float tt = clamp((ct - 0.06 * fi * hx) / 0.35, 0.0, 1.0) - 1.0;
-    float ease = 1.0 + 2.70158 * tt * tt * tt + 1.70158 * tt * tt;
-    float hgt = (0.1 + 0.2 * hash(float2(fi, 8.0))) * ease * (1.0 - sink);
-    float lean = (hash(float2(fi, 5.0)) - 0.5) * 0.6;
-    float top = 0.5 - hgt + lean * (p.x - x0);
-    float inX = 1.0 - smoothstep(wdt - 0.003, wdt, abs(p.x - x0));
-    float m = inX * smoothstep(top - 0.002, top + 0.002, p.y);
-    float face = 0.75 + 0.25 * clamp((x0 - p.x) / wdt, -1.0, 1.0) - (p.y - top) * 0.9;
-    slab = max(slab, m);
-    shade = mix(shade, face, m);
-    rise = mix(rise, hgt, step(0.5, m));
-    lit = max(lit, exp(-abs(p.y - top) * 260.0) * inX * step(0.01, hgt));
+  float best = -10000.0;
+  float2 id = float2(0.0);
+  float kind = 0.0;
+  float2 local = float2(0.0);
+  float hgt = 0.0;
+  float wallT = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float2 c = hexCenter(g + float2(0.0, float(k) * 0.43));
+    float h = columnHeight(c);
+    float x = g.x - c.x;
+    float hh = hexHalf(x);
+    float yTop = g.y + h - c.y;
+    float isTop = step(abs(yTop), hh);
+    float isWall = step(hh, yTop) * step(g.y - c.y, hh) * step(0.0, hh);
+    if (max(isTop, isWall) > 0.5 && c.y > best) {
+      best = c.y;
+      id = c;
+      kind = isTop > 0.5 ? 2.0 : 1.0;
+      local = float2(x, yTop);
+      hgt = h;
+      wallT = (yTop - hh) / max(h, 0.001);
+    }
   }
-  float slabTex = 0.6 + 0.4 * noise((p + float2(0.0, rise)) * 34.0);
-  float3 slabCol = concrete * slabTex * clamp(shade, 0.2, 1.1) * 0.85;
-  col = mix(col, slabCol, slab) + mix(concrete, float3(1.0), 0.3) * lit * 0.55;
 
-  // Polvo: nube que se levanta abajo tras el impacto y se va asentando.
-  float dust = fbm(p * 2.5 + float2(time * 0.08, -time * 0.15));
-  float low = smoothstep(0.0, 0.45, p.y);
-  float amount = low * (0.3 + 0.9 * exp(-ct * 1.2)) * smoothstep(0.35, 0.75, dust);
-  col = mix(col, concrete * 0.65 + glow * 0.06, amount * 0.6);
+  float tex = fbm(local * 2.5 + id * 3.7);
+  float pulse = 0.6 + 0.4 * sin(time * 2.0 + g.x * 0.7 + g.y * 0.5);
+  float3 col = deep * 0.25 + glow * seamK * 0.9 * pulse;
+  if (kind > 1.5) {
+    float edgeD = min(hexHalf(local.x) - abs(local.y), (HEX_K * 0.5 - abs(local.x)) * 0.866);
+    float rim = 1.0 - smoothstep(0.0, 0.09, edgeD);
+    float bevel = rim * dot(normalize(local + 0.0001), L);
+    float bright = 0.6 + 0.35 * tex + 0.3 * hgt + 0.35 * bevel;
+    col = stone * bright * mix(float3(1.0), glow, 0.35 * warm);
+    col += glow * seamK * 0.3 * (1.0 - smoothstep(0.0, 0.04, edgeD));
+  } else if (kind > 0.5) {
+    float side = local.x < 0.0 ? -1.0 : 1.0;
+    float shade = 0.26 + 0.3 * max(dot(float2(0.87 * side, 0.5), L), 0.0);
+    float streak = 0.85 + 0.15 * noise(float2(local.x * 14.0, id.x * 3.0 + id.y));
+    col = stone * shade * streak * (1.0 - 0.6 * wallT);
+    col += stone * 0.25 * exp(-abs(local.x) * 40.0) * (1.0 - wallT);
+    col += glow * seamK * 0.6 * smoothstep(0.7, 1.0, wallT) * pulse;
+  }
+
+  // Polvo de los golpes: la celda propia y sus seis vecinas (puntos exactos de la red).
+  float2 home = hexCenter(g);
+  float puff = 0.0;
+  for (int k = 0; k < 7; k++) {
+    float2 c = hexSnap(home + hexNeighbor(k));
+    float t = sinceSlam(c);
+    float amt = slammer(c) * step(0.0, t) * exp(-t * 2.2);
+    float rad = min(0.55 + t * 1.3, 1.0);
+    puff += amt * smoothstep(rad, rad * 0.35, length((g - c) * float2(1.0, 1.4)));
+  }
+  float dust = fbm(g * 0.5 + float2(time * 0.3, -time * 0.4));
+  col = mix(col, mix(stone, float3(0.85), 0.35) * 0.8, clamp(puff * (0.4 + 0.8 * dust), 0.0, 0.75));
   return finish(col, deep, p);
 }
 `;
 
 export const HORMIGON_FX = `${FX_UNIFORMS}
 ${COMMON}
+${HEX_FIELD}
 half4 main(float2 xy) {
-  float2 p = xy + tilt * 18.0;
-  float ct = fract(time / 4.0) * 4.0;
-  float body = 0.0;
-  float rim = 0.0;
-  for (int i = 0; i < 20; i++) {
-    float fi = float(i);
-    float h1 = hash(float2(fi, 1.3));
-    float h2 = hash(float2(fi, 7.1));
-    float h3 = hash(float2(fi, 4.7));
-    float t = ct - 0.05 - 0.15 * h3;
-    float2 start = float2(resolution.x * (0.1 + 0.8 * h1), resolution.y + 8.0);
-    float2 vel = float2((h2 - 0.5) * 170.0, -(330.0 + 230.0 * h3));
-    float2 pos = start + vel * t + float2(0.0, 260.0 * t * t);
-    float2 d = p - pos;
-    float ang = t * (4.0 + 8.0 * h2) * (h1 < 0.5 ? -1.0 : 1.0) + h3 * 6.0;
-    float cs = cos(ang);
-    float sn = sin(ang);
-    float2 rd = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
-    float sz = 2.5 + 5.5 * h2 * h2;
-    float box = max(abs(rd.x), abs(rd.y) * 1.35) + 0.25 * abs(rd.x + rd.y);
-    float live = step(0.0, t);
-    float solid = (1.0 - smoothstep(sz - 1.0, sz, box)) * live;
-    body += solid * (0.6 + 0.4 * clamp(-(rd.x + rd.y) / sz, -1.0, 1.0));
-    rim += exp(-abs(box - sz) * 0.9) * live * exp(-t * 1.5);
+  float2 g = ((xy - 0.5 * resolution) / resolution.y + tilt * 0.08) / HEX_S;
+  float chips = 0.0;
+  float dust = 0.0;
+  // Las esquirlas suben: vienen de la celda propia, de sus vecinas laterales y de las de abajo.
+  float2 home = hexCenter(g);
+  for (int k = 0; k < 6; k++) {
+    float2 c = hexSnap(home + (k == 0 ? float2(0.0) : k == 1 ? float2(1.0, 0.0) : k == 2 ? float2(-1.0, 0.0)
+      : k == 3 ? float2(0.5, 0.8660254) : k == 4 ? float2(-0.5, 0.8660254) : float2(0.0, 1.7320508)));
+    float t = sinceSlam(c);
+    float on = slammer(c) * step(0.0, t) * (1.0 - smoothstep(0.9, 1.2, t));
+    float2 top = c - float2(0.0, columnHeight(c));
+    for (int j = 0; j < 5; j++) {
+      float fj = float(j);
+      float h1 = hash(c + fj * 1.37);
+      float h2 = hash(c * 1.7 + fj * 2.11);
+      float2 vel = float2((h1 - 0.5) * 0.7, -(1.6 + 1.6 * h2));
+      float2 d = g - (top + vel * t + float2(0.0, 2.25 * t * t));
+      float ang = t * (6.0 + 8.0 * h1);
+      float cs = cos(ang);
+      float sn = sin(ang);
+      float2 rd = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+      float sz = 0.06 + 0.07 * h2;
+      float box = max(abs(rd.x), abs(rd.y) * 1.3) + 0.25 * abs(rd.x + rd.y);
+      float lit = 0.6 + 0.4 * clamp(-(rd.x + rd.y) / sz, -1.0, 1.0);
+      chips += (1.0 - smoothstep(sz * 0.8, sz, box)) * lit * on;
+    }
+    for (int j = 0; j < 2; j++) {
+      float h1 = hash(c + float(j) * 4.3 + 0.7);
+      float2 d = g - (top + float2((h1 - 0.5) * (0.4 + t * 0.9), -0.25 * t - 0.05));
+      float rad = 0.08 + 0.18 * t;
+      dust += exp(-dot(d, d) / (rad * rad)) * exp(-t * 2.2) * 0.5 * on;
+    }
   }
-  float3 chunk = mix(float3(c2.rgb), float3(0.78, 0.75, 0.7), 0.45);
-  float3 col = (chunk * min(body, 1.0) + float3(c1.rgb) * rim * 0.6) * ignite;
+  float3 chip = mix(float3(c2.rgb), float3(0.78, 0.75, 0.7), 0.45);
+  float3 col = (chip * min(chips, 1.0) + mix(float3(c2.rgb), float3(0.9), 0.4) * min(dust, 1.0) * 0.45) * ignite;
   return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
 }
 `;

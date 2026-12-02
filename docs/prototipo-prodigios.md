@@ -34,9 +34,9 @@ cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
 | Voltaje (95) `storm.ts`, `sparks.ts` | Tormenta con fbm deformado, venas eléctricas, núcleo que late, 6 rayos ramificados y destello doble cada 2,8 s. | Chispas que suben en dos rejillas, con vaivén y caída leve. |
 | Escarcha (95) `escarcha.ts` | Neblina de ventisca en diagonal; escarcha que trepa desde los bordes como en vidrio helado (helechos de ruido estriado y un filo brillante). Copo central de 6 brazos con ramas a 60° y placa hexagonal: crece, refracta (facetas que cambian con la inclinación, arcoíris), destella en las puntas y renace cada 8 s. | Nieve empujada por el viento en diagonal, con ráfagas, en tres profundidades; algunos copos titilan. |
 | Brasa (96) `brasa.ts` | Costra de roca oscura con venas de lava (fbm de dominio deformado) que laten y fluyen; el aire tiembla por el calor; cada 3,2 s una onda expansiva sale del núcleo, deforma el espacio y enciende las venas. | Chispas que estallan hacia afuera desde el núcleo (estelas cortas con gravedad leve) y brasas que suben ondulando y parpadean. |
-| Ceniza (96) `ceniza.ts` | Humo que sube enroscándose, con volumen (segunda muestra hacia la luz); resplandor de brasa bajo el humo, motas incandescentes y bordes de la carta que se queman y se rehacen con un filo encendido. Villano: humo negro; las brasas rojas y el núcleo llevan la luz. | Copos de ceniza que suben girando en remolinos; algunos arden y se consumen. |
+| Ceniza (96) `ceniza.ts` | La carta arde como papel en ciclos de 6,5 s: un frente de borde orgánico (fbm) avanza desde los bordes y desde abajo, y se abren focos sueltos por dentro (fbm). En el frente, un filo fino incandescente (color de núcleo → brasa); detrás, papel carbonizado con textura de ceniza y brasas que laten; más adentro, agujeros que dejan ver un fondo más oscuro. Delante del frente el papel se tuesta. Luego el frente retrocede y la carta se restaura. Respaldo oscuro suave detrás de los datos. Héroe: brillo naranja y dorado con ceniza clara; Villano: carbón negro con filo y brasas rojas. | Copos de ceniza que se desprenden de la zona quemada (se evalúa el mismo frente, sin fbm) y suben girando; los que nacen junto al frente arden y se consumen. |
 | Neón (97) `neon.ts` | Pared oscura con neblina y líneas de barrido; sello de tubos nítidos (anillo, triángulo, rombo y tubos laterales) con zumbido y apagones breves; estelas que recorren el anillo en sentidos opuestos y suben por los laterales; franja cromática que se abre con la inclinación. | Estelas cortas y muy rápidas que cruzan en horizontal por carriles, hacia ambos lados. |
-| Hormigón (97) `hormigon.ts` | Concreto rugoso con poros; cada 4 s cinco losas brotan desde abajo con rebote, la imagen tiembla, se abre una telaraña de grietas brillantes desde el impacto y se levanta polvo que se asienta; al final las losas se hunden. | Trozos pesados y angulosos lanzados hacia arriba en el impacto, que giran y caen con gravedad (mismo ciclo de 4 s). |
+| Hormigón (97) `hormigon.ts`, `hexfield.ts` | Campo de columnas hexagonales de piedra (tipo basalto) en falso 3D visto desde arriba: cada columna sube y baja como una ola con su fase, y ~28 % golpean hacia arriba cada 3 s. La cara superior se desplaza hacia arriba según la altura y deja ver las paredes laterales, más oscuras hacia la base (oclusión); cara superior con textura de concreto (fbm) y bisel iluminado desde arriba a la izquierda, con la luz siguiendo la inclinación. Por píxel solo se miran 3 celdas en vertical (y 7 para el polvo), sin recorrer la rejilla. Bocanadas de polvo (fbm) al golpear. Héroe: arenisca y concreto cálido con luz dorada; Villano: pizarra oscura con juntas rojas encendidas (las juntas brillan más cuanto más oscura es la piedra). | Esquirlas angulosas que saltan de cada golpe, giran y caen con gravedad, y pequeñas bocanadas de polvo (6 celdas candidatas por píxel). |
 
 ## Capas comunes (un solo `<Canvas>` de Skia, 280×400 escalado, recortado con la silueta)
 
@@ -58,12 +58,14 @@ gira de 90° a 0° con resorte y crece de 0,6 a 1 → las capas se encienden (`i
 ## Qué mirar en el teléfono
 
 - Fluidez: que no baje de 60 fps en ningún poder, sobre todo Neón (evalúa el sello 3 veces por la
-  franja cromática) y Hormigón (20 trozos por píxel en las partículas).
+  franja cromática) y Hormigón (6 celdas × 7 elementos por píxel en las partículas).
 - Que cada poder se distinga a primera vista y por el movimiento de sus partículas.
 - Legibilidad del texto en cada karma, en especial Escarcha Héroe (fondo claro en el copo),
-  Hormigón Héroe (losas claras) y Ceniza Villano (humo negro).
+  Hormigón Héroe (columnas claras) y Ceniza en el momento de más quemado (el texto queda sobre carbón y agujeros).
 - Escarcha: que el copo se vea facetado y nítido y que la escarcha parezca vidrio helado.
-- Brasa: que la onda expansiva se note sin marear; Hormigón: que el temblor del impacto no moleste.
+- Brasa: que la onda expansiva se note sin marear.
+- Ceniza: que parezca papel quemándose (filo fino, carbón, agujeros) y que la restauración sea suave.
+- Hormigón: que las columnas se lean en 3D (caras y paredes) y que la luz siga la inclinación.
 - Temperatura del teléfono tras un par de minutos con la pantalla abierta.
 
 ## Límites conocidos
@@ -73,6 +75,8 @@ gira de 90° a 0° con resorte y crece de 0,6 a 1 → las capas se encienden (`i
 - [SUPUESTO] El signo de los ejes de gravedad puede diferir entre iOS y Android.
 - Cambiar de poder recompila sus dos sombreadores (un instante la primera vez).
 - Datos y estadísticas inventados; Hormigón usa estadísticas de portero.
+- Ceniza y Hormigón se rehicieron tras la revisión en el iPhone. Se revisaron con fotogramas fijos renderizados en CanvasKit (jest), no en un dispositivo. [SIMULACIÓN]
+- Hormigón: si dos paredes coinciden en un rincón entre muestras, puede faltar una astilla de pared; las esquirlas que salen de su columna pueden quedar recortadas en el borde de la celda.
 - Es un spike: si se aprueba, hay que integrarlo con datos reales, pruebas de capas y revisión de
   rendimiento antes de usarlo en producción.
 
