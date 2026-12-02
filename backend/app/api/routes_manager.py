@@ -7,9 +7,11 @@ from fastapi import APIRouter, Query
 
 from app.api.dependencies import CtxDep, UserDep
 from app.api.schemas_cards import ShowcaseBody, ShowcaseOut, event_out, showcase_out
+from app.api.schemas_lineup import LineupBody
 from app.api.schemas_manager import (
-    LineupBody, ListingBody, MarketItemOut, PlayerCardOut, TeamManagerOut, TransferOfferBody, TransferOfferOut,
+    ListingBody, MarketItemOut, PlayerCardOut, TeamManagerOut, TransferOfferBody, TransferOfferOut,
 )
+from app.domain.match_stats import PlayerStats
 from app.persistence.models_identity import UserAccount
 from app.services import (event_card_service, lineup_service, manager_queries, showcase_service,
                           transfer_listing_service, transfer_service)
@@ -93,5 +95,7 @@ def decide(
 @router.post("/contracts/{contract_id}/lineup")
 def record_lineup(contract_id: int, body: LineupBody, ctx: CtxDep, user: UserDep) -> dict[str, object]:
     lineup_service.record(ctx, user, contract_id, [(p.user_id, p.goals) for p in body.players],
-                          {p.user_id: p.kinds for p in body.players if p.kinds})
+                          {p.user_id: p.kinds for p in body.players if p.kinds},
+                          {p.user_id: PlayerStats(p.assists, p.saves, p.penalties_saved, p.goalkeeper)
+                           for p in body.players if p.assists or p.saves or p.penalties_saved or p.goalkeeper})
     return {"contract_id": contract_id, "players": len(body.players)}

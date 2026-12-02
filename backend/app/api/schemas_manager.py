@@ -19,16 +19,6 @@ class TransferOfferBody(StrictModel):
     amount: int = Field(ge=1, le=1_000_000)
 
 
-class LineupEntry(StrictModel):
-    user_id: int
-    goals: int = Field(ge=0, le=999)
-    kinds: list[str] = Field(default_factory=list, max_length=999)  # tipos de gol (Sprint 23)
-
-
-class LineupBody(StrictModel):
-    players: list[LineupEntry] = Field(min_length=1, max_length=40)
-
-
 class FeatGoalOut(BaseModel):
     label: str
     current: int
