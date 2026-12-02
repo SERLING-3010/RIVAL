@@ -8,12 +8,12 @@ import { TierEmblem } from './TierEmblem';
 import { shade, TierFoil } from './TierFoil';
 
 /** La carta grande de la ficha; la plantilla la dibuja igual, a escala (ScaledCard). */
-export function CardFront({ face }: { face: CardFaceData }) {
+export function CardFront({ face, gpu = false }: { face: CardFaceData; gpu?: boolean }) {
   const look = TIERS[face.tier];
   const ink = { color: look.ink };
   const glow = look.emblem === 'neon' ? styles.neonText : null;
   return (
-    <TierFoil tier={face.tier} radius={22}>
+    <TierFoil tier={face.tier} radius={22} gpu={gpu}>
       <View style={styles.left}>
         <Text style={[styles.media, ink, glow]} numberOfLines={1}>
           {face.media}

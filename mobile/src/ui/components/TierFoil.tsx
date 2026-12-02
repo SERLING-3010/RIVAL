@@ -10,6 +10,8 @@ import { StyleSheet, View } from 'react-native';
 
 import type { CardTier } from '../../domain/cardTiers';
 import { TIER_FX } from '../../domain/tierFx';
+import { TierCanvas } from '../tier/TierCanvas';
+import { TIER_SHADERS } from '../tier/tierShaders';
 import { TierBgLayer } from './TierBg';
 import { TierEffects } from './TierEffects';
 
@@ -31,17 +33,25 @@ interface Props {
   shape?: 'card' | 'box'; // `box`: el cuadro de la media del equipo y sus diseños
   style?: StyleProp<ViewStyle>; // del contenido (relleno, alineación…)
   children?: ReactNode;
+  gpu?: boolean; // fondo animado en la GPU, si el nivel ya tiene sombreador (prueba)
 }
 
-export function TierFoil({ tier, radius = 0, frameWidth = 3, shape = 'card', style, children }: Props) {
+export function TierFoil({ tier, radius = 0, frameWidth = 3, shape = 'card', style, children, gpu = false }: Props) {
   const fx = TIER_FX[tier];
+  const shader = gpu && shape === 'card' ? TIER_SHADERS[tier] : undefined;
   const points = shape === 'card' ? CARD_SHAPE : BOX;
   return (
     <View style={[styles.face, shape === 'box' ? { borderRadius: radius, overflow: 'hidden' } : null]}>
-      <TierBgLayer shape={points} bg={fx.bg} frame={fx.frame} frameWidth={frameWidth} />
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <TierEffects fx={fx} shape={points} />
-      </View>
+      {shader ? (
+        <TierCanvas shader={shader} />
+      ) : (
+        <>
+          <TierBgLayer shape={points} bg={fx.bg} frame={fx.frame} frameWidth={frameWidth} />
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <TierEffects fx={fx} shape={points} />
+          </View>
+        </>
+      )}
       <View style={[StyleSheet.absoluteFill, style]}>{children}</View>
     </View>
   );

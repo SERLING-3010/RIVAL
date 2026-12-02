@@ -18,6 +18,7 @@ type Props = {
   height: number;
   colors: readonly string[];
   still?: boolean; // fotograma fijo: para listas, sin reloj
+  shape?: (width: number, height: number) => string; // otra silueta (cartas de nivel); por omisión la de leyenda
 };
 
 type Uniforms = ColorUniforms & { time: number; resolution: number[] };
@@ -34,11 +35,11 @@ function useSetup({ sksl, colors }: Props): Setup {
   return { effect, palette };
 }
 
-function Painted({ width, height, colors, effect, uniforms }: Props & {
+function Painted({ width, height, colors, effect, uniforms, shape = cardPath }: Props & {
   effect: SkRuntimeEffect | null;
   uniforms: SharedValue<Uniforms>;
 }) {
-  const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(width, height)), [width, height]);
+  const clip = useMemo(() => Skia.Path.MakeFromSVGString(shape(width, height)), [shape, width, height]);
   const size = { width, height };
   if (effect === null) {
     // Sombreador inválido: relleno liso con el primer color, sin romper la pantalla.
