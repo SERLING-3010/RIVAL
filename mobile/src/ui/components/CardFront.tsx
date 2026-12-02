@@ -8,7 +8,7 @@ import { TierEmblem } from './TierEmblem';
 import { shade, TierFoil } from './TierFoil';
 
 /** La carta grande de la ficha; la plantilla la dibuja igual, a escala (ScaledCard). */
-export function CardFront({ face, gpu = false }: { face: CardFaceData; gpu?: boolean }) {
+export function CardFront({ face, gpu }: { face: CardFaceData; gpu?: 'live' | 'still' }) {
   const look = TIERS[face.tier];
   const ink = { color: look.ink };
   const glow = look.emblem === 'neon' ? styles.neonText : null;

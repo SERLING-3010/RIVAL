@@ -84,10 +84,11 @@ export function ShowcaseFront({
       </Fit>
     );
   }
+  const gpu = still ? 'still' : 'live';
   if (showcase?.kind === 'TIER' && showcase.ref in TIERS) {
-    return <CardFront face={{ ...face, tier: showcase.ref as CardTier }} />;
+    return <CardFront face={{ ...face, tier: showcase.ref as CardTier }} gpu={gpu} />;
   }
-  return <CardFront face={face} />;
+  return <CardFront face={face} gpu={gpu} />;
 }
 
 const styles = StyleSheet.create({

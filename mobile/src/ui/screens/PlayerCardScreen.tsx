@@ -58,7 +58,7 @@ export function PlayerCardScreen({
             {newCard.reveal ? (
               <NewCardReveal tier={newCard.reveal} owner="tuya" onDone={newCard.handleDone}>
                 <ScaledCard width={210}>
-                  <CardFront face={{ ...faceFromPlayer(card), tier: newCard.reveal }} />
+                  <CardFront face={{ ...faceFromPlayer(card), tier: newCard.reveal }} gpu="live" />
                 </ScaledCard>
               </NewCardReveal>
             ) : null}

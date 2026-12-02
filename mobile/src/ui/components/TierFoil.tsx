@@ -33,17 +33,17 @@ interface Props {
   shape?: 'card' | 'box'; // `box`: el cuadro de la media del equipo y sus diseños
   style?: StyleProp<ViewStyle>; // del contenido (relleno, alineación…)
   children?: ReactNode;
-  gpu?: boolean; // fondo animado en la GPU, si el nivel ya tiene sombreador (prueba)
+  gpu?: 'live' | 'still'; // fondo en la GPU si el nivel ya tiene sombreador: quieto salvo la carta grande
 }
 
-export function TierFoil({ tier, radius = 0, frameWidth = 3, shape = 'card', style, children, gpu = false }: Props) {
+export function TierFoil({ tier, radius = 0, frameWidth = 3, shape = 'card', style, children, gpu = 'still' }: Props) {
   const fx = TIER_FX[tier];
-  const shader = gpu && shape === 'card' ? TIER_SHADERS[tier] : undefined;
+  const shader = shape === 'card' ? TIER_SHADERS[tier] : undefined;
   const points = shape === 'card' ? CARD_SHAPE : BOX;
   return (
     <View style={[styles.face, shape === 'box' ? { borderRadius: radius, overflow: 'hidden' } : null]}>
       {shader ? (
-        <TierCanvas shader={shader} />
+        <TierCanvas shader={shader} still={gpu === 'still'} />
       ) : (
         <>
           <TierBgLayer shape={points} bg={fx.bg} frame={fx.frame} frameWidth={frameWidth} />

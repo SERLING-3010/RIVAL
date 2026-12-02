@@ -19,7 +19,7 @@ export function TeamNewCard({ tier, teamName, crest, media }: Props) {
   const ink = { color: TIERS[tier].ink };
   return (
     <View style={styles.size}>
-      <TierFoil tier={tier} radius={22} style={styles.face}>
+      <TierFoil tier={tier} radius={22} style={styles.face} gpu="live">
         <TeamCrest crest={parseCrest(crest)} teamName={teamName} size={72} />
         <Text style={[styles.name, ink]} numberOfLines={1}>
           {teamName.toUpperCase()}
