@@ -53,6 +53,8 @@ function Painted({ width, height, colors, effect, uniforms }: Props & {
   return (
     <Canvas style={size} accessibilityLabel="Lámina animada">
       <Group clip={clip ?? undefined}>
+        {/* Fondo oscuro dentro de la silueta: Fantasma es casi transparente y no debe desaparecer. */}
+        <Fill color={colors[0] ?? FALLBACK_COLOR} />
         <Fill>
           <Shader source={effect} uniforms={uniforms} />
         </Fill>

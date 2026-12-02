@@ -1,8 +1,8 @@
-// Lámina de leyenda lista para vitrina: sobre fondo oscuro (el «halo» de la lámina) para que Fantasma,
-// de sombreador casi transparente, nunca desaparezca. En Bajo Cero (HIELO) el contenedor tirita al final
-// de cada ciclo de 6 s; con «reducir movimiento» no se anima nada.
+// Lámina de leyenda lista para vitrina, con la silueta del lienzo (sin caja alrededor). El fondo oscuro
+// va dentro de la silueta (LegendCanvas). En Bajo Cero (HIELO) el contenedor tirita al final de cada
+// ciclo de 6 s; con «reducir movimiento» no se anima nada.
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import {
   cancelAnimation,
   createAnimatedComponent,
@@ -17,7 +17,6 @@ import {
 import type { CardFaceData } from '../../domain/cardModels';
 import { legendAttributes } from '../../domain/legendFace';
 import type { LegendCode } from '../../domain/legendModels';
-import { LEGEND_LOOK } from '../../domain/legendModels';
 import { LegendCard } from './LegendCard';
 
 const AnimatedView = createAnimatedComponent(View);
@@ -49,7 +48,7 @@ export function LegendShowcase({ code, face, width = 280, still = false }: Props
   }));
 
   return (
-    <View style={[styles.back, { backgroundColor: LEGEND_LOOK[code].halo, width }]}>
+    <View style={{ width }}>
       <AnimatedView style={style}>
         <LegendCard
           code={code}
@@ -64,5 +63,3 @@ export function LegendShowcase({ code, face, width = 280, still = false }: Props
     </View>
   );
 }
-
-const styles = StyleSheet.create({ back: { borderRadius: 14, overflow: 'hidden' } });

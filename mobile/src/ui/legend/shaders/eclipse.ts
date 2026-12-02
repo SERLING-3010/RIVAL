@@ -1,5 +1,6 @@
-// Eclipse: una luna cruza el sol cada 8 s; al taparlo el cielo se oscurece y aparece un anillo
-// de corona cuya fuerza depende de la distancia entre los centros, con rayos que giran (30 s).
+// Eclipse «de visitante»: un eclipse total en ciclo de 9 s. La luna llega despacio, tapa el sol y el
+// cielo se apaga hasta mostrar estrellas; en la totalidad la corona lanza serpentinas largas y en el
+// borde laten protuberancias rojas. Al salir, un destello de «anillo de diamante» con rayos en cruz.
 import { shader } from './noise';
 
 export const COLORS = ['#0A0A18', '#FFC24A', '#FFE7A0'] as const; // cielo, sol, corona
@@ -7,35 +8,57 @@ export const COLORS = ['#0A0A18', '#FFC24A', '#FFE7A0'] as const; // cielo, sol,
 export const SKSL = shader(`
 half4 main(float2 xy) {
   float2 uv = xy / resolution;
-  float3 sky = float3(c0.rgb);
-  float3 sun = float3(c1.rgb);
-  float3 corona = float3(c2.rgb);
+  float R = resolution.x * 0.2;
+  float2 sc = resolution * float2(0.5, 0.38);
 
-  float radius = resolution.x * 0.2;
-  float2 sunC = resolution * float2(0.5, 0.4);
-  float cycle = fract(time / 8.0);
-  float2 moonC = sunC + float2((cycle * 2.0 - 1.0) * resolution.x * 0.62, 0.0);
+  // Recorrido de la luna: lento cerca del centro (desfasado para que el cuadro quieto sea la totalidad).
+  float s = fract((time + 1.5) / 9.0) * 2.0 - 1.0;
+  float travel = sign(s) * pow(abs(s), 1.7);
+  float2 mc = sc + float2(travel * R * 2.4, travel * R * 0.3);
+  float sep = length(mc - sc) / R;
+  float total = 1.0 - smoothstep(0.03, 0.22, sep);
+  float dark = smoothstep(0.35, 1.0, 1.0 - clamp(sep / 2.0, 0.0, 1.0));
 
-  // Cobertura: 1 con los discos alineados, 0 cuando ya no se tocan.
-  float cover = 1.0 - clamp(abs(moonC.x - sunC.x) / (2.0 * radius), 0.0, 1.0);
-  float dark = 0.55 * smoothstep(0.5, 1.0, cover);
+  // Cielo que se apaga y estrellas que aparecen.
+  float3 col = mix(float3(c0.rgb) * 1.5 + float3(c1.rgb) * 0.22 * (1.0 - uv.y), float3(c0.rgb) * 0.3, dark);
+  float2 g = xy * 0.11;
+  float2 gi = floor(g);
+  float r = hash(gi);
+  float2 sp = float2(hash(gi + 1.3), hash(gi + 7.1)) * 0.8 + 0.1;
+  float star = step(0.93, r) * (1.0 - smoothstep(0.0, 0.08, length(fract(g) - sp)));
+  col += float3(0.9, 0.92, 1.0) * star * dark * (0.6 + 0.4 * sin(time * 4.0 + r * 50.0));
 
-  float2 d = xy - sunC;
+  // Sol: resplandor y disco.
+  float2 d = xy - sc;
   float ds = length(d);
-  float3 col = mix(sky, sun * 0.18, uv.y * 0.7);
-  col += sun * exp(-max(ds - radius, 0.0) / (radius * 0.35)) * 0.45;
-  float disc = (1.0 - smoothstep(radius - 1.5, radius, ds));
-  col = mix(col, mix(float3(1.0, 0.97, 0.85), sun, ds / radius), disc);
+  col += float3(c1.rgb) * exp(-max(ds - R, 0.0) / (R * 0.5)) * 0.6 * (1.0 - 0.9 * total);
+  float disc = 1.0 - smoothstep(R - 1.5, R, ds);
+  col = mix(col, mix(float3(1.0, 0.97, 0.86), float3(c1.rgb), ds / R), disc);
 
-  float moon = (1.0 - smoothstep(radius * 1.02 - 1.5, radius * 1.02, length(xy - moonC)));
-  col = mix(col, sky * 0.6, moon);
-  col *= 1.0 - dark;
+  // Corona: serpentinas largas según la dirección (continuas en todo el giro) y protuberancias.
+  float2 dir = d / max(ds, 1.0);
+  float n = fbm(rotate(dir, time * 0.04) * 2.6 + 4.0);
+  float reach = R * (0.3 + 1.6 * n * n);
+  float outside = smoothstep(R * 0.98, R * 1.04, ds);
+  col += float3(c2.rgb) * exp(-max(ds - R, 0.0) / reach) * outside * 1.3 * total;
+  float prom = exp(-abs(ds - R * 1.03) / (R * 0.03)) * smoothstep(0.55, 0.75, fbm(dir * 6.0 + time * 0.35));
+  col += float3(1.0, 0.32, 0.25) * prom * total * 1.5;
 
-  // Corona: anillo justo fuera del sol, con rayos de fbm que giran despacio.
-  float2 dir = rotate(d / max(ds, 1.0), time * TAU / 30.0);
-  float rays = fbm(dir * 3.0 + 5.0);
-  float ring = exp(-abs(ds - radius * 1.06) / (radius * (0.06 + 0.12 * rays)));
-  col += corona * ring * smoothstep(0.6, 1.0, cover) * 1.2;
-  return half4(half3(col), 1.0);
+  // Luna.
+  float moon = 1.0 - smoothstep(R * 1.01 - 1.5, R * 1.01, length(xy - mc));
+  col = mix(col, float3(c0.rgb) * 0.25 + 0.02, moon);
+
+  // Anillo de diamante: al salir de la totalidad, en el borde del sol que queda al descubierto.
+  float flash = smoothstep(0.1, 0.25, sep) * (1.0 - smoothstep(0.25, 0.55, sep)) * step(0.0, s);
+  float2 bead = sc + normalize(sc - mc + float2(0.0001, 0.0)) * R;
+  float2 q = xy - bead;
+  float db = length(q);
+  float glare = exp(-db / (R * 0.12)) + 0.35 * exp(-db / (R * 0.6));
+  float spikes = exp(-abs(q.x) / 1.8) * exp(-abs(q.y) / (R * 0.9)) + exp(-abs(q.y) / 1.8) * exp(-abs(q.x) / (R * 0.9));
+  col += float3(1.0, 0.98, 0.9) * (glare + spikes * 0.7) * flash * 1.6;
+
+  float2 v = uv - 0.5;
+  col *= 1.0 - dot(v, v) * 0.6;
+  return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
 }
 `);
