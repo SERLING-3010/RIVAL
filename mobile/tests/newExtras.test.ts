@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import type { EventCard } from '../src/domain/eventModels.ts';
 import type { FeatCard } from '../src/domain/featModels.ts';
+import type { EarnedProdigy } from '../src/domain/prodigyModels.ts';
 import {
   coachItems,
   extraKey,
@@ -54,4 +55,31 @@ test('las hazañas del DT se revelan en su carta de DT', () => {
     ['DT.DT_MURO Muro Táctico'],
   );
   assert.equal(extraKey('coach', 4, 9), 'rival.seen.coachx.9.4');
+});
+
+const prodigy = (code: string, earned_side: 'HEROE' | 'VILLANO' | null): EarnedProdigy => ({
+  code: code as EarnedProdigy['code'],
+  title: 'Neón',
+  earned_at: '2026-12-01T00:00:00Z',
+  earned_side,
+});
+
+test('los Prodigios recién ganados van primero y dicen el karma con que se ganaron', () => {
+  const items = playerItems([feat('PEAK', '2026-11-20T00:00:00Z')], [], [prodigy('PRODIGIO_NEON', 'VILLANO')], 'HEROE');
+  assert.deepEqual(
+    items.map((i) => `${i.id} ${i.kind}`),
+    ['PRODIGY.PRODIGIO_NEON PRODIGY', 'FEAT.PEAK FEAT'],
+  );
+  assert.equal(items[0]!.title, 'Neón');
+  assert.equal(items[0]!.rarity, 'CARTA PRODIGIO · GANADA COMO VILLANO');
+  // se dibuja en el color del karma actual
+  assert.deepEqual(revealShowcase(items[0]!), { kind: 'PRODIGY', ref: 'PRODIGIO_NEON', event: null, karma: 'HEROE' });
+});
+
+test('sin karma actual, el Prodigio se dibuja con el lado con que se ganó (y sin dato, Héroe)', () => {
+  const [villain] = playerItems([], [], [prodigy('PRODIGIO_NEON', 'VILLANO')], null);
+  assert.equal(revealShowcase(villain!).karma, 'VILLANO');
+  const [old] = playerItems([], [], [prodigy('PRODIGIO_BRASA', null)], null);
+  assert.equal(old!.rarity, 'CARTA PRODIGIO');
+  assert.equal(revealShowcase(old!).karma, 'HEROE');
 });

@@ -47,7 +47,7 @@ def _sanctions(ctx: ServiceContext, user_id: int, window: list[LegendRecord]) ->
     """Sanciones no revocadas con fecha entre el primer y el último partido de la ventana."""
     if not window:
         return 0
-    first, last = window[0].played_at, window[-1].played_at
+    first, last = min(r.played_at for r in window), max(r.played_at for r in window)  # van por confirmación
     return len(list(ctx.db.scalars(select(Sanction.id).where(
         Sanction.user_id == user_id, Sanction.status != "REVOKED",
         Sanction.created_at >= first, Sanction.created_at <= last))))

@@ -59,8 +59,9 @@ def choose(ctx: ServiceContext, user: UserAccount, kind: str | None, ref: str | 
     return current(ctx, user)
 
 
-def current(ctx: ServiceContext, user: UserAccount) -> ShowcaseView | None:
-    """La carta elegida, si todavía es suya; si no, None (se muestra su mejor carta)."""
+def current(ctx: ServiceContext, user: UserAccount, karma: str | None = None) -> ShowcaseView | None:
+    """La carta elegida, si todavía es suya; si no, None (se muestra su mejor carta). `karma`: el lado actual si
+    quien llama ya lo calculó (la ficha), para no rearmar el historial."""
     if not user.showcase or ":" not in user.showcase:
         return None
     kind, ref = user.showcase.split(":", 1)
@@ -68,7 +69,7 @@ def current(ctx: ServiceContext, user: UserAccount) -> ShowcaseView | None:
     if not owned:
         return None
     event = event_card_service.view(owned) if isinstance(owned, EventCard) else None
-    return ShowcaseView(kind, ref, event, _karma(ctx, user.id) if kind == "PRODIGY" else None)
+    return ShowcaseView(kind, ref, event, (karma or _karma(ctx, user.id)) if kind == "PRODIGY" else None)
 
 
 def _karma(ctx: ServiceContext, user_id: int) -> str:

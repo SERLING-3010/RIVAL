@@ -1,7 +1,7 @@
 """Prodigio Hormigón (media 97): la defensa que nadie rompe, en cualquier posición. Sus 15 desafíos, en orden."""
 
 from app.domain.feat_rules import Progress
-from app.domain.legend_counts import count_where, window_days
+from app.domain.legend_counts import closed_window, count_where
 from app.domain.legend_record import LegendRecord, tight_clean_second_half
 from app.domain.legend_rules import Legend, LegendContext, Objective, any_of, objective, rating_at_least, streak_where
 from app.domain.prodigy_helpers import cards, cups_won, giant_win, not_lost, won
@@ -24,10 +24,9 @@ def _armored_cup(ctx: LegendContext) -> Progress:
     return any_of(ctx.records, armored)
 
 
-def _cured(records: list[LegendRecord]) -> Progress:
-    """Ventana de 90 días con 15 partidos o más, ninguno recibiendo más de un gol."""
-    return window_days(records, CURED_DAYS, len, CURED_MATCHES, counts=lambda r: True,
-                       keep=lambda r: r.conceded <= 1)
+def _cured(ctx: LegendContext) -> Progress:
+    """Ventana cerrada de 90 días con 15 partidos o más, ninguno recibiendo más de un gol (regla AD)."""
+    return closed_window(ctx.records, ctx.now, CURED_DAYS, CURED_MATCHES, ok=lambda r: r.conceded <= 1)
 
 
 HORMIGON = Legend("PRODIGIO_HORMIGON", "Hormigón", (
@@ -39,7 +38,7 @@ HORMIGON = Legend("PRODIGIO_HORMIGON", "Hormigón", (
     objective("Tres copas. 3 copas ganadas.", lambda rs: cups_won(rs, 3)),
     objective("Cierre. 10 victorias por un gol sin recibir en el segundo tiempo.",
               lambda rs: count_where(rs, tight_clean_second_half, 10), live=True),
-    objective("Fraguado. 90 días sin recibir más de un gol por partido (15 partidos o más).", _cured),
+    Objective("Fraguado. 90 días sin recibir más de un gol por partido (15 partidos o más).", False, _cured),
     objective("Columna. Valoración de 9 o más en 10 partidos seguidos.",
               lambda rs: streak_where(rs, rating_at_least(9.0), 10)),
     objective("Estructura. 150 partidos jugados.", lambda rs: count_where(rs, lambda r: True, 150)),

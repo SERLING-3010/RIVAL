@@ -1,10 +1,12 @@
 """Láminas Tormenta Eléctrica y Titán: cada objetivo se cumple con lo justo y falla si falta un elemento."""
 
+from datetime import timedelta
+
 import pytest
 
 from app.domain.legend_rules import LegendContext
 from app.domain.legend_storm_titan import RAYO, TITAN
-from tests.domain.legend_helpers import ctx, ev, live, many, manylive, measure, rec
+from tests.domain.legend_helpers import START, ctx, ev, live, many, manylive, measure, rec
 
 F = False  # gol del rival
 FINAL = dict(cup_id=7, cup_round=3, cup_final=True, cup_champion=True)
@@ -40,8 +42,9 @@ TITAN_CASES: list[tuple[int, LegendContext, LegendContext]] = [
     (3, ctx(many(5, scored=1)), ctx([*many(4, scored=1), rec(day=4, scored=2)])),
     (4, _cup(2), _cup(3)),
     (5, ctx(many(20, result="D")), ctx([*many(19, result="D"), rec(day=19, result="L")])),
-    (6, ctx([rec(day=i * 6, rival=i % 3, conceded=1) for i in range(6)]),
-     ctx([rec(day=i * 6, rival=i % 3, conceded=2 if i == 3 else 1) for i in range(6)])),
+    (6, ctx([rec(day=i * 6, rival=i % 3, conceded=1) for i in range(6)], now=START + timedelta(days=31)),
+     ctx([rec(day=i * 6, rival=i % 3, conceded=2 if i == 3 else 1) for i in range(6)],
+         now=START + timedelta(days=31))),
     (7, ctx(manylive(5, ev(F, minute=10), ev(minute=20), ev(minute=40), half_time=(1, 1))),
      ctx([*manylive(4, ev(F, minute=10), ev(minute=20), ev(minute=40), half_time=(1, 1)),
           live(ev(minute=10), ev(F, minute=30), ev(minute=40), day=4, rival=4, half_time=(1, 0))])),

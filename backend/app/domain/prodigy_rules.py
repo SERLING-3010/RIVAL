@@ -16,7 +16,7 @@ class ProdigyContext(LegendContext):
     legends_owned: frozenset[str] = frozenset()  # códigos LEYENDA_* de sus cartas especiales
     month_counts: dict[str, int] = field(default_factory=dict)  # «2026-11»: cartas «Jugador del Mes» del mes
     event_codes: frozenset[str] = frozenset()  # códigos distintos de cartas de evento («Carga completa»)
-    check_ins: int = 0  # check-ins en partidos («Conexión estable»)
+    checked_in: frozenset[int] = frozenset()  # contratos con su check-in; «Conexión estable» cuenta los de su planilla
     # Años (período «2026») con carta «Jugador del Mes» / «Once del Año»; «Render perfecto» pide ambos el mismo año.
     jm_years: frozenset[str] = frozenset()
     once_years: frozenset[str] = frozenset()

@@ -16,15 +16,20 @@ import { font } from '../theme';
 interface Props {
   controller: Loader<ProdigyPage>;
   face: CardFaceData;
+  own?: boolean; // la ficha propia («tus») o la de otra persona («sus»)
   onBack: () => void;
 }
 
-const KARMA_HELP =
-  'Sale de tus últimos 30 partidos confirmados: check-in, buenas notas, ayudar como refuerzo y cumplir ' +
-  'convocatorias suman Héroe (cada sanción resta 5); goleadas, remontadas, goles en el descuento, ' +
-  'hat-tricks y repetir victoria ante un rival suman Villano. El lado con más puntos pinta tus cartas.';
+const karmaHelp = (own: boolean): string => {
+  const whose = own ? 'tus' : 'sus';
+  return (
+    `Sale de ${whose} últimos 30 partidos confirmados: check-in, buenas notas, ayudar como refuerzo y cumplir ` +
+    'convocatorias suman Héroe (cada sanción resta 5); goleadas, remontadas, goles en el descuento, ' +
+    `hat-tricks y repetir victoria ante un rival suman Villano. El lado con más puntos pinta ${whose} cartas.`
+  );
+};
 
-export function ProdigiesScreen({ controller, face, onBack }: Props) {
+export function ProdigiesScreen({ controller, face, own = true, onBack }: Props) {
   const [open, setOpen] = useState<ProdigyCode | null>(null);
   const [revealing, setRevealing] = useState<ProdigyCode | null>(null);
   return (
@@ -34,7 +39,7 @@ export function ProdigiesScreen({ controller, face, onBack }: Props) {
           <ScrollView contentContainerStyle={styles.list}>
             <View style={styles.karma}>
               <Text style={styles.karmaText}>{`Héroe ${karma.hero} · Villano ${karma.villain}`}</Text>
-              <Text style={styles.help}>{KARMA_HELP}</Text>
+              <Text style={styles.help}>{karmaHelp(own)}</Text>
             </View>
             {cards.map((p) => (
               <ProdigyRow

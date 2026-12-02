@@ -59,7 +59,9 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
   const specials = controller.state.kind === 'success' ? controller.state.data.card.specials : null;
   const newCard = useNewCard(own ? seenKey('player', userId, user.id) : null, specials);
   const data = controller.state.kind === 'success' ? controller.state.data : null;
-  const items = data ? playerItems(data.card.feats, data.events ?? []) : null; // Sprint 36
+  const items = data // Sprint 36; regla AC: también los Prodigios, en el color del karma actual
+    ? playerItems(data.card.feats, data.events ?? [], data.card.prodigies ?? [], data.card.prodigy_karma ?? null)
+    : null;
   const newExtra = useNewExtra(own ? extraKey('player', userId, user.id) : null, items);
   return (
     <PlayerCardScreen

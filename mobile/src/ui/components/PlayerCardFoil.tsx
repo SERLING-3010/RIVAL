@@ -8,7 +8,13 @@ import type { PlayerCard } from '../../domain/managerModels';
 import { CardBack } from './CardBack';
 import { ShowcaseFront } from './ShowcaseFront';
 
-export function PlayerCardFoil({ player, onLongPress }: { player: PlayerCard; onLongPress?: () => void }) {
+interface Props {
+  player: PlayerCard;
+  onLongPress?: () => void;
+  still?: boolean; // otra carta animada en pantalla (la revelación de un Prodigio): el frente no se anima
+}
+
+export function PlayerCardFoil({ player, onLongPress, still = false }: Props) {
   const turn = useRef(new Animated.Value(0)).current;
   const [flipped, setFlipped] = useState(false);
   const flip = () => {
@@ -38,7 +44,7 @@ export function PlayerCardFoil({ player, onLongPress }: { player: PlayerCard; on
     >
       {/* Volteada, el frente no se ve: queda quieto y no gasta fotogramas. */}
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: front }] }]}>
-        <ShowcaseFront face={faceFromPlayer(player)} showcase={player.showcase} still={flipped} />
+        <ShowcaseFront face={faceFromPlayer(player)} showcase={player.showcase} still={flipped || still} />
       </Animated.View>
       <Animated.View style={[styles.side, { transform: [{ perspective: 1200 }, { rotateY: back }] }]}>
         <CardBack player={player} />

@@ -65,7 +65,8 @@ def test_color_follows_karma(ctx, monkeypatch):
 def test_face_skips_below_95(ctx, monkeypatch):
     user = new_user(ctx, "d@r.test")
     seen: list[int] = []
-    monkeypatch.setattr(prodigy_service, "refresh", lambda c, u, m, b=None: seen.append(u))
+    monkeypatch.setattr(prodigy_service, "refresh",
+                        lambda c, u, m, b=None, **k: seen.append(u) or prodigy_service.ProdigyPage(None, []))
     with_media(monkeypatch, 94)
     card_queries.face(ctx, user.id, STATS)
     assert seen == []

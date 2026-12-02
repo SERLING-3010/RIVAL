@@ -1,7 +1,9 @@
 """Casos de Neón y Hormigón (uno que cumple y otro al que le falta un elemento), aparte por el límite de líneas."""
 
+from datetime import timedelta
+
 from app.domain.legend_record import LegendRecord
-from tests.domain.legend_helpers import ev, live, many, manylive, rec
+from tests.domain.legend_helpers import START, ev, live, many, manylive, rec
 from tests.domain.prodigy_helpers import Case, pctx
 
 F = False  # gol del rival
@@ -76,7 +78,7 @@ HORMIGON_CASES: list[Case] = [
     (7, pctx(manylive(10, *LOCK, half_time=(1, 1))),
      pctx([*manylive(9, *LOCK, half_time=(1, 1)),
            live(ev(minute=10), ev(minute=30), ev(F, minute=35), half_time=(1, 0), day=9)])),
-    (8, pctx(cured()), pctx(cured(bad_at=7))),
+    (8, pctx(cured(), now=START + timedelta(days=91)), pctx(cured(bad_at=7), now=START + timedelta(days=91))),
     (9, pctx(many(10, stars_avg=4.5)), pctx([*many(9, stars_avg=4.5), rec(day=9, rival=0, stars_avg=4.4)])),
     (10, pctx(many(150)), pctx(many(149))),
     (11, pctx(many(5, **GIANT)), pctx([*many(4, **GIANT), rec(day=4, rival=1, conceded=1, scored=3, **GIANT)])),

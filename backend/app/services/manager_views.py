@@ -1,8 +1,9 @@
 """Vistas del modo manager (Sprint 7). Nunca incluyen correos ni datos personales."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
+from app.services.prodigy_service import EarnedProdigyView
 from app.services.team_views import TeamSummaryView
 
 
@@ -67,6 +68,8 @@ class CardFaceView:
     calibration_left: int
     feat_bonus: int  # ventaja de las cartas de hazaña, ya sumada a los atributos (tope +10)
     feats: list[FeatCardView]
+    prodigies: list[EarnedProdigyView] = field(default_factory=list)  # ganados, para revelarlos en el teléfono
+    prodigy_karma: str | None = None  # lado actual del karma, solo si tiene alguno (su color)
 
 
 @dataclass(frozen=True)

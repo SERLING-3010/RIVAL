@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -28,12 +29,13 @@ class ProdigyOut(BaseModel):
     min_media: int
     earned_at: datetime | None
     goals: list[ProdigyGoalOut]
+    earned_side: Literal["HEROE", "VILLANO"] | None = None  # karma con que se ganó
 
 
 class KarmaOut(BaseModel):
     hero: int
     villain: int
-    side: str
+    side: Literal["HEROE", "VILLANO"]
 
 
 class ProdigyPageOut(BaseModel):

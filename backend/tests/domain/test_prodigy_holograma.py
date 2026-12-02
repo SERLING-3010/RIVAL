@@ -21,6 +21,14 @@ def _cup_run(goals_in_round_2: int) -> list[LegendRecord]:
             rec(day=2, rival=3, cup_id=7, cup_round=3, cup_final=True, cup_champion=True)]
 
 
+def _checked(on_sheet: int, elsewhere: int, rivals: int = 3) -> ProdigyContext:
+    """50 partidos confirmados en su planilla; check-in en `on_sheet` de ellos y en `elsewhere` partidos que no
+    están en sus registros (sin confirmar, cancelados o fuera de la planilla)."""
+    records = many(50, rivals=rivals)
+    ids = {r.contract_id for r in records[:on_sheet]} | {10_000 + i for i in range(elsewhere)}
+    return pctx(records, checked_in=frozenset(ids))
+
+
 HOLOGRAMA_CASES: list[Case] = [
     (1, pctx(manylive(30, ev(minute=10))), pctx([*manylive(29, ev(minute=10)), rec(day=29, rival=2)])),
     (2, pctx(many(12, stars_avg=4.5)), pctx([*many(11, stars_avg=4.5), rec(day=11, rival=2, stars_avg=4.4)])),
@@ -39,7 +47,7 @@ HOLOGRAMA_CASES: list[Case] = [
      pctx([*manylive(2, *GLITCH, half_time=(0, 0)),
            live(ev(F, minute=5), ev(F, minute=10), ev(minute=15), ev(minute=20), ev(minute=40), half_time=(2, 2),
                 day=2, rival=2)])),
-    (9, pctx([], check_ins=50), pctx([], check_ins=49)),
+    (9, _checked(50, 0), _checked(49, 5)),
     (10, pctx(_cup_run(1), cup_rounds=ROUNDS), pctx(_cup_run(0), cup_rounds=ROUNDS)),
     (11, pctx([], event_codes=frozenset({f"E{i}" for i in range(6)})),
      pctx([], event_codes=frozenset({f"E{i}" for i in range(5)}))),
@@ -82,3 +90,9 @@ def test_registry_has_seven_cards_with_fifteen_challenges() -> None:
     assert all(card.positions is None and len(card.objectives) == 15 for card in prodigies.ALL)
     rows = prodigies.progress(pctx(many(3)))
     assert [card.code for card, _ in rows] == list(prodigies.CODES) and all(len(p) == 15 for _, p in rows)
+
+
+def test_conexion_estable_counts_only_confirmed_sheet_matches_and_varied_rivals() -> None:
+    assert not pmeasure(HOLOGRAMA, 9, _checked(0, 60)).reached  # 60 check-ins, ninguno en su planilla confirmada
+    assert pmeasure(HOLOGRAMA, 9, _checked(0, 60)).current == 0
+    assert not pmeasure(HOLOGRAMA, 9, _checked(50, 0, rivals=1)).reached  # siempre el mismo rival

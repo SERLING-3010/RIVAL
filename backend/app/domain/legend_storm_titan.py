@@ -1,7 +1,7 @@
 """Láminas Tormenta Eléctrica (rayo) y Titán (solo arqueros y defensas): sus 10 objetivos, en el orden del lienzo."""
 
 from app.domain.feat_rules import Progress
-from app.domain.legend_counts import count_where, window_days, window_n
+from app.domain.legend_counts import closed_window, count_where, window_days, window_n
 from app.domain.legend_record import GoalEvent, LegendRecord, tight_clean_second_half
 from app.domain.legend_rules import (
     Legend, LegendContext, Objective, Pred, any_of, best_of, burst, early, my_goals, objective, rating_at_least,
@@ -66,8 +66,8 @@ TITAN = Legend("LEYENDA_TITAN", "Titán", (
               lambda rs: count_where(rs, lambda r: r.result == "W" and (r.scored, r.conceded) == (1, 0), 5)),
     Objective("Copa ganada recibiendo 2 goles o menos en todo el torneo", False, _cup_wall),
     objective("20 seguidos sin perder", lambda rs: streak_where(rs, lambda r: r.result != "L", 20)),
-    objective("Una ventana de 30 días con 6 partidos o más y ninguno con más de un gol recibido",
-              lambda rs: window_days(rs, 30, len, 6, counts=lambda r: True, keep=lambda r: r.conceded <= 1)),
+    Objective("Una ventana de 30 días con 6 partidos o más y ninguno con más de un gol recibido", False,
+              lambda c: closed_window(c.records, c.now, 30, 6, ok=lambda r: r.conceded <= 1)),  # regla AD
     objective("5 victorias por un gol sin recibir en el segundo tiempo",
               lambda rs: count_where(rs, tight_clean_second_half, 5), live=True),
     objective("Final de copa ganada sin recibir gol",

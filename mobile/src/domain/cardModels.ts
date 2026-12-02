@@ -4,6 +4,7 @@ import type { Attribute, AttributeKind } from './attributeModels.ts';
 import { attributeStats } from './attributeModels.ts';
 import type { FeatCard } from './featModels.ts';
 import type { PlayerCard } from './managerModels.ts';
+import type { EarnedProdigy, KarmaSide } from './prodigyModels.ts';
 
 import type { BaseTier, CardTier, SpecialTier } from './cardTiers.ts';
 import { TIER_LABEL } from './cardTiers.ts';
@@ -43,6 +44,8 @@ export interface CardFace {
   calibration_left: number;
   feat_bonus: number; // Sprint 31: ventaja de las cartas de hazaña, ya sumada (tope +10)
   feats: FeatCard[];
+  prodigies?: EarnedProdigy[]; // Prodigios ganados: el teléfono revela los nuevos
+  prodigy_karma?: KarmaSide | null; // lado actual del karma si tiene alguno (su color)
 }
 
 export const RESULT_LABEL: Record<RecentResult, string> = { W: 'G', D: 'E', L: 'P' };

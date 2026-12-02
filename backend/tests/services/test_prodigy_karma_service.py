@@ -53,3 +53,11 @@ def test_sanction_window(ctx, clock):
     _sanction(ctx, user.id, r.played_at - timedelta(days=5))  # anterior
     _sanction(ctx, user.id, r.played_at, status="REVOKED")
     assert prodigy_karma_service.for_user(ctx, user.id, [r]).hero == -5
+
+
+def test_sanction_window_uses_played_dates_not_confirmation_order(ctx, clock):
+    """Un partido jugado antes se confirmó al final: la ventana va del primer al último partido jugado."""
+    s, user, r = _scene(ctx, clock)
+    later = replace(r, contract_id=r.contract_id + 100, played_at=r.played_at + timedelta(days=10))
+    _sanction(ctx, user.id, r.played_at + timedelta(days=5))
+    assert prodigy_karma_service.for_user(ctx, user.id, [later, r]).hero == -5

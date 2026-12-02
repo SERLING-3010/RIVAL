@@ -2,11 +2,13 @@
 
 from datetime import timedelta
 
+from app.domain.prodigy_holograma import HOLOGRAMA
 from app.domain.prodigy_rules import ProdigyContext
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
 from app.persistence.models_matchday import MatchCheckIn
 from app.persistence.models_contracts import MatchContract
 from app.services import cup_queries, cup_service, legend_history, lineup_service, prodigy_history
+from tests.domain.prodigy_helpers import pmeasure
 from tests.services.league_match_helpers import first_kickoff, league_with_teams, play
 from tests.services.manager_helpers import confirmed_match
 from tests.services.test_team_service import new_user
@@ -36,7 +38,7 @@ def test_keeps_legend_records_and_fills_new_fields(ctx, clock):
     assert isinstance(got, ProdigyContext)
     assert got.records == legend.records and got.team_matches == legend.team_matches
     assert got.month_awards == {"2026-10", "2026-11", "2025-03"}
-    assert got.once_anio == 3 and got.feat_cards == 2 and got.check_ins == 1
+    assert got.once_anio == 3 and got.feat_cards == 2 and got.checked_in == {s["contract_id"]}
     assert got.legends_owned == {"LEYENDA_UNO", "LEYENDA_DOS"}
     assert got.month_counts == {"2026-10": 1, "2026-11": 1, "2025-03": 1}
     assert got.event_codes == {"JUGADOR_MES", "ONCE_ANIO"}
@@ -45,9 +47,8 @@ def test_keeps_legend_records_and_fills_new_fields(ctx, clock):
 
 def test_empty_player(ctx, clock):
     got = prodigy_history.context(ctx, new_user(ctx, "vacio@r.test").id)
-    assert (got.once_anio, got.feat_cards, got.check_ins) == (0, 0, 0)
+    assert (got.once_anio, got.feat_cards, got.checked_in) == (0, 0, frozenset())
     assert got.legends_owned == frozenset() and got.month_counts == {} and got.jm_years == frozenset()
-
 
 
 def test_cup_rounds_are_the_rounds_the_team_played(ctx, clock):
@@ -64,3 +65,14 @@ def test_cup_rounds_are_the_rounds_the_team_played(ctx, clock):
     got = prodigy_history.context(ctx, c_owner.id)
     [r] = got.records
     assert got.cup_rounds == {(c_team.id, r.cup_id): frozenset({1, 2})}
+
+
+def test_check_in_counts_only_once_on_the_confirmed_sheet(ctx, clock):
+    """Conexión estable (Holograma 9): el check-in suma solo si el partido está en su planilla confirmada."""
+    s = confirmed_match(ctx, clock, 2, 1)
+    user = s["host_owner"]
+    ctx.db.add(MatchCheckIn(contract_id=s["contract_id"], user_id=user.id, checked_in_at=ctx.clock.now()))
+    ctx.db.flush()
+    assert pmeasure(HOLOGRAMA, 9, prodigy_history.context(ctx, user.id)).current == 0  # sin planilla
+    lineup_service.record(ctx, user, s["contract_id"], [(user.id, 1)])
+    assert pmeasure(HOLOGRAMA, 9, prodigy_history.context(ctx, user.id)).current == 1

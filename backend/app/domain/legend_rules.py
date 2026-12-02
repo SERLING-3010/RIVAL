@@ -27,6 +27,7 @@ class LegendContext:
     position: str | None
     teammate_goals: dict[int, TeamGoals] = field(default_factory=dict)  # por equipo, goles de los demás
     cup_conceded: dict[tuple[int, int], int] = field(default_factory=dict)  # (equipo, copa): goles recibidos
+    now: datetime | None = None  # momento del cálculo: cierra las ventanas por fecha (regla AD)
 
 
 @dataclass(frozen=True)

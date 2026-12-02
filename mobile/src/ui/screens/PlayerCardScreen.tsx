@@ -19,6 +19,7 @@ import { FeatList } from '../components/FeatList';
 import { NewCardReveal } from '../components/NewCardReveal';
 import { PlayerCardFoil } from '../components/PlayerCardFoil';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { NewProdigyCard } from '../prodigy/NewProdigyCard';
 import { ScaledCard } from '../components/ScaledCard';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -63,12 +64,25 @@ export function PlayerCardScreen({
             ) : null}
             {!newCard.reveal && newExtra?.reveal ? (
               <NewCardReveal tier={null} info={newExtra.reveal} owner="tuya" onDone={newExtra.handleDone}>
-                <ScaledCard width={210}>
-                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} />
-                </ScaledCard>
+                {newExtra.reveal.kind === 'PRODIGY' ? (
+                  <NewProdigyCard
+                    code={newExtra.reveal.code}
+                    karma={newExtra.reveal.karma ?? 'HEROE'}
+                    face={faceFromPlayer(card)}
+                  />
+                ) : (
+                  <ScaledCard width={210}>
+                    <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} />
+                  </ScaledCard>
+                )}
               </NewCardReveal>
             ) : null}
-            <PlayerCardFoil player={card} onLongPress={onChooseCard} />
+            {/* Con un Prodigio revelándose, el frente queda quieto: una sola carta animada a la vez. */}
+            <PlayerCardFoil
+              player={card}
+              onLongPress={onChooseCard}
+              still={!newCard.reveal && newExtra?.reveal?.kind === 'PRODIGY'}
+            />
             <Text style={styles.hint}>
               Toca la carta para ver la ficha completa
               {onChooseCard ? '; mantenla presionada para elegir cuál mostrar' : ''}.

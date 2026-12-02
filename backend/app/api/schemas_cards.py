@@ -27,6 +27,13 @@ class ShowcaseOut(BaseModel):
     karma: Literal["HEROE", "VILLANO"] | None = None  # solo PRODIGY: el color de la carta
 
 
+class EarnedProdigyOut(BaseModel):
+    code: str
+    title: str
+    earned_at: AwareDatetime
+    earned_side: Literal["HEROE", "VILLANO"] | None  # karma con que se ganó; sin dato en las anteriores al aviso
+
+
 class ShowcaseBody(StrictModel):
     kind: str | None = None  # TIER, FEAT o EVENT; sin dato, vuelve a su mejor carta
     ref: str | None = None

@@ -9,6 +9,13 @@ from app.domain.legend_rules import (
 from app.domain.prodigy_helpers import both_halves, cards, not_lost, scored, won
 from app.domain.prodigy_rules import ProdigyContext
 
+
+def _connected(ctx: LegendContext) -> Progress:
+    """Partidos confirmados de su planilla con su check-in (3 rivales distintos como mínimo)."""
+    checked = ctx.checked_in if isinstance(ctx, ProdigyContext) else frozenset()
+    return count_where(ctx.records, lambda r: r.contract_id in checked, 50)
+
+
 REPLAY, REPLAY_SPAN = 3, 1  # partidos con gol en el mismo minuto, ± minutos (Repetición)
 EDGE = 10  # primeros y últimos minutos (Principio y final)
 GLITCH_DEFICIT = 2  # goles que remonta en el segundo tiempo
@@ -99,7 +106,7 @@ HOLOGRAMA = Legend("PRODIGIO_HOLOGRAMA", "Holograma", (
     objective("Espejo. Gánale dos veces seguidas al mismo rival con el mismo marcador.", _mirror),
     objective("Glitch. Remonta 2 goles en el segundo tiempo, 3 veces.",
               lambda rs: count_where(rs, _glitch, 3), live=True),
-    cards("Conexión estable. 50 partidos con check-in.", lambda c: c.check_ins, 50),
+    Objective("Conexión estable. 50 partidos con check-in.", False, _connected),
     Objective("Proyección de copa. Gol en todas las rondas de una copa que tu equipo gana.", False, _cup_projection),
     cards("Carga completa. 6 cartas de evento de tipos distintos.", lambda c: len(c.event_codes), 6),
     objective("Mapa de calor. Gol contra 30 rivales distintos.",

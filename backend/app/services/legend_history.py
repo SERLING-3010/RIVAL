@@ -62,7 +62,7 @@ def context(ctx: ServiceContext, user_id: int) -> LegendContext:
     return LegendContext(records=records, month_awards=legend_lookups.month_awards(ctx, user_id),
                          team_matches=legend_lookups.team_matches(ctx, own_teams), position=position,
                          teammate_goals=legend_lookups.teammate_goals(ctx, own_teams, user_id),
-                         cup_conceded=legend_lookups.cup_conceded(ctx, conceded_keys))
+                         cup_conceded=legend_lookups.cup_conceded(ctx, conceded_keys), now=ctx.clock.now())
 
 
 def _record(ctx: ServiceContext, user_id: int, p: Played, contract: MatchContract, teams: dict[int, Team],

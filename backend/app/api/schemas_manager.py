@@ -1,9 +1,11 @@
 """Esquemas del modo manager (Sprint 7)."""
 
+from typing import Literal
+
 from pydantic import AwareDatetime, BaseModel, Field
 
 from app.api.schemas_auth import StrictModel
-from app.api.schemas_cards import EventCardOut, ShowcaseOut
+from app.api.schemas_cards import EarnedProdigyOut, EventCardOut, ShowcaseOut
 from app.api.schemas_teams import TeamSummaryOut
 
 
@@ -72,6 +74,8 @@ class CardFaceOut(BaseModel):
     calibration_left: int
     feat_bonus: int
     feats: list[FeatCardOut]
+    prodigies: list[EarnedProdigyOut] = []  # Prodigios ganados: el teléfono revela los nuevos
+    prodigy_karma: Literal["HEROE", "VILLANO"] | None = None
 
 
 class PlayerCardOut(BaseModel):

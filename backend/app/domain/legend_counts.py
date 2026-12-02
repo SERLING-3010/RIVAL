@@ -5,7 +5,7 @@ objetivo tiene que haber al menos 3 rivales distintos (o tantos como el objetivo
 ventanas por fecha recorren los partidos por fecha jugada, no por orden de confirmación.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app.domain.feat_rules import MIN_RIVALS, Progress
 from app.domain.legend_record import LegendRecord
@@ -36,6 +36,22 @@ def window_n(records: list[LegendRecord], n: int, metric: Metric, target: int, *
         best = max(best, value)
         reached = reached or (len(chunk) == n and value >= target
                               and enough_rivals([r for r in chunk if counts(r)], target))
+    return Progress(min(best, target), target, reached)
+
+
+def closed_window(records: list[LegendRecord], now: datetime | None, days: int, target: int, *, ok: Pred) -> Progress:
+    """Regla AD: desde algún partido, los `days` días siguientes (inclusive) tienen `target` partidos o más y todos
+    cumplen `ok`; la ventana ya terminó (hay un partido después o `now` pasó el último día)."""
+    ordered = sorted(records, key=lambda r: r.played_at)
+    best, reached = 0, False
+    for i, first in enumerate(ordered):
+        end = first.played_at + timedelta(days=days)
+        chunk = [r for r in ordered[i:] if r.played_at <= end]
+        if not all(ok(r) for r in chunk):
+            continue
+        closed = i + len(chunk) < len(ordered) or (now is not None and now >= end)
+        best = max(best, len(chunk))
+        reached = reached or (closed and len(chunk) >= target and enough_rivals(chunk, target))
     return Progress(min(best, target), target, reached)
 
 

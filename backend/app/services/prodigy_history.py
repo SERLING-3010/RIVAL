@@ -18,7 +18,7 @@ from app.services.context import ServiceContext
 LEGEND_PREFIX = "LEYENDA_"
 
 
-def _count(ctx: ServiceContext, model: type[FeatCard] | type[MatchCheckIn], user_id: int) -> int:
+def _count(ctx: ServiceContext, model: type[FeatCard], user_id: int) -> int:
     return ctx.db.scalar(select(func.count()).select_from(model).where(model.user_id == user_id)) or 0
 
 
@@ -48,6 +48,6 @@ def context(ctx: ServiceContext, user_id: int, base: LegendContext | None = None
         once_anio=len(once), feat_cards=_count(ctx, FeatCard, user_id),
         legends_owned=frozenset(c for c in specials if c.startswith(LEGEND_PREFIX)),
         month_counts={m: months.count(m) for m in set(months)}, event_codes=frozenset(c for c, _ in events),
-        check_ins=_count(ctx, MatchCheckIn, user_id),
+        checked_in=frozenset(ctx.db.scalars(select(MatchCheckIn.contract_id).where(MatchCheckIn.user_id == user_id))),
         jm_years=frozenset(m[:4] for m in months), once_years=frozenset(y[:4] for y in once),
         cup_rounds=_cup_rounds(ctx, {(r.team_id, r.cup_id) for r in base.records if r.cup_id is not None}))

@@ -40,11 +40,13 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
     feats = special_card_service.feats(ctx, user_id, stats.goals, [a.goals for a, _c, _r in rows],
                                        any(b.code == "CUP_CHAMPION" for b in badges), card_media)
     progress = special_cards.progress(feats)
+    karma = None
     if card_media >= legend_service.LEGEND_MIN_MEDIA:  # bajo 85 no se puede ganar ninguna (y es costoso armarlas)
         base = legend_history.context(ctx, user_id)  # una sola vez: lo comparten láminas y Prodigios
         legend_service.refresh(ctx, user_id, card_media, position, base)  # antes: el valor cuenta las láminas
         if card_media >= prodigy_service.PRODIGY_MIN_MEDIA:  # bajo 95 no se puede ganar ningún Prodigio
-            prodigy_service.refresh(ctx, user_id, card_media, base)
+            page = prodigy_service.refresh(ctx, user_id, card_media, base, with_karma=False)
+            karma = page.karma.side if page.karma is not None else None
     have = special_card_service.award(ctx, user_id, [p.code for p in progress if p.reached(card_media)])
     specials = [SpecialCardView(p.code, p.min_media, have.get(p.code),
                                 [FeatGoalView(g.label, g.current, g.target) for g in p.goals]) for p in progress]
@@ -57,4 +59,5 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
         market_value=card_rules.market_value(card_media, level.rank, len(have), recent), specials=specials,
         hat_tricks=sum(1 for a, _c, _r in rows if a.goals >= 3), recent=recent, badges=[b.name for b in badges],
         check_ins=ctx.db.scalar(select(func.count()).select_from(MatchCheckIn)
-                                .where(MatchCheckIn.user_id == user_id)) or 0)
+                                .where(MatchCheckIn.user_id == user_id)) or 0,
+        prodigies=prodigy_service.earned(ctx, user_id), prodigy_karma=karma)

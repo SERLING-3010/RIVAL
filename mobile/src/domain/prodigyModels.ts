@@ -26,6 +26,15 @@ export interface Prodigy {
   min_media: number; // media mínima al completar el desafío 15
   earned_at: string | null;
   goals: ProdigyGoal[];
+  earned_side?: KarmaSide | null; // karma con que se ganó
+}
+
+/** Prodigio ganado, como viene en la ficha: lo necesario para revelarlo. */
+export interface EarnedProdigy {
+  code: ProdigyCode;
+  title: string;
+  earned_at: string;
+  earned_side: KarmaSide | null; // karma con que se ganó; sin dato en las anteriores al aviso
 }
 
 /** Lado del karma: decide el color de las cartas (único tipo de karma de la app). */

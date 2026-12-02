@@ -32,7 +32,7 @@ def player_card(user_id: int, ctx: CtxDep, user: UserDep) -> PlayerCardOut:
     owner = ctx.db.get(UserAccount, user_id)  # Sprint 36: sus cartas de evento y la que eligió mostrar
     if owner is not None:
         out.events = [event_out(v) for v in event_card_service.owned(ctx, user_id)]
-        out.showcase = showcase_out(showcase_service.current(ctx, owner))
+        out.showcase = showcase_out(showcase_service.current(ctx, owner, out.card.prodigy_karma))
     return out
 
 
