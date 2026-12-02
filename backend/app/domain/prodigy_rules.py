@@ -20,3 +20,5 @@ class ProdigyContext(LegendContext):
     # Años (período «2026») con carta «Jugador del Mes» / «Once del Año»; «Render perfecto» pide ambos el mismo año.
     jm_years: frozenset[str] = frozenset()
     once_years: frozenset[str] = frozenset()
+    # (equipo, copa): rondas de esa copa que el equipo jugó, con resultado confirmado («Proyección de copa»).
+    cup_rounds: dict[tuple[int, int], frozenset[int]] = field(default_factory=dict)

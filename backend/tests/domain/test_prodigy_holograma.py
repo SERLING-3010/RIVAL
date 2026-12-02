@@ -10,6 +10,7 @@ from tests.domain.legend_helpers import ev, live, many, manylive, rec
 from tests.domain.prodigy_helpers import Case, pctx, pmeasure
 
 F = False  # gol del rival
+ROUNDS = {(1, 7): frozenset({1, 2, 3})}  # el equipo 1 jugó las rondas 1, 2 y la final (3) de la copa 7
 GLITCH = (ev(F, minute=30), ev(F, minute=35), ev(minute=40), ev(minute=45), ev(minute=48))  # 0-2 en el 2.º, 3-2
 
 
@@ -39,7 +40,7 @@ HOLOGRAMA_CASES: list[Case] = [
            live(ev(F, minute=5), ev(F, minute=10), ev(minute=15), ev(minute=20), ev(minute=40), half_time=(2, 2),
                 day=2, rival=2)])),
     (9, pctx([], check_ins=50), pctx([], check_ins=49)),
-    (10, pctx(_cup_run(1)), pctx(_cup_run(0))),
+    (10, pctx(_cup_run(1), cup_rounds=ROUNDS), pctx(_cup_run(0), cup_rounds=ROUNDS)),
     (11, pctx([], event_codes=frozenset({f"E{i}" for i in range(6)})),
      pctx([], event_codes=frozenset({f"E{i}" for i in range(5)}))),
     (12, pctx([rec(day=i, rival=i) for i in range(30)]),
@@ -63,8 +64,11 @@ def test_dos_pantallas_needs_a_marked_half_time() -> None:
     assert not pmeasure(HOLOGRAMA, 4, pctx([live(ev(minute=5), ev(minute=10), ev(minute=30))])).reached
 
 
-def test_proyeccion_de_copa_needs_the_final() -> None:
-    assert not pmeasure(HOLOGRAMA, 10, pctx(_cup_run(1)[:2])).reached
+def test_proyeccion_de_copa_needs_every_round_the_team_played() -> None:
+    """Solo la final (refuerzo o préstamo) no alcanza: cuentan las rondas que jugó su equipo."""
+    assert not pmeasure(HOLOGRAMA, 10, pctx(_cup_run(1)[2:], cup_rounds=ROUNDS)).reached
+    assert not pmeasure(HOLOGRAMA, 10, pctx(_cup_run(1))).reached  # sin rondas del equipo, no cuenta
+    assert not pmeasure(HOLOGRAMA, 10, pctx(_cup_run(1)[:2], cup_rounds={(1, 7): frozenset({1, 2})})).reached
 
 
 def test_registry_has_seven_cards_with_fifteen_challenges() -> None:

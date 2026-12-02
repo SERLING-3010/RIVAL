@@ -97,6 +97,12 @@ def max_deficit(r: LegendRecord) -> int:
     return worst
 
 
+def tight_clean_second_half(r: LegendRecord) -> bool:
+    """Victoria por un gol sin goles del rival en el segundo tiempo (con descanso marcado en vivo)."""
+    rival_late = any(not e.mine_team and e.period == 2 for e in r.timeline or ())
+    return r.half_time is not None and r.result == "W" and r.scored - r.conceded == 1 and not rival_late
+
+
 def in_stoppage(e: GoalEvent, r: LegendRecord) -> bool:
     """El gol fue en el descuento del segundo tiempo."""
     return r.half_minutes is not None and e.period == 2 and e.added > 0

@@ -2,9 +2,9 @@
 
 from app.domain.feat_rules import Progress
 from app.domain.legend_counts import count_where, window_days
-from app.domain.legend_record import LegendRecord
+from app.domain.legend_record import LegendRecord, tight_clean_second_half
 from app.domain.legend_rules import Legend, LegendContext, Objective, any_of, objective, rating_at_least, streak_where
-from app.domain.prodigy_helpers import cards, cups_won, giant_win, not_lost, one_goal_win, won
+from app.domain.prodigy_helpers import cards, cups_won, giant_win, not_lost, won
 
 CURED_DAYS, CURED_MATCHES = 90, 15  # Fraguado
 
@@ -24,12 +24,6 @@ def _armored_cup(ctx: LegendContext) -> Progress:
     return any_of(ctx.records, armored)
 
 
-def _lock(r: LegendRecord) -> bool:
-    """Victoria por un gol sin goles del rival en el segundo tiempo (con descanso marcado en vivo)."""
-    rival_late = any(not e.mine_team and e.period == 2 for e in r.timeline or ())
-    return r.half_time is not None and one_goal_win(r) and not rival_late
-
-
 def _cured(records: list[LegendRecord]) -> Progress:
     """Ventana de 90 días con 15 partidos o más, ninguno recibiendo más de un gol."""
     return window_days(records, CURED_DAYS, len, CURED_MATCHES, counts=lambda r: True,
@@ -44,7 +38,7 @@ HORMIGON = Legend("PRODIGIO_HORMIGON", "Hormigón", (
     Objective("Copa blindada. Gana una copa sin recibir gol en todo el torneo.", False, _armored_cup),
     objective("Tres copas. 3 copas ganadas.", lambda rs: cups_won(rs, 3)),
     objective("Cierre. 10 victorias por un gol sin recibir en el segundo tiempo.",
-              lambda rs: count_where(rs, _lock, 10), live=True),
+              lambda rs: count_where(rs, tight_clean_second_half, 10), live=True),
     objective("Fraguado. 90 días sin recibir más de un gol por partido (15 partidos o más).", _cured),
     objective("Columna. Valoración de 9 o más en 10 partidos seguidos.",
               lambda rs: streak_where(rs, rating_at_least(9.0), 10)),

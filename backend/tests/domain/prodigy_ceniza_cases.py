@@ -54,10 +54,8 @@ CENIZA_CASES: list[Case] = [
      pctx([rec(cup_id=1, cup_champion=True), rec(day=1, rival=2, cup_id=2)])),
     (11, pctx(_PRESENT[0], team_matches=_PRESENT[1]), pctx(_ABSENT[0], team_matches=_ABSENT[1])),
     (12, pctx(many(20, away=True)), pctx([*many(19, away=True), rec(day=19, rival=1, away=True, result="D")])),
-    (13, pctx([*many(12, stars_avg=4.0), rec(day=12), *[rec(day=13 + i, rival=i % 3, stars_avg=4.0)
-                                                         for i in range(13)]]),
-     pctx([*many(12, stars_avg=4.0), rec(day=12, stars_avg=3.9), *[rec(day=13 + i, rival=i % 3, stars_avg=4.0)
-                                                                    for i in range(13)]])),
+    (13, pctx(many(25, stars_avg=4.0)),
+     pctx([*many(12, stars_avg=4.0), rec(day=12), *[rec(day=13 + i, rival=i % 3, stars_avg=4.0) for i in range(13)]])),
     (14, pctx(manylive(10, ev(F, minute=5), ev(minute=10))),
      pctx([*manylive(9, ev(F, minute=5), ev(minute=10)), live(ev(minute=10), ev(F, minute=15), day=9)])),
     (15, pctx(many(200)), pctx(many(199))),

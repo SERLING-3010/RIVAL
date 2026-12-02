@@ -2,7 +2,7 @@
 
 from app.domain.feat_rules import Progress
 from app.domain.legend_counts import count_where, window_days, window_n
-from app.domain.legend_record import GoalEvent, LegendRecord
+from app.domain.legend_record import GoalEvent, LegendRecord, tight_clean_second_half
 from app.domain.legend_rules import (
     Legend, LegendContext, Objective, Pred, any_of, best_of, burst, early, my_goals, objective, rating_at_least,
     streak_where, won_final,
@@ -39,11 +39,6 @@ def _cup_wall(ctx: LegendContext) -> Progress:
     return any_of(ctx.records, wall)
 
 
-def _tight_clean_second_half(r: LegendRecord) -> bool:
-    """Victoria por un gol sin goles del rival en el segundo tiempo (con descanso marcado en vivo)."""
-    rival_late = any(not e.mine_team and e.period == 2 for e in r.timeline or ())
-    return r.half_time is not None and r.result == "W" and r.scored - r.conceded == 1 and not rival_late
-
 
 RAYO = Legend("LEYENDA_RAYO", "Tormenta Eléctrica", (
     objective("2 goles tuyos con 3 minutos o menos de diferencia",
@@ -74,7 +69,7 @@ TITAN = Legend("LEYENDA_TITAN", "Titán", (
     objective("Una ventana de 30 días con 6 partidos o más y ninguno con más de un gol recibido",
               lambda rs: window_days(rs, 30, len, 6, counts=lambda r: True, keep=lambda r: r.conceded <= 1)),
     objective("5 victorias por un gol sin recibir en el segundo tiempo",
-              lambda rs: count_where(rs, _tight_clean_second_half, 5), live=True),
+              lambda rs: count_where(rs, tight_clean_second_half, 5), live=True),
     objective("Final de copa ganada sin recibir gol",
               lambda rs: any_of(rs, lambda r: won_final(r) and r.conceded == 0)),
     objective("50 partidos", lambda rs: count_where(rs, lambda r: True, 50)),

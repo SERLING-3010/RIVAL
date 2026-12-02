@@ -1,9 +1,13 @@
 """Contexto Prodigio: el de las leyendas más los datos de cartas y check-ins."""
 
+from datetime import timedelta
+
 from app.domain.prodigy_rules import ProdigyContext
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
 from app.persistence.models_matchday import MatchCheckIn
-from app.services import legend_history, prodigy_history
+from app.persistence.models_contracts import MatchContract
+from app.services import cup_queries, cup_service, legend_history, lineup_service, prodigy_history
+from tests.services.league_match_helpers import first_kickoff, league_with_teams, play
 from tests.services.manager_helpers import confirmed_match
 from tests.services.test_team_service import new_user
 
@@ -44,3 +48,19 @@ def test_empty_player(ctx, clock):
     assert (got.once_anio, got.feat_cards, got.check_ins) == (0, 0, 0)
     assert got.legends_owned == frozenset() and got.month_counts == {} and got.jm_years == frozenset()
 
+
+
+def test_cup_rounds_are_the_rounds_the_team_played(ctx, clock):
+    s = league_with_teams(ctx)
+    cup_service.create(ctx, s["organizer"], s["league"].id, first_kickoff(ctx), 7)
+    a_owner, _a_team = s["teams"]["a"]
+    c_owner, c_team = s["teams"]["c"]
+    semi = cup_queries.bracket(ctx, a_owner, s["league"].id).rounds[0].matches[1]
+    play(ctx, clock, ctx.db.get(MatchContract, semi.contract_id), [s["teams"]["b"][0], c_owner], 0, 1)
+    final = cup_queries.bracket(ctx, a_owner, s["league"].id).rounds[1].matches[0]
+    clock.advance(timedelta(days=4))
+    play(ctx, clock, ctx.db.get(MatchContract, final.contract_id), [a_owner, c_owner], 3, 1)
+    lineup_service.record(ctx, c_owner, final.contract_id, [(c_owner.id, 1)])
+    got = prodigy_history.context(ctx, c_owner.id)
+    [r] = got.records
+    assert got.cup_rounds == {(c_team.id, r.cup_id): frozenset({1, 2})}

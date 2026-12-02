@@ -6,9 +6,9 @@ from app.domain.feat_rules import Progress, flag
 from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_record import GoalEvent, LegendRecord, equalizers, in_stoppage, max_deficit, winning_goal
 from app.domain.legend_rules import (
-    Legend, Objective, any_of, distinct, my_goals, objective, rating_at_least, streak_where,
+    Legend, Objective, any_of, attendance, distinct, my_goals, objective, rating_at_least, streak_where,
 )
-from app.domain.prodigy_helpers import attendance, cups_won, scored, won
+from app.domain.prodigy_helpers import cups_won, scored, won
 
 COMEBACK_GAP = timedelta(days=60)  # días sin jugar (Resurgir)
 ASHES = 3  # goles que perdía (De las cenizas)
@@ -84,7 +84,7 @@ CENIZA = Legend("PRODIGIO_CENIZA", "Ceniza", (
     Objective("Siempre presente. 40 partidos seguidos de tu equipo jugados.", False, lambda c: attendance(c, 40)),
     objective("Viajero. 20 victorias de visitante.", lambda rs: count_where(rs, lambda r: r.away and won(r), 20)),
     objective("Constancia. Valoración de 8 o más en 25 partidos seguidos.",
-              lambda rs: streak_where([r for r in rs if r.stars_avg is not None], rating_at_least(8.0), 25)),
+              lambda rs: streak_where(rs, rating_at_least(8.0), 25)),
     objective("Nunca muerto. Gol estando tu equipo abajo en el marcador, en 10 partidos.",
               lambda rs: count_where(rs, _goal_while_behind, 10), live=True),
     objective("Veterano. 200 partidos jugados.", lambda rs: count_where(rs, lambda r: True, 200)),

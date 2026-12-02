@@ -6,8 +6,8 @@ from app.domain.feat_rules import Progress, flag
 from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_record import LegendRecord, in_stoppage
 from app.domain.legend_rules import (
-    Legend, LegendContext, Objective, any_of, best_of, distinct, my_goals, objective, streak_where, team_goals,
-    varied, won_final,
+    Legend, Objective, any_of, attendance, best_of, distinct, my_goals, objective, streak_where, team_goals,
+    won_final,
 )
 
 COMEBACK_GAP = timedelta(days=30)  # Fantasma 1: días sin jugar
@@ -33,20 +33,6 @@ def _stoppage_header(r: LegendRecord) -> bool:
     """Gol mío de cabeza (tipo confirmado por el rival) en el descuento del segundo tiempo: sin descanso marcado,
     un gol del segundo tiempo queda como descuento del primero, así que ese descuento no cuenta."""
     return any(in_stoppage(e, r) and e.kind == "CABEZA" for e in my_goals(r))
-
-
-def _attendance(ctx: LegendContext) -> Progress:
-    """La racha más larga de partidos seguidos de su equipo en los que estuvo, con rivales distintos."""
-    mine = {r.contract_id: r for r in ctx.records}
-    best, reached = 0, False
-    for contracts in ctx.team_matches.values():
-        run: list[LegendRecord] = []
-        for contract_id in contracts:
-            played = mine.get(contract_id)
-            run = [*run, played] if played is not None else []
-            best = max(best, len(run))
-            reached = reached or (len(run) >= ATTENDANCE and varied(run[-ATTENDANCE:]))
-    return Progress(min(best, ATTENDANCE), ATTENDANCE, reached)
 
 
 def _teams_in_a_month(records: list[LegendRecord]) -> Progress:
@@ -82,7 +68,8 @@ FANTASMA = Legend("LEYENDA_FANTASMA", "Fantasma", (
     objective("Gol contra equipos de 4 barrios distintos",
               lambda rs: distinct(rs, _scored, lambda r: r.opponent_neighborhood, 4)),
     objective("Gol en 3 finales de copa", lambda rs: count_where(rs, lambda r: r.cup_final and r.goals > 0, 3)),
-    Objective("15 partidos seguidos de tu equipo jugados, sin faltar a ninguno", False, _attendance),
+    Objective("15 partidos seguidos de tu equipo jugados, sin faltar a ninguno", False,
+              lambda c: attendance(c, ATTENDANCE)),
     objective("Gol con 2 equipos distintos en el mismo mes", _teams_in_a_month),
     objective("5 victorias en que tu equipo no marcó en el primer tiempo y tú sí en el segundo",
               lambda rs: count_where(rs, _late_ghost_win, 5), live=True),

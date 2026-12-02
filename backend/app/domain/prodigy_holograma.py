@@ -4,9 +4,10 @@ from app.domain.feat_rules import Progress, flag
 from app.domain.legend_counts import count_where
 from app.domain.legend_record import LegendRecord, in_last
 from app.domain.legend_rules import (
-    Legend, Pred, any_of, distinct, early, my_goals, objective, rating_at_least, streak_where,
+    Legend, LegendContext, Objective, Pred, any_of, distinct, early, my_goals, objective, rating_at_least, streak_where,
 )
 from app.domain.prodigy_helpers import both_halves, cards, not_lost, scored, won
+from app.domain.prodigy_rules import ProdigyContext
 
 REPLAY, REPLAY_SPAN = 3, 1  # partidos con gol en el mismo minuto, ± minutos (Repetición)
 EDGE = 10  # primeros y últimos minutos (Principio y final)
@@ -68,18 +69,20 @@ def _glitch(r: LegendRecord) -> bool:
     return behind
 
 
-def _cup_projection(records: list[LegendRecord]) -> Progress:
-    """En una copa ganada: gol en cada ronda que jugó con ese equipo, final incluida."""
+def _cup_projection(ctx: LegendContext) -> Progress:
+    """Copa ganada con gol mío en cada ronda que jugó su equipo (`cup_rounds`), final incluida; sin dato, no."""
+    rounds_of = ctx.cup_rounds if isinstance(ctx, ProdigyContext) else {}
     cups: dict[tuple[int, int], list[LegendRecord]] = {}
-    for r in records:
-        if r.cup_champion and r.cup_id is not None and r.cup_round is not None:
+    for r in ctx.records:
+        if r.cup_champion and r.cup_id is not None:
             cups.setdefault((r.team_id, r.cup_id), []).append(r)
 
-    def every_round(played: list[LegendRecord]) -> bool:
-        rounds = {r.cup_round for r in played}
-        return any(r.cup_final for r in played) and all(
-            any(scored(r) for r in played if r.cup_round == n) for n in rounds)
-    return flag(any(every_round(played) for played in cups.values()))
+    def every_round(key: tuple[int, int], played: list[LegendRecord]) -> bool:
+        rounds = rounds_of.get(key, frozenset())
+        if not rounds or not any(r.cup_final and r.cup_round == max(rounds) for r in played):
+            return False
+        return all(any(scored(r) for r in played if r.cup_round == n) for n in rounds)
+    return flag(any(every_round(key, played) for key, played in cups.items()))
 
 
 HOLOGRAMA = Legend("PRODIGIO_HOLOGRAMA", "Holograma", (
@@ -97,7 +100,7 @@ HOLOGRAMA = Legend("PRODIGIO_HOLOGRAMA", "Holograma", (
     objective("Glitch. Remonta 2 goles en el segundo tiempo, 3 veces.",
               lambda rs: count_where(rs, _glitch, 3), live=True),
     cards("Conexión estable. 50 partidos con check-in.", lambda c: c.check_ins, 50),
-    objective("Proyección de copa. Gol en todas las rondas de una copa que tu equipo gana.", _cup_projection),
+    Objective("Proyección de copa. Gol en todas las rondas de una copa que tu equipo gana.", False, _cup_projection),
     cards("Carga completa. 6 cartas de evento de tipos distintos.", lambda c: len(c.event_codes), 6),
     objective("Mapa de calor. Gol contra 30 rivales distintos.",
               lambda rs: distinct(rs, scored, lambda r: r.opponent_id, 30)),

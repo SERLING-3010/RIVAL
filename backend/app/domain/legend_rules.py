@@ -65,6 +65,20 @@ def streak_where(records: list[LegendRecord], pred: Pred, n: int, rivals: int = 
     return Progress(min(best, n), n, reached)
 
 
+def attendance(ctx: LegendContext, n: int) -> Progress:
+    """n partidos seguidos de su equipo (`team_matches`) en los que jugó, con rivales distintos."""
+    mine = {r.contract_id: r for r in ctx.records}
+    best, reached = 0, False
+    for contracts in ctx.team_matches.values():
+        run: list[LegendRecord] = []
+        for contract_id in contracts:
+            played = mine.get(contract_id)
+            run = [*run, played] if played is not None else []
+            best = max(best, len(run))
+            reached = reached or (len(run) >= n and varied(run[-n:]))
+    return Progress(min(best, n), n, reached)
+
+
 def best_of(records: list[LegendRecord], value: Value, target: int) -> Progress:
     got = max((value(r) for r in records), default=0)
     return Progress(min(max(got, 0), target), target, got >= target)
