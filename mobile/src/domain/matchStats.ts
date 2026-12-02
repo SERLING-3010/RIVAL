@@ -58,3 +58,13 @@ export function validateStats(
   }
   return { ok: true, stats };
 }
+
+/** Borra atajadas y penales atajados de un jugador (deja de ser el arquero). */
+export function withoutKeeperStats(
+  forms: Record<number, StatsForm>,
+  userId: number | null,
+): Record<number, StatsForm> {
+  const form = userId === null ? undefined : forms[userId];
+  if (userId === null || !form) return forms;
+  return { ...forms, [userId]: { ...form, saves: '', penaltiesSaved: '' } };
+}

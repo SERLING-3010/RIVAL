@@ -7,6 +7,7 @@ import { addKind, removeKindAt } from '../domain/goalKinds';
 import { lineupSeed } from '../domain/livePrefill';
 import { lineupFromForm } from '../domain/managerRules';
 import type { StatsForm } from '../domain/matchStats';
+import { withoutKeeperStats } from '../domain/matchStats';
 import { managerApi } from '../services/managerApi';
 import type { Action } from './useAction';
 import { useAction } from './useAction';
@@ -42,11 +43,17 @@ export function useLineup(
   const [goalkeeper, setGoalkeeper] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const action = useAction();
-  const handleToggle = useCallback((userId: number) => {
-    setPlayed((p) => (p.includes(userId) ? p.filter((id) => id !== userId) : [...p, userId]));
-    setGoalkeeper((g) => (g === userId ? null : g));
-    setError(null);
-  }, []);
+  const handleToggle = useCallback(
+    (userId: number) => {
+      setPlayed((p) => (p.includes(userId) ? p.filter((id) => id !== userId) : [...p, userId]));
+      if (goalkeeper === userId) {
+        setGoalkeeper(null);
+        setStats((s) => withoutKeeperStats(s, userId));
+      }
+      setError(null);
+    },
+    [goalkeeper],
+  );
   const handleGoals = useCallback((userId: number, text: string) => {
     setGoals((g) => ({ ...g, [userId]: text }));
     setError(null);
@@ -58,10 +65,14 @@ export function useLineup(
     }));
     setError(null);
   }, []);
-  const handleGoalkeeper = useCallback((userId: number) => {
-    setGoalkeeper((g) => (g === userId ? null : userId));
-    setError(null);
-  }, []);
+  const handleGoalkeeper = useCallback(
+    (userId: number) => {
+      setStats((s) => withoutKeeperStats(s, goalkeeper));
+      setGoalkeeper(goalkeeper === userId ? null : userId);
+      setError(null);
+    },
+    [goalkeeper],
+  );
   const handleAddKind = useCallback(
     (userId: number, kind: GoalKind) => {
       const scored = Number((goals[userId] ?? '').trim() || '0') || 0;
