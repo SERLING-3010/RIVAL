@@ -76,3 +76,15 @@ export function formationLines(formation: string | null): number[] {
   if (!formation || !/^\d(-\d){1,4}$/.test(formation)) return [];
   return [1, ...formation.split('-').map(Number)];
 }
+
+/** Los puntos de la formación en el pizarrón de la carta (caja de 210 × 305): arquero abajo, ataque arriba. */
+export function formationDots(formation: string | null): { x: number; y: number; key: string }[] {
+  const rows = formationLines(formation);
+  return rows.flatMap((n, r) =>
+    Array.from({ length: n }, (_, i) => ({
+      x: 104 + (88 * (i + 1)) / (n + 1),
+      y: 138 - (r * 96) / Math.max(rows.length - 1, 1),
+      key: `${r}-${i}`,
+    })),
+  );
+}

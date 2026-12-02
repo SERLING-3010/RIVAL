@@ -40,6 +40,8 @@ export function CoachCardScreen({ controller, onBack, newExtra }: Props) {
                   frame={{ kind: 'wood' }}
                   accent={newExtra.reveal.color}
                   emblem={COACH_FEATS[newExtra.reveal.code]?.emblem}
+                  look={newExtra.reveal.code}
+                  gpu="live"
                   tab={{
                     text: newExtra.reveal.title.toUpperCase(),
                     bg: newExtra.reveal.color,
@@ -61,6 +63,8 @@ export function CoachCardScreen({ controller, onBack, newExtra }: Props) {
                   lo: COACH_TIER_METAL[card.tier][1],
                 }}
                 accent={COACH_TIER_METAL[card.tier][0]}
+                look={card.tier}
+                gpu={newExtra?.reveal ? 'still' : 'live'}
                 tab={{
                   text: COACH_TIER_LABEL[card.tier],
                   bg: COACH_TIER_METAL[card.tier][0],

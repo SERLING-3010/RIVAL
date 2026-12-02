@@ -4,8 +4,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
-import { formationLines } from '../../domain/coachModels';
+import { formationDots as dots } from '../../domain/coachModels';
 import type { EmblemKey } from '../../domain/featLooks';
+import { COACH_SHADERS } from '../coach/coachShaders';
+import { TierCanvas } from '../tier/TierCanvas';
 import { FeatEmblem } from './FeatEmblem';
 
 export const PIZARRA_W = 210;
@@ -27,23 +29,17 @@ interface Props {
   accent: string; // color de tiza de la jugada, la formación escrita y el emblema
   emblem?: EmblemKey;
   tab: { text: string; bg: string; ink: string };
+  look?: string; // nivel o hazaña del DT: su fondo animado en la GPU, si tiene
+  gpu?: 'live' | 'still' | 'svg'; // quieto salvo la carta grande; `svg`: el pizarrón SVG
 }
 
-function dots(formation: string | null) {
-  const rows = formationLines(formation);
-  return rows.flatMap((n, r) =>
-    Array.from({ length: n }, (_, i) => ({
-      x: 104 + (88 * (i + 1)) / (n + 1),
-      y: 138 - (r * 96) / Math.max(rows.length - 1, 1),
-      key: `${r}-${i}`,
-    })),
-  );
-}
-
-export function PizarraFace({ id, media, formation, name, stats, frame, accent, emblem, tab }: Props) {
+export function PizarraFace(props: Props) {
+  const { id, media, formation, name, stats, frame, accent, emblem, tab, look, gpu = 'still' } = props;
+  const shader = gpu === 'svg' || !look ? undefined : COACH_SHADERS[look];
   const rim = frame.kind === 'metal' ? `url(#rim-${id})` : '#7A5232';
   return (
     <View style={styles.card} accessible accessibilityLabel={`${tab.text}: ${name}, media ${media}`}>
+      {shader ? <TierCanvas shader={shader} still={gpu === 'still'} /> : null}
       <Svg width={PIZARRA_W} height={PIZARRA_H} style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id={`board-${id}`} x1="0" y1="0" x2="0.3" y2="1">
@@ -58,12 +54,14 @@ export function PizarraFace({ id, media, formation, name, stats, frame, accent, 
             </LinearGradient>
           ) : null}
         </Defs>
-        <Polygon
-          points={SHAPE}
-          fill={`url(#board-${id})`}
-          stroke={rim}
-          strokeWidth={frame.kind === 'metal' ? 5 : 7}
-        />
+        {shader ? null : (
+          <Polygon
+            points={SHAPE}
+            fill={`url(#board-${id})`}
+            stroke={rim}
+            strokeWidth={frame.kind === 'metal' ? 5 : 7}
+          />
+        )}
         <Rect
           x={104}
           y={34}

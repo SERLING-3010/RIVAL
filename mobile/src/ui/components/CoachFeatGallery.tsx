@@ -33,6 +33,7 @@ export function CoachFeatGallery({ coach }: { coach: CoachCard }) {
                   frame={{ kind: 'wood' }}
                   accent={look.chalk}
                   emblem={look.emblem}
+                  look={f.code}
                   tab={{ text: look.name.toUpperCase(), bg: look.chalk, ink: '#1E2A25' }}
                 />
               </View>
