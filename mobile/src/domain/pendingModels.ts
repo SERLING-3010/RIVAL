@@ -29,6 +29,7 @@ const URGENT = new Set([
   'CALLUP',
   'REFEREE_RESULT',
   'CONFIRM_GOAL_KINDS', // Sprint 23: vence a las 72 horas
+  'CONFIRM_MATCH_STATS', // vence a las 72 horas, igual que los goles con tipo
   'CHALLENGE_RECEIVED', // Sprint 25
   'OFFERS_RECEIVED',
 ]);

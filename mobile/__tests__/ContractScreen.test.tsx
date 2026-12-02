@@ -30,6 +30,7 @@ describe('ContractScreen', () => {
       <ContractScreen
         controller={controller}
         goalClaims={noClaims()}
+        statClaims={noClaims()}
         onPropose={jest.fn()}
         onActivity={jest.fn()}
         onBookVenue={jest.fn()}
@@ -48,6 +49,7 @@ describe('ContractScreen', () => {
       <ContractScreen
         controller={contractController(contract({ is_admin: false }))}
         goalClaims={noClaims()}
+        statClaims={noClaims()}
         onPropose={jest.fn()}
         onActivity={jest.fn()}
         onBookVenue={jest.fn()}
@@ -71,6 +73,7 @@ describe('ContractScreen', () => {
       <ContractScreen
         controller={controller}
         goalClaims={noClaims()}
+        statClaims={noClaims()}
         onPropose={jest.fn()}
         onActivity={jest.fn()}
         onBookVenue={jest.fn()}
@@ -91,6 +94,7 @@ describe('ContractScreen', () => {
       <ContractScreen
         controller={controller}
         goalClaims={noClaims()}
+        statClaims={noClaims()}
         onPropose={jest.fn()}
         onActivity={jest.fn()}
         onBookVenue={jest.fn()}

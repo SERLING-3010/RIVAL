@@ -4,6 +4,7 @@ import { Alert, StyleSheet, Text } from 'react-native';
 
 import type { ContractController } from '../../controllers/useContracts';
 import type { GoalClaimsController } from '../../controllers/useGoalClaims';
+import type { StatClaimsController } from '../../controllers/useStatClaims';
 import type { Contract } from '../../domain/contractModels';
 import type { LivePhase } from '../../domain/liveModels';
 import { CONTRACT_STATUS_LABEL, contractActions } from '../../domain/contractRules';
@@ -17,6 +18,7 @@ import { GoalClaimsPanel } from '../components/GoalClaimsPanel';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ResultPanel } from '../components/ResultPanel';
 import { Screen } from '../components/Screen';
+import { StatClaimsPanel } from '../components/StatClaimsPanel';
 import { StateView } from '../components/StateView';
 import { TextField } from '../components/TextField';
 import { colors, font } from '../theme';
@@ -24,6 +26,7 @@ import { colors, font } from '../theme';
 interface Props {
   controller: ContractController;
   goalClaims: GoalClaimsController;
+  statClaims: StatClaimsController;
   onPropose: (contract: Contract) => void;
   onActivity: (contractId: number) => void;
   onBookVenue: (contract: Contract) => void;
@@ -87,14 +90,11 @@ export function ContractScreen(props: Props) {
                 suggested={props.live?.suggested}
               />
               <GoalClaimsPanel controller={props.goalClaims} />
+              <StatClaimsPanel controller={props.statClaims} />
               {can.canSign ? <PrimaryButton label="Firmar" disabled={busy} onPress={confirmSign} /> : null}
               {can.canRejectAmendment ? (
                 <PrimaryButton
-                  label={
-                    contract.current.proposed_by_side === contract.my_side
-                      ? 'Retirar mi cambio'
-                      : 'Rechazar cambio'
-                  }
+                  label={contract.current.proposed_by_side === contract.my_side ? 'Retirar mi cambio' : 'Rechazar cambio'}
                   variant="secondary"
                   disabled={busy}
                   onPress={() => void controller.handleRejectAmendment(contract.current.version)}

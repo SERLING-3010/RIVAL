@@ -4,6 +4,7 @@ import type { ActivityScope } from '../controllers/useActivity';
 import { useActivity } from '../controllers/useActivity';
 import { useContract, useContractProposal, useTeamContracts } from '../controllers/useContracts';
 import { useGoalClaims } from '../controllers/useGoalClaims';
+import { useStatClaims } from '../controllers/useStatClaims';
 import type { Route } from '../controllers/useNavigator';
 import { useLiveMatch } from '../controllers/useLiveMatch';
 import { formFromTerms } from '../domain/contractForm';
@@ -48,6 +49,7 @@ export function ContractDetail({ token, navigator, contractId }: MatchCtx & { co
       controller={controller}
       live={{ pill, suggested: suggestedScore(live), phase: live?.phase ?? null }}
       goalClaims={useGoalClaims(token, contractId)}
+      statClaims={useStatClaims(token, contractId)}
       onPropose={(contract) => navigator.push({ name: 'proposeContract', contract })}
       onBookVenue={(contract) => {
         const terms = (contract.signed ?? contract.current).terms;
