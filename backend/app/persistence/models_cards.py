@@ -25,6 +25,24 @@ class GoalClaim(Base):
     decided_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 
 
+class StatClaim(Base):
+    """Asistencias, atajadas o penales atajados marcados en la planilla. Cuentan solo si el rival confirma."""
+
+    __tablename__ = "stat_claim"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contract_id: Mapped[int] = mapped_column(ForeignKey("match_contract.id"), index=True)
+    team_id: Mapped[int] = mapped_column(ForeignKey("team.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"), index=True)
+    stat: Mapped[str] = mapped_column(String(15))
+    amount: Mapped[int]
+    status: Mapped[str] = mapped_column(String(12), index=True)  # PENDING, CONFIRMED, REJECTED
+    claimed_by: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
+    claimed_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+
+
 class SpecialCard(Base):
     """Carta especial ganada. No se borra aunque la media baje después."""
 

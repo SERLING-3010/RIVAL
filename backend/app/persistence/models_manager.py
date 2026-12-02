@@ -5,6 +5,7 @@ El libro de monedas solo recibe asientos nuevos (suma o resta); el saldo es la s
 
 from datetime import datetime
 
+import sqlalchemy as sa
 from sqlalchemy import ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -23,6 +24,7 @@ class MatchAppearance(Base):
     team_id: Mapped[int] = mapped_column(ForeignKey("team.id"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"), index=True)
     goals: Mapped[int] = mapped_column(default=0)
+    goalkeeper: Mapped[bool] = mapped_column(default=False, server_default=sa.false())
     recorded_by: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
     recorded_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
