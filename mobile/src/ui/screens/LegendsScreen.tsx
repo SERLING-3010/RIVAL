@@ -6,7 +6,6 @@ import { ScrollView, StyleSheet } from 'react-native';
 import type { Loader } from '../../controllers/useLoader';
 import type { CardFaceData } from '../../domain/cardModels';
 import type { Legend, LegendCode } from '../../domain/legendModels';
-import { PrimaryButton } from '../components/PrimaryButton';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
 import { LegendRow } from '../legend/LegendRow';
@@ -15,14 +14,12 @@ interface Props {
   controller: Loader<Legend[]>;
   face: CardFaceData;
   onBack: () => void;
-  onPrototype?: () => void; // prototipo de las cartas Prodigio
 }
 
-export function LegendsScreen({ controller, face, onBack, onPrototype }: Props) {
+export function LegendsScreen({ controller, face, onBack }: Props) {
   const [open, setOpen] = useState<LegendCode | null>(null);
   return (
     <Screen title="Láminas de leyenda" tone="dark" onBack={onBack}>
-      {onPrototype ? <PrimaryButton label="Probar Prodigios" variant="secondary" onPress={onPrototype} /> : null}
       <StateView state={controller.state} onRetry={controller.handleReload}>
         {(legends) => (
           <ScrollView contentContainerStyle={styles.list}>

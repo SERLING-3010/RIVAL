@@ -1,27 +1,63 @@
-# Prototipo: cartas de la familia «Prodigios»
+# Cartas «Prodigios»: componentes definitivos
 
-Prototipo desechable (spike) para juzgar en un iPhone real, con Expo Go, las cartas animadas de nivel
-«juego deportivo premium» de los siete poderes, cada uno en Héroe y Villano. Datos fijos, sin
-backend. Código aislado en `mobile/src/ui/prodigy/` y `mobile/src/ui/screens/ProdigyDemoScreen.tsx`.
-Sin paquetes nuevos: Skia 2.14 y Reanimated 4.7. Voltaje fue el primero y el aprobado; los otros
-cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
+Componentes de producción de las cartas Prodigio (siete poderes, cada uno en Héroe y Villano), con
+los datos reales del jugador. El aspecto es el del prototipo que el dueño aprobó en su iPhone: un
+solo `<Canvas>` de Skia por carta, paralaje 2,5D con el sensor de gravedad, brillo del marco que
+sigue la inclinación, partículas en sombreadores de GPU, barrido de brillo, texto de Skia y
+secuencia de revelación. Código en `mobile/src/ui/prodigy/`. Sin paquetes nuevos: Skia 2.14 y
+Reanimated 4.7. La pantalla de prueba («Probar Prodigios», `ProdigyDemoScreen`) ya no existe.
 
-## Cómo abrirlo
+## Uso
 
-1. `cd mobile && npx expo start` y abrir el proyecto en Expo Go.
-2. Iniciar sesión → «Láminas de leyenda» → botón «Probar Prodigios» (arriba).
-3. En la pantalla «Prueba: Prodigios»: fichas de poder (Voltaje, Escarcha, Brasa, Ceniza, Neón,
-   Hormigón, Holograma), fichas Héroe / Villano, una carta grande (300 px) y «Ver revelación», que funciona con
-   cualquier poder.
+```tsx
+<ProdigyCard
+  power="voltaje"          // PowerKey (PRODIGY_POWER traduce el código del backend)
+  karma={page.karma.side}  // KarmaSide del dominio: 'HEROE' | 'VILLANO'; el color sigue al karma actual
+  media={96}
+  position="DC"
+  name="Ana Ruiz"
+  stats={['VEL 97', 'REG 93', 'TIR 91', 'PAS 88', 'FÍS 84', 'DEF 52']}
+  width={300}              // opcional; por defecto 280. El alto sale de la proporción 280×400
+  still                    // opcional: fotograma fijo para listas
+  onRevealed={marcarVista} // opcional: la carta se revela al montarse y avisa al terminar
+/>
+```
+
+- **Datos:** la media y la posición van arriba a la izquierda; el nombre (en mayúsculas) debajo del
+  título del poder; las estadísticas se agrupan de a tres por línea («VEL 97 · REG 93 · TIR 91»),
+  como mucho dos líneas (`statLines`).
+- **Accesibilidad:** el lienzo se anuncia como «Carta Prodigio Voltaje, Héroe: Ana Ruiz, media 96, DC».
+- **Karma:** hay un solo tipo, el del dominio (`KarmaSide` en `src/domain/prodigyModels.ts`, que
+  también usa `Karma.side`). `palette.ts` solo decide cómo se ve cada lado (`KARMA_TAG`, `KARMA_WORD`).
+
+## Carta viva y carta quieta
+
+Igual que `LegendCanvas` (`StillLegendCanvas` / `AnimatedLegendCanvas`), `ProdigyFrame.tsx` tiene
+dos componentes:
+
+- `AnimatedProdigyFrame`: `useLiveMotion` (reloj de Skia, `useAnimatedSensor` de gravedad y un
+  `useFrameCallback` para inclinación y brillo).
+- `StillProdigyFrame`: con `still` o con «Reducir movimiento». Tiempo fijo (2,5 s), sin inclinación
+  ni brillo; no llama a `useClock` ni a `useAnimatedSensor`, así que nada corre por fotograma.
+
+## Revelación
+
+- `useReveal(reduceMotion, onRevealed?)` crea la secuencia y su `play()`; al terminar llama a
+  `onRevealed` en el hilo de JS (con «Reducir movimiento», enseguida y sin animar).
+- `RevealStage` recibe las mismas props que la carta (salvo `onRevealed`) y un `reveal`: dibuja el
+  velo, la ráfaga y la carta. Quien lo usa decide cuándo llamar a `play()` (Tarea 8: cartas ganadas).
+- `ProdigyCard` con `onRevealed` hace eso mismo por su cuenta: monta el escenario y llama a `play()`
+  una vez al montarse.
 
 ## Estructura
 
-- `powers.ts`: definición de cada poder (`PowerDef`): clave, nombre, título, media, posición,
-  estadísticas, SkSL de fondo, SkSL de partículas y, por karma, colores c0 (profundo), c1
-  (principal), c2 (núcleo) y contorno del texto.
-- Capas compartidas, sin duplicar: inclinación y paralaje (`useCardMotion.ts`), marco metálico
-  holográfico (`shaders/sheen.ts`), barrido de brillo (`GlintLayer.tsx`), datos (`DataLayer.tsx`),
-  giro 3D (`ProdigyCard.tsx`) y revelación (`useReveal.ts`, `RevealStage.tsx`, `shaders/burst.ts`).
+- `cardData.ts`: props públicas (`ProdigyCardProps`), `statLines` y `resolveCard` (poder, aspecto
+  del karma, textos y etiqueta accesible).
+- `powers.ts`: por poder (`PowerDef`) clave, nombre, título, SkSL de fondo, SkSL de partículas y,
+  por lado, colores c0 (profundo), c1 (principal), c2 (núcleo) y contorno del texto.
+- `ProdigyCard.tsx` (pública) → `ProdigyFrame.tsx` (giro 3D, viva o quieta) → `ProdigyCanvas.tsx`
+  (lienzo único) → `DataLayer.tsx`, `GlintLayer.tsx`.
+- Movimiento: `useCardMotion.ts`; revelación: `useReveal.ts`, `RevealStage.tsx`, `shaders/burst.ts`.
 - Cada fondo recibe `time`, `resolution`, `tilt`, `ignite`, `c0`, `c1`, `c2` y termina con el mismo
   cierre (`FINISH` en `shaders/common.ts`: apagado por `ignite`, viñeta y compresión de luces).
   Cada campo de partículas recibe lo mismo salvo `c0` y se mezcla en «screen».
@@ -47,44 +83,33 @@ cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
 | b. Partículas del poder | Ver tabla anterior; mezcla «screen». | Media (6–26 px por rad según la capa) |
 | c. Marco (`shaders/sheen.ts`) | Metal cepillado con brillo holográfico que sigue la inclinación y un pulso que lo recorre. | Fijo: la luz es lo que se mueve |
 | d. Barrido (`GlintLayer.tsx`) | Franja blanca diagonal al inclinar rápido (> 1,4 rad/s) o cada 4,5 s. | — |
-| e. Datos (`DataLayer.tsx`) | Media, posición, poder, karma, «PRODIGIO» y dos líneas de estadísticas, con contorno oscuro. | La mayor (14 px) |
+| e. Datos (`DataLayer.tsx`) | Media, posición, poder, karma, nombre del jugador y hasta dos líneas de estadísticas, con contorno oscuro. Un texto más ancho que la carta se achica. | La mayor (14 px) |
 
 **Inclinación** (`useCardMotion.ts`): sensor de gravedad de Reanimated en el hilo de UI, medido
 contra una postura de reposo que se adapta en ~2 s, limitado a ±0,5 rad y suavizado. Sin sensor
-(simulador) hay un vaivén automático; con «Reducir movimiento» la carta queda quieta.
+(simulador) hay un vaivén automático. El tiempo de los sombreadores sale del reloj de Skia
+(`useClock`). Reloj y sensor solo existen en la carta viva.
 
 **Revelación** (~2,5 s): oscurecer → túnel de luz con destello en los colores del poder → la carta
 gira de 90° a 0° con resorte y crece de 0,6 a 1 → las capas se encienden (`ignite` 0→1) → vuelve la luz.
 
-## Qué mirar en el teléfono
-
-- Fluidez: que no baje de 60 fps en ningún poder, sobre todo Neón (evalúa el sello 3 veces por la
-  franja cromática) y Hormigón (6 celdas × 7 elementos por píxel en las partículas).
-- Holograma: que la figura (alas y espada, o cuernos y garras) se lea bien y que los fallos se sientan breves y no molestos.
-- Que cada poder se distinga a primera vista y por el movimiento de sus partículas.
-- Legibilidad del texto en cada karma, en especial Escarcha Héroe (fondo claro en el copo),
-  Hormigón Héroe (columnas claras) y Ceniza en el momento de más quemado (el texto queda sobre carbón y agujeros).
-- Escarcha: que el copo se vea facetado y nítido y que la escarcha parezca vidrio helado.
-- Brasa: que la onda expansiva se note sin marear.
-- Ceniza: que parezca papel quemándose (filo fino, carbón, agujeros) y que la restauración sea suave.
-- Hormigón: que las columnas se lean en 3D (caras y paredes) y que la luz siga la inclinación.
-- Temperatura del teléfono tras un par de minutos con la pantalla abierta.
-
 ## Límites conocidos
 
-- [POR VERIFICAR] Aspecto y rendimiento reales de los cinco poderes nuevos: solo se verificó que
-  compilan en CanvasKit (jest); no se han visto en pantalla ni en un dispositivo.
 - [SUPUESTO] El signo de los ejes de gravedad puede diferir entre iOS y Android.
-- Cambiar de poder recompila sus dos sombreadores (un instante la primera vez).
-- Datos y estadísticas inventados; Hormigón usa estadísticas de portero.
-- Ceniza y Hormigón se rehicieron tras la revisión en el iPhone. Se revisaron con fotogramas fijos renderizados en CanvasKit (jest), no en un dispositivo. [SIMULACIÓN]
-- Hormigón: si dos paredes coinciden en un rincón entre muestras, puede faltar una astilla de pared; las esquirlas que salen de su columna pueden quedar recortadas en el borde de la celda.
-- Es un spike: si se aprueba, hay que integrarlo con datos reales, pruebas de capas y revisión de
-  rendimiento antes de usarlo en producción.
+- Cambiar de poder recompila sus dos sombreadores (un instante la primera vez); en una lista con
+  varias cartas cada una compila los suyos.
+- [POR VERIFICAR] En jest no hay fuentes del sistema: la capa de datos no dibuja texto en las
+  pruebas, así que la posición del nombre real y de las estadísticas solo se ve en el teléfono.
+- [POR VERIFICAR] Rendimiento con varias cartas vivas a la vez en pantalla: conviene `still` en listas.
+- Hormigón: si dos paredes coinciden en un rincón entre muestras, puede faltar una astilla de pared;
+  las esquirlas que salen de su columna pueden quedar recortadas en el borde de la celda.
 
 ## Verificación
 
 - `npx tsc --noEmit`: sin errores. [VERIFICADO EN ENTORNO]
-- `npm test`: node 107/107 y jest 39 suites / 163 pruebas. `__tests__/ProdigyDemo.test.tsx` compila
-  los 14 sombreadores de poder y los 2 compartidos, cambia Héroe/Villano y recorre las siete fichas de
-  poder comprobando la etiqueta accesible de la carta. [VERIFICADO EN ENTORNO]
+- `npm test`: node 111/111 y jest 40 suites / 181 pruebas. [VERIFICADO EN ENTORNO]
+  - `__tests__/ProdigyShaders.test.tsx`: compilan los 14 sombreadores de poder (distintos) y los 2 compartidos.
+  - `__tests__/ProdigyCard.test.tsx`: con «reducir movimiento» o `still` no se llama a `useClock` ni a
+    `useAnimatedSensor` y la carta animada sí (control); las 14 combinaciones poder × karma se
+    dibujan con su etiqueta; la revelación avisa con `onRevealed`; `RevealStage` funciona con las
+    props nuevas; `statLines`.

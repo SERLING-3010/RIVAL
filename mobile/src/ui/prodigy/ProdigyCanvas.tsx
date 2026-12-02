@@ -11,15 +11,15 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import { cardPath } from '../legend/cardPath';
 import { colorUniforms } from '../legend/uniforms';
+import type { Resolved } from './cardData';
 import { DataLayer } from './DataLayer';
 import { GlintLayer } from './GlintLayer';
 import { BASE_H, BASE_W } from './palette';
-import type { KarmaLook } from './palette';
 import type { PowerDef } from './powers';
 import { PRODIGY_SHADERS } from './shaders';
 import type { CardMotion } from './useCardMotion';
 
-type Props = { width: number; power: PowerDef; look: KarmaLook; motion: CardMotion; ignite: SharedValue<number> };
+type Props = { width: number; card: Resolved; motion: CardMotion; ignite: SharedValue<number> };
 
 type Effects = { background: SkRuntimeEffect | null; particles: SkRuntimeEffect | null; sheen: SkRuntimeEffect | null };
 
@@ -34,7 +34,8 @@ function useEffects(power: PowerDef): Effects {
   return { background, particles, sheen };
 }
 
-export function ProdigyCanvas({ width, power, look, motion, ignite }: Props) {
+export function ProdigyCanvas({ width, card, motion, ignite }: Props) {
+  const { power, look, text, label } = card;
   const fx = useEffects(power);
   const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(BASE_W, BASE_H)), []);
   const palette = useMemo(() => colorUniforms(look.colors), [look]);
@@ -62,7 +63,7 @@ export function ProdigyCanvas({ width, power, look, motion, ignite }: Props) {
   return (
     <Canvas
       style={{ width, height: scale * BASE_H }}
-      accessibilityLabel={`Carta ${power.name}, ${look.tag}`}
+      accessibilityLabel={label}
       testID="prodigy-canvas"
     >
       <Group transform={[{ scale }]}>
@@ -87,7 +88,7 @@ export function ProdigyCanvas({ width, power, look, motion, ignite }: Props) {
               </Path>
             </>
           ) : null}
-          <DataLayer power={power} look={look} tiltX={tiltX} tiltY={tiltY} />
+          <DataLayer power={power} look={look} text={text} tiltX={tiltX} tiltY={tiltY} />
           <GlintLayer glint={glint} />
         </Group>
       </Group>

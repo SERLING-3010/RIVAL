@@ -5,7 +5,8 @@
 //   1,50 s  las capas de energía se encienden (ignite 0→1);
 //   2,10 s  la oscuridad se retira.
 // Con «reducir movimiento» la carta queda directamente en su estado final.
-import { useCallback } from 'react';
+// Al terminar (o enseguida, sin movimiento) se llama a onRevealed en el hilo de JS.
+import { useCallback, useEffect, useRef } from 'react';
 import {
   Easing,
   useSharedValue,
@@ -15,6 +16,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 export type Reveal = {
   flip: SharedValue<number>; // grados en Y
@@ -28,13 +30,19 @@ export type Reveal = {
 
 const CARD_AT = 900;
 
-export function useReveal(reduceMotion: boolean): Reveal {
+export function useReveal(reduceMotion: boolean, onRevealed?: () => void): Reveal {
   const flip = useSharedValue(0);
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
   const dark = useSharedValue(0);
   const burst = useSharedValue(0);
   const ignite = useSharedValue(1);
+  // El aviso se guarda en una ref: cambiarlo no rehace play ni la animación en curso.
+  const notify = useRef(onRevealed);
+  useEffect(() => {
+    notify.current = onRevealed;
+  }, [onRevealed]);
+  const done = useCallback(() => notify.current?.(), []);
 
   const play = useCallback(() => {
     if (reduceMotion) {
@@ -44,6 +52,7 @@ export function useReveal(reduceMotion: boolean): Reveal {
       dark.value = 0;
       burst.value = 0;
       ignite.value = 1;
+      done();
       return;
     }
     flip.value = 90;
@@ -53,7 +62,13 @@ export function useReveal(reduceMotion: boolean): Reveal {
     ignite.value = 0;
     dark.value = withSequence(
       withTiming(1, { duration: 200 }),
-      withDelay(1900, withTiming(0, { duration: 450 })),
+      withDelay(
+        1900,
+        withTiming(0, { duration: 450 }, (finished) => {
+          'worklet';
+          if (finished) scheduleOnRN(done);
+        }),
+      ),
     );
     burst.value = withSequence(
       withDelay(200, withTiming(1, { duration: 1000, easing: Easing.out(Easing.quad) })),
@@ -63,7 +78,7 @@ export function useReveal(reduceMotion: boolean): Reveal {
     flip.value = withDelay(CARD_AT, withSpring(0, { damping: 11, stiffness: 90 }));
     scale.value = withDelay(CARD_AT, withSpring(1, { damping: 7, stiffness: 120 }));
     ignite.value = withDelay(1500, withTiming(1, { duration: 900, easing: Easing.in(Easing.quad) }));
-  }, [reduceMotion, flip, scale, opacity, dark, burst, ignite]);
+  }, [reduceMotion, flip, scale, opacity, dark, burst, ignite, done]);
 
   return { flip, scale, opacity, dark, burst, ignite, play };
 }

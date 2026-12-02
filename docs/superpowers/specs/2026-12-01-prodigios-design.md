@@ -2,7 +2,7 @@
 
 Fecha: 01/12/2026. Estado: por aprobar por el dueño.
 
-- **Diseño visual aprobado** en el teléfono: prototipos `mobile/src/ui/prodigy/`, documentados en `docs/prototipos-prodigios.md`.
+- **Diseño visual aprobado** en el teléfono: prototipos `mobile/src/ui/prodigy/`, documentados en `docs/prodigios-componentes.md`.
 - **Desafíos y karma:** en el lienzo, página «Modo manager», mesas «Prodigios».
 
 ## Para qué

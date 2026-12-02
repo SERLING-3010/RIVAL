@@ -1,46 +1,36 @@
-// Carta Prodigio (de cualquier poder) con su movimiento: además del paralaje interno de cada capa, toda la
-// carta gira un poco en 3D siguiendo la inclinación, y la revelación la gira y la escala.
-// Con «reducir movimiento» se usa la variante quieta (sin sensor ni reloj).
-import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
+// Carta Prodigio definitiva (cualquier poder, Héroe o Villano) con los datos reales del jugador.
+// - Sin onRevealed: la carta en reposo, viva o quieta (`still` o «reducir movimiento»).
+// - Con onRevealed: se monta dentro del escenario de revelación, la secuencia arranca sola y,
+//   al terminar, avisa (con «reducir movimiento» avisa enseguida).
+import { useEffect } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import type { KarmaLook } from './palette';
-import type { PowerDef } from './powers';
-import { ProdigyCanvas } from './ProdigyCanvas';
-import type { Reveal } from './useReveal';
-import { useLiveMotion, useStillMotion } from './useCardMotion';
-import type { CardMotion } from './useCardMotion';
+import { DEFAULT_WIDTH, resolveCard } from './cardData';
+import type { ProdigyCardProps } from './cardData';
+import { ProdigyFrame } from './ProdigyFrame';
+import { RevealStage } from './RevealStage';
+import { useReveal } from './useReveal';
 
-type Props = { width: number; power: PowerDef; look: KarmaLook; reveal: Reveal };
+export type { ProdigyCardProps };
 
-const TILT_DEG = 16; // grados de giro de la carta por rad de inclinación
-
-function Framed({ width, power, look, reveal, motion }: Props & { motion: CardMotion }) {
-  const { tiltX, tiltY } = motion;
-  const style = useAnimatedStyle(() => ({
-    opacity: reveal.opacity.value,
-    transform: [
-      { perspective: 900 },
-      { rotateY: `${reveal.flip.value + tiltX.value * TILT_DEG}deg` },
-      { rotateX: `${-tiltY.value * TILT_DEG}deg` },
-      { scale: reveal.scale.value },
-    ],
-  }));
+function RestingCard(props: ProdigyCardProps) {
+  const reveal = useReveal(true); // en su estado final: no corre ninguna animación
   return (
-    <Animated.View style={style}>
-      <ProdigyCanvas width={width} power={power} look={look} motion={motion} ignite={reveal.ignite} />
-    </Animated.View>
+    <ProdigyFrame width={props.width ?? DEFAULT_WIDTH} card={resolveCard(props)} reveal={reveal} still={props.still} />
   );
 }
 
-function LiveCard(props: Props) {
-  return <Framed {...props} motion={useLiveMotion()} />;
+function RevealingCard({ onRevealed, ...props }: ProdigyCardProps & { onRevealed: () => void }) {
+  const reduceMotion = useReducedMotion() || props.still === true;
+  const reveal = useReveal(reduceMotion, onRevealed);
+  const { play } = reveal;
+  useEffect(() => {
+    play(); // una vez al montarse
+  }, [play]);
+  return <RevealStage {...props} reveal={reveal} />;
 }
 
-function StillCard(props: Props) {
-  return <Framed {...props} motion={useStillMotion()} />;
-}
-
-export function ProdigyCard(props: Props) {
-  const reduceMotion = useReducedMotion();
-  return reduceMotion ? <StillCard {...props} /> : <LiveCard {...props} />;
+export function ProdigyCard(props: ProdigyCardProps) {
+  const { onRevealed } = props;
+  return onRevealed ? <RevealingCard {...props} onRevealed={onRevealed} /> : <RestingCard {...props} />;
 }

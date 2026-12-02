@@ -12,7 +12,7 @@ const FROM = -160; // el centro va de (FROM, FROM) a (FROM + TRAVEL, FROM + TRAV
 const TRAVEL = 640;
 const COLORS = ['#FFFFFF00', '#FFFFFF8C', '#FFFFFF00'];
 
-export function GlintLayer({ glint }: { glint: SharedValue<number> }) {
+export function GlintLayer({ glint }: { glint: Readonly<SharedValue<number>> }) {
   const start = useDerivedValue(() => {
     const c = FROM + glint.value * TRAVEL;
     return { x: c - DIR.x * HALF, y: c - DIR.y * HALF };

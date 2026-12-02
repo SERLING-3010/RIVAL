@@ -1,27 +1,30 @@
 // Escenario de la revelación: velo negro, ráfaga de luz (sombreador propio, detrás de la carta)
 // y la carta. La ráfaga solo depende de `burst`, así que en reposo no se redibuja.
+// Quien lo usa crea la secuencia con useReveal y decide cuándo llamar a play (p. ej. carta recién ganada).
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
 
 import { colorUniforms } from '../legend/uniforms';
-import type { KarmaLook } from './palette';
+import { DEFAULT_WIDTH, resolveCard } from './cardData';
+import type { ProdigyCardProps } from './cardData';
 import { BASE_H, BASE_W } from './palette';
-import type { PowerDef } from './powers';
-import { ProdigyCard } from './ProdigyCard';
+import { ProdigyFrame } from './ProdigyFrame';
 import { PRODIGY_SHADERS } from './shaders';
 import type { Reveal } from './useReveal';
 
-type Props = { cardWidth: number; power: PowerDef; look: KarmaLook; reveal: Reveal };
+type Props = Omit<ProdigyCardProps, 'onRevealed'> & { reveal: Reveal };
 
 const PAD = 28;
 
-export function RevealStage({ cardWidth, power, look, reveal }: Props) {
+export function RevealStage({ reveal, ...props }: Props) {
+  const cardWidth = props.width ?? DEFAULT_WIDTH;
+  const card = resolveCard(props);
   const width = cardWidth + PAD * 2;
   const height = (cardWidth * BASE_H) / BASE_W + PAD * 2;
   const effect = useMemo(() => Skia.RuntimeEffect.Make(PRODIGY_SHADERS.burst), []);
-  const palette = useMemo(() => colorUniforms(look.colors), [look]);
+  const palette = useMemo(() => colorUniforms(card.look.colors), [card.look]);
   const uniforms = useDerivedValue(
     () => ({ progress: reveal.burst.value, resolution: [width, height], c1: palette.c1, c2: palette.c2 }),
   );
@@ -36,7 +39,7 @@ export function RevealStage({ cardWidth, power, look, reveal }: Props) {
           </Fill>
         </Canvas>
       ) : null}
-      <ProdigyCard width={cardWidth} power={power} look={look} reveal={reveal} />
+      <ProdigyFrame width={cardWidth} card={card} reveal={reveal} still={props.still} />
     </View>
   );
 }

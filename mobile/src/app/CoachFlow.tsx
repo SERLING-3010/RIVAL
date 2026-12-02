@@ -13,7 +13,6 @@ import { CoachCardScreen } from '../ui/screens/CoachCardScreen';
 import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
 import { useLegends } from '../controllers/useLegends';
 import { LegendsRoute } from './LegendsRoute';
-import { ProdigyDemoScreen } from '../ui/screens/ProdigyDemoScreen';
 import type { Route } from '../controllers/useNavigator';
 import type { MatchCtx } from './MatchFlow';
 
@@ -53,7 +52,6 @@ export function coachRoute(route: Route, ctx: MatchCtx) {
   if (route.name === 'editCardProfile') return <EditCardProfileRoute {...ctx} />;
   if (route.name === 'showcase') return <ShowcaseRoute {...ctx} />;
   if (route.name === 'legends') return <LegendsRoute {...ctx} userId={route.userId} />;
-  if (route.name === 'prodigyDemo') return <ProdigyDemoScreen onBack={ctx.navigator.goBack} />;
   return null;
 }
 

@@ -1,24 +1,24 @@
 // Movimiento de la carta, todo en valores compartidos (hilo de UI, sin estado de React por fotograma):
-// - time: segundos para los sombreadores;
+// - time: segundos para los sombreadores (reloj de Skia, solo en la carta viva);
 // - tiltX/tiltY: inclinación relativa del teléfono en rad (±0,5), suavizada. Se mide contra una
 //   «postura de reposo» que se adapta despacio, así la carta reacciona a cómo la mueves y no a
 //   cómo la sostienes. Sin datos del sensor (simulador) hay un vaivén lento automático;
 // - glint: avance del barrido de brillo (0→1; más de 1 = en reposo). Salta al inclinar rápido
 //   o cada 4,5 s.
+// La carta quieta no llama a useClock ni a useAnimatedSensor: nada se registra por fotograma.
+import { useClock } from '@shopify/react-native-skia';
 import {
   SensorType,
   useAnimatedSensor,
+  useDerivedValue,
   useFrameCallback,
   useSharedValue,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
-export type CardMotion = {
-  time: SharedValue<number>;
-  tiltX: SharedValue<number>;
-  tiltY: SharedValue<number>;
-  glint: SharedValue<number>;
-};
+type Value = Readonly<SharedValue<number>>;
+
+export type CardMotion = { time: Value; tiltX: Value; tiltY: Value; glint: Value };
 
 const LIMIT = 0.5; // rad
 const REST_FOLLOW = 0.008; // cuánto se acerca la postura de reposo por fotograma
@@ -46,7 +46,8 @@ export function useStillMotion(): CardMotion {
 /** Carta viva: gravedad del sensor → inclinación relativa, reloj y disparo del brillo. */
 export function useLiveMotion(): CardMotion {
   const gravity = useAnimatedSensor(SensorType.GRAVITY, { interval: 'auto' });
-  const time = useSharedValue(0);
+  const clock = useClock();
+  const time = useDerivedValue(() => clock.value / 1000);
   const tiltX = useSharedValue(0);
   const tiltY = useSharedValue(0);
   const glint = useSharedValue(0);
@@ -57,7 +58,6 @@ export function useLiveMotion(): CardMotion {
     'worklet';
     const dt = clamp((frame.timeSincePreviousFrame ?? 16) / 1000, 0.001, 0.05);
     const t = frame.timeSinceFirstFrame / 1000;
-    time.value = t;
     const g = gravity.sensor.value;
     const n = Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z);
     let tx: number;

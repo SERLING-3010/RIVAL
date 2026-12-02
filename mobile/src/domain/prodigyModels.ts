@@ -28,11 +28,14 @@ export interface Prodigy {
   goals: ProdigyGoal[];
 }
 
+/** Lado del karma: decide el color de las cartas (único tipo de karma de la app). */
+export type KarmaSide = 'HEROE' | 'VILLANO';
+
 /** Puntos de cada lado en los últimos 30 partidos y el lado vigente. */
 export interface Karma {
   hero: number;
   villain: number;
-  side: 'HEROE' | 'VILLANO';
+  side: KarmaSide;
 }
 
 export interface ProdigyPage {

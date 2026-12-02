@@ -13,11 +13,6 @@ export function LegendsRoute({ token, navigator, userId }: MatchCtx & { userId: 
   const card = usePlayerCard(token, userId);
   const face = card.state.kind === 'success' ? faceFromPlayer(card.state.data) : PLACEHOLDER;
   return (
-    <LegendsScreen
-      controller={useLegends(token, userId)}
-      face={face}
-      onBack={navigator.goBack}
-      onPrototype={() => navigator.push({ name: 'prodigyDemo' })}
-    />
+    <LegendsScreen controller={useLegends(token, userId)} face={face} onBack={navigator.goBack} />
   );
 }
