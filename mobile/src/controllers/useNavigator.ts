@@ -66,6 +66,7 @@ export type Route =
   | { name: 'editCardProfile' } // Sprint 35
   | { name: 'showcase' } // Sprint 36: elegir la carta que se muestra
   | { name: 'legends'; userId: number } // láminas de leyenda
+  | { name: 'prodigies'; userId: number } // cartas Prodigio
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

@@ -2,7 +2,7 @@
 // - Sin onRevealed: la carta en reposo, viva o quieta (`still` o «reducir movimiento»).
 // - Con onRevealed: se monta dentro del escenario de revelación, la secuencia arranca sola y,
 //   al terminar, avisa (con «reducir movimiento» avisa enseguida).
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { DEFAULT_WIDTH, resolveCard } from './cardData';
@@ -24,7 +24,8 @@ function RevealingCard({ onRevealed, ...props }: ProdigyCardProps & { onRevealed
   const reduceMotion = useReducedMotion() || props.still === true;
   const reveal = useReveal(reduceMotion, onRevealed);
   const { play } = reveal;
-  useEffect(() => {
+  // Antes de pintar (y useReveal ya nace oculto): la carta final nunca asoma antes de la revelación.
+  useLayoutEffect(() => {
     play(); // una vez al montarse
   }, [play]);
   return <RevealStage {...props} reveal={reveal} />;

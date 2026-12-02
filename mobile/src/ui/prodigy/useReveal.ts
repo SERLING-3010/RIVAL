@@ -6,6 +6,8 @@
 //   2,10 s  la oscuridad se retira.
 // Con «reducir movimiento» la carta queda directamente en su estado final.
 // Al terminar (o enseguida, sin movimiento) se llama a onRevealed en el hilo de JS.
+// Con movimiento, los valores nacen ya en el punto de partida (carta oculta): así la carta terminada no
+// asoma un fotograma antes de que play arranque.
 import { useCallback, useEffect, useRef } from 'react';
 import {
   Easing,
@@ -31,12 +33,12 @@ export type Reveal = {
 const CARD_AT = 900;
 
 export function useReveal(reduceMotion: boolean, onRevealed?: () => void): Reveal {
-  const flip = useSharedValue(0);
-  const scale = useSharedValue(1);
-  const opacity = useSharedValue(1);
+  const flip = useSharedValue(reduceMotion ? 0 : 90);
+  const scale = useSharedValue(reduceMotion ? 1 : 0.6);
+  const opacity = useSharedValue(reduceMotion ? 1 : 0);
   const dark = useSharedValue(0);
   const burst = useSharedValue(0);
-  const ignite = useSharedValue(1);
+  const ignite = useSharedValue(reduceMotion ? 1 : 0);
   // El aviso se guarda en una ref: cambiarlo no rehace play ni la animación en curso.
   const notify = useRef(onRevealed);
   useEffect(() => {

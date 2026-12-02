@@ -8,6 +8,7 @@ import type { NewCardController } from '../../controllers/useNewCard';
 import type { NewExtraController } from '../../controllers/useNewExtra';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { PlayerCard } from '../../domain/managerModels';
+import type { KarmaSide } from '../../domain/prodigyModels';
 import { revealShowcase } from '../../domain/newExtras';
 import { AttributeProgress } from '../components/AttributeProgress';
 import { CardFront } from '../components/CardFront';
@@ -34,6 +35,8 @@ interface Props {
   onChooseCard?: () => void; // Sprint 36: mantener presionada la carta propia
   newExtra?: NewExtraController; // Sprint 36: hazañas y eventos recién ganados
   onLegends?: () => void; // láminas de leyenda del jugador
+  onProdigies?: () => void; // cartas Prodigio del jugador
+  karma?: KarmaSide; // color de la vitrina PRODIGY
 }
 
 export function PlayerCardScreen({
@@ -46,6 +49,8 @@ export function PlayerCardScreen({
   onChooseCard,
   newExtra,
   onLegends,
+  onProdigies,
+  karma,
 }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
@@ -62,11 +67,11 @@ export function PlayerCardScreen({
             {!newCard.reveal && newExtra?.reveal ? (
               <NewCardReveal tier={null} info={newExtra.reveal} owner="tuya" onDone={newExtra.handleDone}>
                 <ScaledCard width={210}>
-                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} />
+                  <ShowcaseFront face={faceFromPlayer(card)} showcase={revealShowcase(newExtra.reveal)} karma={karma} />
                 </ScaledCard>
               </NewCardReveal>
             ) : null}
-            <PlayerCardFoil player={card} onLongPress={onChooseCard} />
+            <PlayerCardFoil player={card} onLongPress={onChooseCard} karma={karma} />
             <Text style={styles.hint}>
               Toca la carta para ver la ficha completa
               {onChooseCard ? '; mantenla presionada para elegir cuál mostrar' : ''}.
@@ -84,6 +89,7 @@ export function PlayerCardScreen({
             <FeatList feats={card.card.feats} bonus={card.card.feat_bonus} />
             <CardProgress card={card.card} />
             {onLegends ? <PrimaryButton label="Láminas de leyenda" onPress={onLegends} /> : null}
+            {onProdigies ? <PrimaryButton label="Prodigios" onPress={onProdigies} /> : null}
             <PrimaryButton label="Insignias" onPress={() => onBadges(card.user_id, card.display_name)} />
             <Pressable
               onPress={() => onReport(card.user_id, card.display_name)}

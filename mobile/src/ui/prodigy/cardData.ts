@@ -1,4 +1,5 @@
 // Props públicas de la carta Prodigio y cómo se convierten en lo que dibuja la capa de datos.
+import type { CardFaceData } from '../../domain/cardModels';
 import type { KarmaSide, PowerKey } from '../../domain/prodigyModels';
 import type { KarmaLook } from './palette';
 import { POWERS } from './powers';
@@ -48,3 +49,11 @@ export const resolveCard = (p: ProdigyCardProps): Resolved => {
   const label = `Carta Prodigio ${power.name}, ${look.word}: ${p.name}, media ${p.media}, ${p.position}`;
   return { power, look, text, label };
 };
+
+/** Los datos de la carta del jugador (frente de su ficha) en el formato de la carta Prodigio. */
+export const faceProps = (face: CardFaceData): Pick<ProdigyCardProps, 'media' | 'position' | 'name' | 'stats'> => ({
+  media: face.media,
+  position: face.position,
+  name: face.name,
+  stats: face.stats.map((s) => `${s.label} ${s.value}`),
+});

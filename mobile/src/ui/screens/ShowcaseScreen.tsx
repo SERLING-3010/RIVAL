@@ -9,6 +9,7 @@ import { toAppError } from '../../domain/appError';
 import { faceFromPlayer } from '../../domain/cardModels';
 import type { Legend } from '../../domain/legendModels';
 import type { PlayerCard } from '../../domain/managerModels';
+import type { KarmaSide, Prodigy } from '../../domain/prodigyModels';
 import type { ShowcaseOption } from '../../domain/showcaseModels';
 import { isShown, showcaseOptions } from '../../domain/showcaseModels';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -21,11 +22,13 @@ import { colors, font } from '../theme';
 interface Props {
   controller: Loader<PlayerCard>;
   legends?: Legend[]; // láminas de leyenda ganadas, para poder mostrarlas
+  prodigies?: Prodigy[]; // cartas Prodigio ganadas
+  karma?: KarmaSide; // color de los prodigios
   onChoose: (option: ShowcaseOption | null) => Promise<void>;
   onBack: () => void;
 }
 
-export function ShowcaseScreen({ controller, legends, onChoose, onBack }: Props) {
+export function ShowcaseScreen({ controller, legends, prodigies, karma, onChoose, onBack }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const choose = async (option: ShowcaseOption | null) => {
     try {
@@ -43,7 +46,7 @@ export function ShowcaseScreen({ controller, legends, onChoose, onBack }: Props)
         {(player) => (
           <>
             <ScrollView contentContainerStyle={styles.grid}>
-              {showcaseOptions(player, legends).map((o) => (
+              {showcaseOptions(player, legends, prodigies).map((o) => (
                 <Pressable
                   key={`${o.kind}-${o.ref}`}
                   onPress={() => void choose(o)}
@@ -53,7 +56,7 @@ export function ShowcaseScreen({ controller, legends, onChoose, onBack }: Props)
                   style={[styles.option, isShown(o, player.showcase) ? styles.chosen : null]}
                 >
                   <ScaledCard width={96}>
-                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} still />
+                    <ShowcaseFront face={faceFromPlayer(player)} showcase={o.showcase} karma={karma} still />
                   </ScaledCard>
                   <Text style={styles.title} numberOfLines={2}>
                     {o.title}

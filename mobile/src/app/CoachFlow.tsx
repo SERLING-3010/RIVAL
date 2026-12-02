@@ -13,6 +13,8 @@ import { CoachCardScreen } from '../ui/screens/CoachCardScreen';
 import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
 import { useLegends } from '../controllers/useLegends';
 import { LegendsRoute } from './LegendsRoute';
+import { ProdigiesRoute } from './ProdigiesRoute';
+import { useProdigies } from '../controllers/useProdigies';
 import type { Route } from '../controllers/useNavigator';
 import type { MatchCtx } from './MatchFlow';
 
@@ -52,15 +54,20 @@ export function coachRoute(route: Route, ctx: MatchCtx) {
   if (route.name === 'editCardProfile') return <EditCardProfileRoute {...ctx} />;
   if (route.name === 'showcase') return <ShowcaseRoute {...ctx} />;
   if (route.name === 'legends') return <LegendsRoute {...ctx} userId={route.userId} />;
+  if (route.name === 'prodigies') return <ProdigiesRoute {...ctx} userId={route.userId} />;
   return null;
 }
 
 function ShowcaseRoute({ token, navigator, user }: MatchCtx) {
   const legends = useLegends(token, user.id);
+  const prodigies = useProdigies(token, user.id);
+  const page = prodigies.state.kind === 'success' ? prodigies.state.data : null;
   return (
     <ShowcaseScreen
       controller={usePlayerCard(token, user.id)}
       legends={legends.state.kind === 'success' ? legends.state.data : []}
+      prodigies={page?.cards ?? []}
+      karma={page?.karma.side}
       onChoose={async (option) => {
         await showcaseApi.choose(token, option?.kind ?? null, option?.ref ?? null);
         navigator.goBack(); // la ficha se vuelve a cargar con la carta elegida
