@@ -14,7 +14,7 @@ from app.domain.team_rules import is_matchday_staff, resolve_admin
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_teams import Team, TeamMembership
 from app.services import (coach_guest_service, coach_rating_service, goal_claim_service, guest_service,
-                          loan_queries, pending_match_sources)
+                          loan_queries, pending_match_sources, stat_claim_service)
 from app.services import pending_live
 from app.services import pending_sources as sources
 from app.services.context import ServiceContext
@@ -53,6 +53,7 @@ def pending(ctx: ServiceContext, actor: UserAccount) -> list[PendingItem]:
         + sources.ratings(ctx, actor, member_teams)
         + pending_live.running(ctx, member_teams)  # Sprint 39
         + goal_claim_service.awaiting(ctx, staff)  # Sprint 23
+        + stat_claim_service.awaiting(ctx, staff)
         + [("LOAN_PLAYER" if loan.status == "PENDING_PLAYER" else "LOAN_OWNER",
             f"Préstamo: {loan.player_name} para {loan.to_team}", "Acepta o rechaza el préstamo para un partido.",
             "loans", loan.id, loan.kickoff_at) for loan in loan_queries.awaiting_me(ctx, actor)]

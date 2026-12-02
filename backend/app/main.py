@@ -13,7 +13,7 @@ from app.api import (
     routes_account, routes_achievements, routes_auth, routes_chat, routes_checkin, routes_coach, routes_coach_guests,
     routes_contracts, routes_cup, routes_goal_claims, routes_guests, routes_health, routes_league_matches,
     routes_leagues, routes_legends, routes_live, routes_loans, routes_manager, routes_matchday, routes_matches, routes_moderation,
-    routes_pending, routes_prodigies, routes_public, routes_push, routes_scouting, routes_squad, routes_suggestions, routes_tactics,
+    routes_pending, routes_prodigies, routes_public, routes_push, routes_scouting, routes_squad, routes_stat_claims, routes_suggestions, routes_tactics,
     routes_teams, routes_venues,
 )
 from app.api.dependencies import IpLimits, venues_on
@@ -72,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_suggestions.router)
     app.include_router(routes_squad.router)
     app.include_router(routes_goal_claims.router)
+    app.include_router(routes_stat_claims.router)
     app.include_router(routes_push.router)
     app.include_router(routes_tactics.router)
     app.include_router(routes_matches.router)
