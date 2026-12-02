@@ -99,3 +99,14 @@ def moment_feats(goals: int, kinds: set[str], cup_final: bool) -> list[tuple[str
     if cup_final and goals > 0:
         feats.append(("FINAL", "Gol en la final de copa"))
     return feats
+
+
+def is_month_key(key: str) -> bool:
+    """«2026-11»: período de una carta mensual. Las de muestra («DEMO-…») no cuentan."""
+    year, _, month = key.partition("-")
+    return len(year) == 4 and year.isdigit() and month.isdigit() and 1 <= int(month) <= 12
+
+
+def is_year_key(key: str) -> bool:
+    """«2026» o «2026-…»: período de una carta anual."""
+    return len(key) >= 4 and key[:4].isdigit() and (len(key) == 4 or key[4] == "-")

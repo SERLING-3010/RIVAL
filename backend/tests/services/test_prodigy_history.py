@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from app.domain import legends, prodigies
 from app.domain.prodigy_holograma import HOLOGRAMA
 from app.domain.prodigy_rules import ProdigyContext
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
@@ -76,3 +77,16 @@ def test_check_in_counts_only_once_on_the_confirmed_sheet(ctx, clock):
     assert pmeasure(HOLOGRAMA, 9, prodigy_history.context(ctx, user.id)).current == 0  # sin planilla
     lineup_service.record(ctx, user, s["contract_id"], [(user.id, 1)])
     assert pmeasure(HOLOGRAMA, 9, prodigy_history.context(ctx, user.id)).current == 1
+
+
+def test_sample_event_keys_are_ignored(ctx, clock):
+    # Las cartas de muestra (dev_tools/demo_cards.py) llevan la clave «DEMO-…», que no es un período.
+    uid = new_user(ctx, "muestra@r.test").id
+    _event(ctx, uid, "JUGADOR_MES", "DEMO-JUGADOR_MES")
+    _event(ctx, uid, "ONCE_ANIO", "DEMO-ONCE_ANIO")
+    _event(ctx, uid, "JUGADOR_MES", "2026-11")
+    ctx.db.commit()
+    got = prodigy_history.context(ctx, uid)
+    assert got.month_awards == {"2026-11"} and got.month_counts == {"2026-11": 1}
+    assert got.jm_years == {"2026"} and got.once_years == frozenset() and got.once_anio == 0
+    assert len(legends.progress(got)) == 8 and len(prodigies.progress(got)) == 7  # antes se caía con «DEMO»

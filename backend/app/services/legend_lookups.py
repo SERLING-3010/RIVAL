@@ -6,7 +6,7 @@ from datetime import datetime
 
 from sqlalchemy import or_, select
 
-from app.domain.event_rules import JUGADOR_MES
+from app.domain.event_rules import JUGADOR_MES, is_month_key
 from app.domain.legend_rules import TeamGoals
 from app.domain.loan_rules import LoanStatus
 from app.domain.result_rules import ResultStatus
@@ -72,8 +72,9 @@ def guest_slots(ctx: ServiceContext, user_id: int) -> set[tuple[int, int]]:
 
 
 def month_awards(ctx: ServiceContext, user_id: int) -> set[str]:
-    return set(ctx.db.scalars(select(EventCard.period_key).where(EventCard.user_id == user_id,
-                                                                 EventCard.code == JUGADOR_MES)))
+    keys = ctx.db.scalars(select(EventCard.period_key).where(EventCard.user_id == user_id,
+                                                             EventCard.code == JUGADOR_MES))
+    return {k for k in keys if is_month_key(k)}
 
 
 def _team_rows(ctx: ServiceContext, team_ids: set[int]) -> list[tuple[MatchContract, MatchResult]]:

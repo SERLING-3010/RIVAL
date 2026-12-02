@@ -4,7 +4,7 @@ from dataclasses import fields
 
 from sqlalchemy import func, select
 
-from app.domain.event_rules import JUGADOR_MES, ONCE_ANIO
+from app.domain.event_rules import JUGADOR_MES, ONCE_ANIO, is_month_key, is_year_key
 from app.domain.legend_rules import LegendContext
 from app.domain.prodigy_rules import ProdigyContext
 from app.domain.result_rules import ResultStatus
@@ -40,8 +40,8 @@ def _cup_rounds(ctx: ServiceContext, keys: set[tuple[int, int]]) -> dict[tuple[i
 def context(ctx: ServiceContext, user_id: int, base: LegendContext | None = None) -> ProdigyContext:
     base = base or legend_history.context(ctx, user_id)
     events = list(ctx.db.execute(select(EventCard.code, EventCard.period_key).where(EventCard.user_id == user_id)))
-    months = [key for code, key in events if code == JUGADOR_MES]
-    once = [key for code, key in events if code == ONCE_ANIO]
+    months = [key for code, key in events if code == JUGADOR_MES and is_month_key(key)]
+    once = [key for code, key in events if code == ONCE_ANIO and is_year_key(key)]
     specials = ctx.db.scalars(select(SpecialCard.code).where(SpecialCard.user_id == user_id))
     return ProdigyContext(
         **{f.name: getattr(base, f.name) for f in fields(base)},
