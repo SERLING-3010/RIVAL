@@ -8,6 +8,7 @@ import { featName } from './featModels.ts';
 import { LEGEND_LOOK } from './legendModels.ts';
 import type { Legend } from './legendModels.ts';
 import type { PlayerCard } from './managerModels.ts';
+import type { Prodigy } from './prodigyModels.ts';
 
 export interface ShowcaseOption {
   kind: Showcase['kind'];
@@ -16,7 +17,7 @@ export interface ShowcaseOption {
   showcase: Showcase; // lo que se dibuja como vista previa
 }
 
-export function showcaseOptions(p: PlayerCard, legends: Legend[] = []): ShowcaseOption[] {
+export function showcaseOptions(p: PlayerCard, legends: Legend[] = [], prodigies: Prodigy[] = []): ShowcaseOption[] {
   const tier = (code: CardTier): ShowcaseOption => ({
     kind: 'TIER',
     ref: code,
@@ -48,7 +49,16 @@ export function showcaseOptions(p: PlayerCard, legends: Legend[] = []): Showcase
       title: LEGEND_LOOK[l.code].title,
       showcase: { kind: 'LEGEND', ref: l.code, event: null },
     }));
-  return [...basic, ...specials, ...feats, ...events, ...legendCards];
+  // El prodigio se dibuja por ahora como la carta de nivel (ShowcaseFront cae a CardFront); la carta real llega con la tarea 8.
+  const prodigyCards = prodigies
+    .filter((d) => d.earned_at)
+    .map((d): ShowcaseOption => ({
+      kind: 'PRODIGY',
+      ref: d.code,
+      title: d.title,
+      showcase: { kind: 'PRODIGY', ref: d.code, event: null },
+    }));
+  return [...basic, ...specials, ...feats, ...events, ...legendCards, ...prodigyCards];
 }
 
 export const isShown = (o: ShowcaseOption, current: Showcase | null | undefined): boolean =>

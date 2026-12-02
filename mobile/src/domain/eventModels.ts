@@ -16,7 +16,7 @@ export interface EventCard {
 
 /** La carta que el jugador eligió mostrar; null = su mejor carta. */
 export interface Showcase {
-  kind: 'TIER' | 'FEAT' | 'EVENT' | 'LEGEND';
+  kind: 'TIER' | 'FEAT' | 'EVENT' | 'LEGEND' | 'PRODIGY';
   ref: string;
   event: EventCard | null;
 }

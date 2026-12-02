@@ -1,6 +1,7 @@
 // Definición de cada poder de la familia «Prodigios»: datos de muestra, sombreador de fondo,
 // campo de partículas y colores por karma. Todas las capas compartidas (paralaje, marco, barrido,
 // datos y revelación) se parametrizan con esto.
+import type { PowerKey } from '../../domain/prodigyModels';
 import { karmaLook } from './palette';
 import type { Karma, KarmaLook } from './palette';
 import { BRASA_BG, BRASA_FX } from './shaders/brasa';
@@ -12,7 +13,7 @@ import { NEON_BG, NEON_FX } from './shaders/neon';
 import { SPARKS_SKSL } from './shaders/sparks';
 import { STORM_SKSL } from './shaders/storm';
 
-export type PowerKey = 'voltaje' | 'escarcha' | 'brasa' | 'ceniza' | 'neon' | 'hormigon' | 'holograma';
+export type { PowerKey };
 
 export type PowerDef = {
   key: PowerKey;
