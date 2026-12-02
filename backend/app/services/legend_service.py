@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain import legends
+from app.domain.legend_rules import LegendContext
 from app.services import legend_history, special_card_service
 from app.services.context import ServiceContext
 
@@ -32,8 +33,9 @@ class LegendView:
     eligible: bool  # su posición puede ganarla
 
 
-def refresh(ctx: ServiceContext, user_id: int, card_media: int, position: str | None) -> list[LegendView]:
-    progress = legends.progress(legend_history.context(ctx, user_id))
+def refresh(ctx: ServiceContext, user_id: int, card_media: int, position: str | None,
+            base: LegendContext | None = None) -> list[LegendView]:
+    progress = legends.progress(base or legend_history.context(ctx, user_id))
     eligible = {legend.code: legends.allows(legend, position) for legend, _p in progress}
     reached = [legend.code for legend, goals in progress
                if eligible[legend.code] and card_media >= LEGEND_MIN_MEDIA and all(g.reached for g in goals)]

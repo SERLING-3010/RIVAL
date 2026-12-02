@@ -5,6 +5,7 @@ from dataclasses import fields
 from sqlalchemy import func, select
 
 from app.domain.event_rules import JUGADOR_MES, ONCE_ANIO
+from app.domain.legend_rules import LegendContext
 from app.domain.prodigy_rules import ProdigyContext
 from app.domain.result_rules import ResultStatus
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
@@ -36,8 +37,8 @@ def _cup_rounds(ctx: ServiceContext, keys: set[tuple[int, int]]) -> dict[tuple[i
     return {k: frozenset(v) for k, v in out.items()}
 
 
-def context(ctx: ServiceContext, user_id: int) -> ProdigyContext:
-    base = legend_history.context(ctx, user_id)
+def context(ctx: ServiceContext, user_id: int, base: LegendContext | None = None) -> ProdigyContext:
+    base = base or legend_history.context(ctx, user_id)
     events = list(ctx.db.execute(select(EventCard.code, EventCard.period_key).where(EventCard.user_id == user_id)))
     months = [key for code, key in events if code == JUGADOR_MES]
     once = [key for code, key in events if code == ONCE_ANIO]

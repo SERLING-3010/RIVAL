@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain import prodigies
+from app.domain.legend_rules import LegendContext
 from app.domain.prodigy_karma import Karma
 from app.services import prodigy_history, prodigy_karma_service, special_card_service
 from app.services.context import ServiceContext
@@ -39,8 +40,8 @@ class ProdigyPage:
     cards: list[ProdigyView]
 
 
-def refresh(ctx: ServiceContext, user_id: int, card_media: int) -> ProdigyPage:
-    history = prodigy_history.context(ctx, user_id)
+def refresh(ctx: ServiceContext, user_id: int, card_media: int, base: LegendContext | None = None) -> ProdigyPage:
+    history = prodigy_history.context(ctx, user_id, base)
     progress = prodigies.progress(history)
     reached = [card.code for card, goals in progress
                if card_media >= prodigies.MIN_MEDIA[card.code] and all(g.reached for g in goals)]

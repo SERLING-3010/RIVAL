@@ -8,7 +8,7 @@ from app.domain import prodigies, special_cards
 from app.domain.errors import DomainError
 from app.domain.feat_rules import Progress
 from app.domain.prodigy_rules import ProdigyContext
-from app.services import (attribute_service, card_queries, prodigy_history, prodigy_karma_service, prodigy_service,
+from app.services import (attribute_service, card_queries, legend_history, prodigy_history, prodigy_karma_service, prodigy_service,
                           showcase_service, special_card_service)
 from app.services.manager_views import PlayerStats
 from tests.services.test_team_service import new_user
@@ -18,7 +18,7 @@ STATS = PlayerStats(0, 0, 0, 0, 0)
 
 def all_done(monkeypatch):  # type: ignore[no-untyped-def]
     ctx_stub = ProdigyContext([], set(), {}, None)
-    monkeypatch.setattr(prodigy_history, "context", lambda ctx, user_id: ctx_stub)
+    monkeypatch.setattr(prodigy_history, "context", lambda ctx, user_id, base=None: ctx_stub)
     monkeypatch.setattr(prodigies, "progress", lambda c: [(p, [Progress(1, 1, True) for _o in p.objectives])
                                                           for p in prodigies.ALL])
 
@@ -64,7 +64,7 @@ def test_color_follows_karma(ctx, monkeypatch):
 def test_face_skips_below_95(ctx, monkeypatch):
     user = new_user(ctx, "d@r.test")
     seen: list[int] = []
-    monkeypatch.setattr(prodigy_service, "refresh", lambda c, u, m: seen.append(u))
+    monkeypatch.setattr(prodigy_service, "refresh", lambda c, u, m, b=None: seen.append(u))
     with_media(monkeypatch, 94)
     card_queries.face(ctx, user.id, STATS)
     assert seen == []
@@ -100,3 +100,12 @@ def test_showcase_prodigy(ctx, monkeypatch):
 def test_best_ignores_prodigy_codes():
     assert special_cards.best({"PRODIGIO_NEON"}) is None
     assert special_cards.best({"PRODIGIO_NEON", special_cards.CODES[0]}) == special_cards.CODES[0]
+
+
+def test_face_builds_legend_history_once(ctx, monkeypatch):
+    user = new_user(ctx, "d@r.test")
+    with_media(monkeypatch, 99)
+    real, seen = legend_history.context, []
+    monkeypatch.setattr(legend_history, "context", lambda c, u: seen.append(u) or real(c, u))
+    card_queries.face(ctx, user.id, STATS)
+    assert seen == [user.id]

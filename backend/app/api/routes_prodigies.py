@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from app.api.dependencies import CtxDep, UserDep
 from app.domain.errors import NotFoundError
 from app.persistence.models_identity import UserAccount
-from app.services import attribute_service, prodigy_service
+from app.services import attribute_service, legend_history, legend_service, prodigy_service
 
 router = APIRouter(prefix="/api/v1")
 
@@ -47,4 +47,8 @@ def prodigies(user_id: int, ctx: CtxDep, _user: UserDep) -> ProdigyPageOut:
     if player is None:
         raise NotFoundError("PLAYER_NOT_FOUND", "Ese jugador no existe.")
     media = attribute_service.sheet(ctx, user_id, player.position).media
-    return ProdigyPageOut.model_validate(asdict(prodigy_service.refresh(ctx, user_id, media)))
+    base = None
+    if media >= legend_service.LEGEND_MIN_MEDIA:  # como en la carta: primero las láminas, que cuentan en los desafíos
+        base = legend_history.context(ctx, user_id)
+        legend_service.refresh(ctx, user_id, media, player.position, base)
+    return ProdigyPageOut.model_validate(asdict(prodigy_service.refresh(ctx, user_id, media, base)))
