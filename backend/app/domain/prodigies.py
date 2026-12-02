@@ -3,20 +3,26 @@
 from app.domain.feat_rules import Progress
 from app.domain.legend_rules import Legend
 from app.domain.prodigy_brasa import BRASA
+from app.domain.prodigy_ceniza import CENIZA
 from app.domain.prodigy_escarcha import ESCARCHA
+from app.domain.prodigy_holograma import HOLOGRAMA
+from app.domain.prodigy_hormigon import HORMIGON
+from app.domain.prodigy_neon import NEON
 from app.domain.prodigy_rules import ProdigyContext
 from app.domain.prodigy_voltaje import VOLTAJE
 
-# Tarea 4 suma Ceniza, Neón y Hormigón; Holograma llega después.
-ALL: tuple[Legend, ...] = (VOLTAJE, ESCARCHA, BRASA)
+ALL: tuple[Legend, ...] = (VOLTAJE, ESCARCHA, BRASA, CENIZA, NEON, HORMIGON, HOLOGRAMA)
 CODES: tuple[str, ...] = tuple(card.code for card in ALL)
 
-# Media mínima al completar el desafío 15. Pendientes: PRODIGIO_CENIZA 96, PRODIGIO_NEON 97,
-# PRODIGIO_HORMIGON 97 y PRODIGIO_HOLOGRAMA 97 (se agregan junto con su carta).
+# Media mínima al completar el desafío 15.
 MIN_MEDIA: dict[str, int] = {
     "PRODIGIO_VOLTAJE": 95,
     "PRODIGIO_ESCARCHA": 95,
     "PRODIGIO_BRASA": 96,
+    "PRODIGIO_CENIZA": 96,
+    "PRODIGIO_NEON": 97,
+    "PRODIGIO_HORMIGON": 97,
+    "PRODIGIO_HOLOGRAMA": 97,
 }
 
 

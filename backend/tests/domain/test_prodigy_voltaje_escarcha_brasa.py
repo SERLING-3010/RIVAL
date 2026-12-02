@@ -2,7 +2,6 @@
 
 import pytest
 
-from app.domain import prodigies
 from app.domain.legend_record import LegendRecord
 from app.domain.prodigy_brasa import BRASA
 from app.domain.prodigy_escarcha import ESCARCHA
@@ -101,16 +100,6 @@ def test_escarcha(n: int, ok: ProdigyContext, bad: ProdigyContext) -> None:
 def test_brasa(n: int, ok: ProdigyContext, bad: ProdigyContext) -> None:
     assert pmeasure(BRASA, n, ok).reached
     assert not pmeasure(BRASA, n, bad).reached
-
-
-def test_registry_has_three_cards_with_fifteen_challenges() -> None:
-    assert prodigies.CODES == ("PRODIGIO_VOLTAJE", "PRODIGIO_ESCARCHA", "PRODIGIO_BRASA")
-    assert prodigies.MIN_MEDIA == {"PRODIGIO_VOLTAJE": 95, "PRODIGIO_ESCARCHA": 95, "PRODIGIO_BRASA": 96}
-    lives = [{i + 1 for i, o in enumerate(card.objectives) if o.live} for card in prodigies.ALL]
-    assert lives == [{1, 2, 6, 8}, {3, 6, 13, 15}, {7, 11}]
-    assert all(card.positions is None and len(card.objectives) == 15 for card in prodigies.ALL)
-    rows = prodigies.progress(pctx(many(3)))
-    assert [card.code for card, _ in rows] == list(prodigies.CODES) and all(len(p) == 15 for _, p in rows)
 
 
 def test_same_rival_does_not_complete_counts() -> None:

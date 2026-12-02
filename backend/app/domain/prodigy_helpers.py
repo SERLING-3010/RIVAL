@@ -10,7 +10,7 @@ from datetime import datetime
 from app.domain.feat_rules import Progress
 from app.domain.legend_counts import count_where
 from app.domain.legend_record import LegendRecord, in_stoppage, winning_goal
-from app.domain.legend_rules import LegendContext, Objective, Pred, my_goals
+from app.domain.legend_rules import LegendContext, Objective, Pred, distinct, my_goals, varied
 from app.domain.prodigy_rules import ProdigyContext
 
 GIANT_GAP = 200  # puntos de nivel del rival por encima del mío (Rompehielos)
@@ -22,6 +22,33 @@ def cards(title: str, get: Callable[[ProdigyContext], int], target: int) -> Obje
         got = get(ctx) if isinstance(ctx, ProdigyContext) else 0
         return Progress(min(got, target), target, got >= target)
     return Objective(title, False, measure)
+
+
+def won(r: LegendRecord) -> bool:
+    return r.result == "W"
+
+
+def not_lost(r: LegendRecord) -> bool:
+    return r.result != "L"
+
+
+def cups_won(records: list[LegendRecord], target: int) -> Progress:
+    """Copas distintas que ganó su equipo (alguno de sus partidos de esa copa la ganó)."""
+    return distinct(records, lambda r: r.cup_champion and r.cup_id is not None, lambda r: r.cup_id, target)
+
+
+def attendance(ctx: LegendContext, n: int) -> Progress:
+    """n partidos seguidos de su equipo (`team_matches`) en los que jugó, con rivales distintos (como Fantasma)."""
+    mine = {r.contract_id: r for r in ctx.records}
+    best, reached = 0, False
+    for contracts in ctx.team_matches.values():
+        run: list[LegendRecord] = []
+        for contract_id in contracts:
+            played = mine.get(contract_id)
+            run = [*run, played] if played is not None else []
+            best = max(best, len(run))
+            reached = reached or (len(run) >= n and varied(run[-n:]))
+    return Progress(min(best, n), n, reached)
 
 
 def margin(r: LegendRecord) -> int:
@@ -75,6 +102,12 @@ def best_group(records: list[LegendRecord], key: Callable[[LegendRecord], int | 
 
 def month_index(at: datetime) -> int:
     return at.year * 12 + at.month - 1
+
+
+def month_key(period: str) -> int:
+    """«2026-11» como índice de mes, comparable con `month_index`."""
+    year, month = period.split("-")
+    return int(year) * 12 + int(month) - 1
 
 
 def months_in_a_row(months: set[int], target: int) -> Progress:
