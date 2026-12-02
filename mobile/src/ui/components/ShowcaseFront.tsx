@@ -66,6 +66,7 @@ export function ShowcaseFront({
           media={face.media}
           position={face.position}
           stats={face.stats}
+          gpu={still ? 'still' : 'live'}
         />
       </Fit>
     );

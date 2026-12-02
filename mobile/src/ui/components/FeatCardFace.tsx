@@ -5,6 +5,8 @@ import Svg, { Defs, LinearGradient, Path, Polygon, Stop } from 'react-native-svg
 
 import { featLook } from '../../domain/featLooks';
 import { featName } from '../../domain/featModels';
+import { FEAT_SHADERS } from '../feat/featShaders';
+import { TierCanvas } from '../tier/TierCanvas';
 import { Pulse } from './CardLoops';
 import { FeatEmblem } from './FeatEmblem';
 import { stopPaint } from './svgStop';
@@ -22,10 +24,12 @@ interface Props {
   media: number;
   position: string;
   stats: { value: string; label: string }[]; // seis, en el orden de la carta
+  gpu?: 'live' | 'still' | 'svg'; // fondo en la GPU (quieto salvo la carta grande); `svg`: la lámina SVG
 }
 
-export function FeatCardFace({ code, player, media, position, stats }: Props) {
+export function FeatCardFace({ code, player, media, position, stats, gpu = 'still' }: Props) {
   const look = featLook(code);
+  const shader = gpu === 'svg' ? undefined : FEAT_SHADERS[code];
   const neon = look.family === 'LUZ' ? look.colors[0] : null;
   const ink = { color: look.ink };
   const glow = neon
@@ -38,31 +42,34 @@ export function FeatCardFace({ code, player, media, position, stats }: Props) {
       accessible
       accessibilityLabel={`Carta de hazaña ${featName(code)} de ${player}, media ${media}`}
     >
-      <Svg width={FEAT_W} height={FEAT_H} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={`feat-${code}`} x1="0" y1="0" x2="1" y2="1">
-            {stops.map((c, i) => (
-              <Stop
-                key={`${c}-${i}`}
-                offset={stops.length > 1 ? i / (stops.length - 1) : 0}
-                {...stopPaint(c)}
-              />
-            ))}
-          </LinearGradient>
-        </Defs>
-        <Polygon points={SHAPE} fill={`url(#feat-${code})`} stroke={neon ?? look.tab} strokeWidth={3} />
-        {look.family === 'METAL' ? (
-          <Path d={CONTOUR} fill="none" stroke={look.ink} strokeOpacity={0.45} strokeWidth={1.2} />
-        ) : null}
-        {look.family === 'LAMINA' ? (
-          <>
-            <Polygon points="28,1.5 70,1.5 1.5,60 1.5,23" fill={look.tab} fillOpacity={0.85} />
-            <Polygon points="90,1.5 172,1.5 198.5,23 198.5,110" fill={look.band} fillOpacity={0.6} />
-          </>
-        ) : null}
-        <Polygon points={TAB} fill={look.tab} />
-      </Svg>
-      {neon ? (
+      {shader ? <TierCanvas shader={shader} still={gpu === 'still'} /> : null}
+      {shader ? null : (
+        <Svg width={FEAT_W} height={FEAT_H} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <LinearGradient id={`feat-${code}`} x1="0" y1="0" x2="1" y2="1">
+              {stops.map((c, i) => (
+                <Stop
+                  key={`${c}-${i}`}
+                  offset={stops.length > 1 ? i / (stops.length - 1) : 0}
+                  {...stopPaint(c)}
+                />
+              ))}
+            </LinearGradient>
+          </Defs>
+          <Polygon points={SHAPE} fill={`url(#feat-${code})`} stroke={neon ?? look.tab} strokeWidth={3} />
+          {look.family === 'METAL' ? (
+            <Path d={CONTOUR} fill="none" stroke={look.ink} strokeOpacity={0.45} strokeWidth={1.2} />
+          ) : null}
+          {look.family === 'LAMINA' ? (
+            <>
+              <Polygon points="28,1.5 70,1.5 1.5,60 1.5,23" fill={look.tab} fillOpacity={0.85} />
+              <Polygon points="90,1.5 172,1.5 198.5,23 198.5,110" fill={look.band} fillOpacity={0.6} />
+            </>
+          ) : null}
+          <Polygon points={TAB} fill={look.tab} />
+        </Svg>
+      )}
+      {neon && !shader ? (
         <Pulse duration={1400} from={0.35} to={0.9} style={StyleSheet.absoluteFill}>
           <Svg width={FEAT_W} height={FEAT_H} style={StyleSheet.absoluteFill}>
             <Polygon points={SHAPE} fill="none" stroke={neon} strokeOpacity={0.5} strokeWidth={9} />
