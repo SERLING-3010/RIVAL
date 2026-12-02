@@ -48,7 +48,12 @@ export function ShowcaseFront({
   if (showcase?.kind === 'EVENT' && showcase.event) {
     return (
       <Fit w={EVENT_W} h={EVENT_H}>
-        <EventCardFace card={showcase.event} player={face.name} position={face.position} />
+        <EventCardFace
+          card={showcase.event}
+          player={face.name}
+          position={face.position}
+          gpu={still ? 'still' : 'live'}
+        />
       </Fit>
     );
   }

@@ -5,6 +5,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { EventCard } from '../../domain/eventModels';
 import { eventLook, eventStats, monthMark } from '../../domain/eventModels';
+import { EVENT_SHADERS } from '../event/eventShaders';
+import { TierCanvas } from '../tier/TierCanvas';
 import { EVENT_H, EVENT_SHAPE, EVENT_W, EventDetails } from './EventFx';
 import { EventStars } from './EventMoving';
 import { ShapeBand } from './ShapeFx';
@@ -16,10 +18,12 @@ interface Props {
   card: EventCard;
   player: string; // nombre de la carta (nombre completo o apodo)
   position: string; // DEL, MED…
+  gpu?: 'live' | 'still' | 'svg'; // fondo en la GPU (quieto salvo la carta grande); `svg`: la lámina SVG
 }
 
-export function EventCardFace({ card, player, position }: Props) {
+export function EventCardFace({ card, player, position, gpu = 'still' }: Props) {
   const look = eventLook(card.code);
+  const shader = gpu === 'svg' ? undefined : EVENT_SHADERS[card.code];
   const ink = { color: look.ink };
   return (
     <View
@@ -27,21 +31,21 @@ export function EventCardFace({ card, player, position }: Props) {
       accessible
       accessibilityLabel={`Carta de evento ${look.name}: ${card.label}. ${player}, media ${card.media}`}
     >
-      <TierBgLayer
-        shape={PERCENT_SHAPE}
-        bg={look.bg}
-        frame={look.frame ? 'gold' : 'plain'}
-        frameWidth={1.2}
-      />
+      {shader ? (
+        <TierCanvas shader={shader} still={gpu === 'still'} />
+      ) : (
+        <TierBgLayer shape={PERCENT_SHAPE} bg={look.bg} frame={look.frame ? 'gold' : 'plain'} frameWidth={1.2} />
+      )}
       <EventDetails
         fx={look.fx}
         accent={look.accent}
         mark={look.fx.includes('mark') ? monthMark(card.label) : null}
+        textOnly={shader !== undefined}
       />
-      {look.sweep ? (
+      {look.sweep && !shader ? (
         <ShapeBand shape={PERCENT_SHAPE} mode="sweep" colors={[look.sweep]} seconds={3.4} />
       ) : null}
-      {look.stars ? <EventStars color={look.stars} /> : null}
+      {look.stars && !shader ? <EventStars color={look.stars} /> : null}
       {look.silhouette ? (
         <View style={styles.photo}>
           <View

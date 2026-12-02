@@ -90,12 +90,19 @@ function Static({ fx, accent }: { fx: EventFx[]; accent: string }) {
   );
 }
 
-export function EventDetails({ fx, accent, mark }: { fx: EventFx[]; accent: string; mark: string | null }) {
+interface DetailsProps {
+  fx: EventFx[];
+  accent: string;
+  mark: string | null;
+  textOnly?: boolean; // con fondo en la GPU: solo el mes, el VS y el REC (el resto lo dibuja el sombreador)
+}
+
+export function EventDetails({ fx, accent, mark, textOnly = false }: DetailsProps) {
   return (
     <View style={FILL} pointerEvents="none">
       {mark ? <Text style={styles.mark}>{mark}</Text> : null}
-      <Static fx={fx} accent={accent} />
-      <EventMoving fx={fx} />
+      {textOnly ? null : <Static fx={fx} accent={accent} />}
+      <EventMoving fx={textOnly ? fx.filter((f) => f === 'rec') : fx} />
       {fx.includes('split') ? <Text style={styles.vs}>VS</Text> : null}
     </View>
   );
