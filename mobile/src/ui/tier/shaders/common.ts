@@ -5,6 +5,8 @@
 //   facet(p)           celda de Voronoi más cercana: float3(id.x, id.y, distancia)
 //   sparkle(xy, cell, density, speed)  destellos en estrella que titilan
 //   lightOn(id, light, sharp)  cuánto le pega a una celda una luz que gira
+//   cssT(xy, deg)      posición 0–1 en un degradado lineal con ángulo de CSS
+//   gold(t)            el degradado dorado del lienzo (Oro y Oro brillante)
 import { NOISE } from '../../legend/shaders/noise';
 
 const COMMON = `
@@ -73,6 +75,25 @@ float sparkle(float2 xy, float cell, float density, float speed) {
   float tw = pow(max(sin(time * speed + r * 60.0), 0.0), 6.0);
   float cross = exp(-abs(q.x) * 1.2) * exp(-abs(q.y) * 0.25) + exp(-abs(q.y) * 1.2) * exp(-abs(q.x) * 0.25);
   return step(1.0 - density, r) * cross * tw;
+}
+
+float cssT(float2 xy, float deg) {
+  float a = radians(deg);
+  float2 dir = float2(sin(a), -cos(a));
+  float len = abs(resolution.x * dir.x) + abs(resolution.y * dir.y);
+  return clamp(dot(xy - resolution * 0.5, dir) / len + 0.5, 0.0, 1.0);
+}
+
+float3 gold(float t) {
+  float3 a = float3(1.0, 0.953, 0.769);
+  float3 b = float3(0.788, 0.604, 0.208);
+  float3 c = float3(0.984, 0.906, 0.631);
+  float3 d = float3(0.659, 0.478, 0.133);
+  float3 e = float3(0.945, 0.824, 0.478);
+  if (t < 0.3) return mix(a, b, t / 0.3);
+  if (t < 0.5) return mix(b, c, (t - 0.3) / 0.2);
+  if (t < 0.74) return mix(c, d, (t - 0.5) / 0.24);
+  return mix(d, e, (t - 0.74) / 0.26);
 }
 
 float2 spinLight(float seconds) {

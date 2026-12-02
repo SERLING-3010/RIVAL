@@ -1,6 +1,10 @@
 // Fondos animados en la GPU de las cartas de nivel (convención de uniformes de ../legend/uniforms).
 // Las que no tienen sombreador todavía se dibujan con su lámina SVG (TierBg + TierEffects).
 import type { CardTier } from '../../domain/cardTiers';
+import * as bronce from './shaders/bronce';
+import * as oro from './shaders/oro';
+import * as oroBrillante from './shaders/oro_brillante';
+import * as plata from './shaders/plata';
 import * as alejandrita from './shaders/alejandrita';
 import * as corona from './shaders/corona';
 import * as diamante from './shaders/diamante';
@@ -22,6 +26,10 @@ export type TierShader = { sksl: string; colors: readonly string[] };
 const pick = (m: { SKSL: string; COLORS: readonly string[] }): TierShader => ({ sksl: m.SKSL, colors: m.COLORS });
 
 export const TIER_SHADERS: Partial<Record<CardTier, TierShader>> = {
+  BRONCE: pick(bronce),
+  PLATA: pick(plata),
+  ORO: pick(oro),
+  ORO_BRILLANTE: pick(oroBrillante),
   RUBI: pick(rubi),
   ESMERALDA: pick(esmeralda),
   DIAMANTE: pick(diamante),
