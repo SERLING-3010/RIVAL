@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Objetivo:** las 6 cartas Prodigio, cada una con 15 desafíos, el karma Héroe o Villano del jugador, la entrega automática y las cartas animadas definitivas en la app.
+**Objetivo:** las 7 cartas Prodigio, cada una con 15 desafíos, el karma Héroe o Villano del jugador, la entrega automática y las cartas animadas definitivas en la app.
 
 **Arquitectura:**
 - **Backend:** reutiliza el motor de las láminas de leyenda.
@@ -14,7 +14,7 @@
 
 **Tecnologías:** FastAPI, SQLAlchemy, pytest; Expo 58, Skia 2.14, Reanimated 4.7.
 
-**Diseño:** `docs/superpowers/specs/2026-12-01-prodigios-design.md`. Los 90 desafíos exactos están en el lienzo (mesas «Prodigios»); su lista literal está en `C:/Users/User/AppData/Local/Temp/claude/55ffb118820e7eef/d2dcc58b-e455-4133-92c4-4996069c788a/scratchpad/prodigios_gen.py` (`POWERS[i]["goals"]`, en orden), y cada tarea la copia en su archivo.
+**Diseño:** `docs/superpowers/specs/2026-12-01-prodigios-design.md`. Los 105 desafíos exactos están en el lienzo (mesas «Prodigios», incluida «Holograma»); su lista literal está en `C:/Users/User/AppData/Local/Temp/claude/55ffb118820e7eef/d2dcc58b-e455-4133-92c4-4996069c788a/scratchpad/prodigios_gen.py` (`POWERS[i]["goals"]`, en orden), y cada tarea la copia en su archivo.
 
 ## Restricciones globales
 
@@ -33,6 +33,7 @@
   | `PRODIGIO_CENIZA` | 96 |
   | `PRODIGIO_NEON` | 97 |
   | `PRODIGIO_HORMIGON` | 97 |
+  | `PRODIGIO_HOLOGRAMA` | 97 |
 
   La media se mide al completar el desafío 15. Después la carta no se pierde.
 - **Posición:** cualquiera puede ganarlas (`positions=None`).
@@ -118,14 +119,14 @@
 
 - [ ] **Escribir las 45 pruebas que fallan, verlas fallar, implementar, verlas pasar y hacer commit:** `Add Voltaje, Escarcha and Brasa challenges`.
 
-### Tarea 4: Desafíos de Ceniza, Neón y Hormigón (45)
+### Tarea 4: Desafíos de Ceniza, Neón, Hormigón y Holograma (60)
 
 **Archivos:**
-- Crear `backend/app/domain/prodigy_ceniza.py`, `prodigy_neon.py` y `prodigy_hormigon.py`, igual que en la tarea 3.
-- Completar `prodigies.ALL` con las 6 cartas.
-- Pruebas: `backend/tests/domain/test_prodigy_ceniza_neon_hormigon.py`.
+- Crear `backend/app/domain/prodigy_ceniza.py`, `prodigy_neon.py`, `prodigy_hormigon.py` y `prodigy_holograma.py`, igual que en la tarea 3.
+- Completar `prodigies.ALL` con las 7 cartas.
+- Pruebas: `backend/tests/domain/test_prodigy_ceniza_neon_hormigon.py` y `test_prodigy_holograma.py`.
 
-- [ ] **Escribir las 45 pruebas que fallan, verlas fallar, implementar, verlas pasar y hacer commit:** `Add Ceniza, Neón and Hormigón challenges`.
+- [ ] **Escribir las 60 pruebas que fallan, verlas fallar, implementar, verlas pasar y hacer commit:** `Add Ceniza, Neón, Hormigón and Holograma challenges`.
 
 ### Tarea 5: Avance, entrega, API y vitrina
 
@@ -145,7 +146,7 @@
   - `test_color_follows_karma`: la API devuelve el lado actual y la carta sigue ganada;
   - `test_face_skips_below_95`;
   - `test_showcase_prodigy`;
-  - `test_api_prodigies`: 6 cartas con 15 desafíos cada una.
+  - `test_api_prodigies`: 7 cartas con 15 desafíos cada una.
 - [ ] **Escribir las pruebas que fallan, verlas fallar, implementar, verlas pasar y correr la suite completa. Commit:** `Award prodigy cards and expose karma`.
 
 ## Sprint 45 — app
@@ -172,21 +173,21 @@
 - **Documento:** se actualiza `docs/prototipos-prodigios.md`, que pasa a describir los componentes definitivos.
 - Prueba: `__tests__/ProdigyCard.test.tsx` con:
   - `still under reduced motion`: no se llama al reloj ni al sensor;
-  - las 12 combinaciones de poder y karma se dibujan.
+  - las 14 combinaciones de poder y karma se dibujan.
 - [ ] **TDD, todo en verde. Commit:** `Turn prodigy prototypes into production components`.
 
 ### Tarea 8: Pantalla «Prodigios», vitrina y revelación
 
 - **Pantalla** `ui/screens/ProdigiesScreen.tsx`, con la ruta `{ name: 'prodigies', userId }` y el botón «Prodigios» en la ficha del jugador. Muestra:
   - el karma arriba («Héroe 14 · Villano 9») con una línea que explica cómo se calcula;
-  - las 6 cartas;
+  - las 7 cartas;
   - «n de 15» y la media pedida en cada carta;
   - al tocar una carta, sus 15 desafíos: título, «en vivo», actual / meta y ✓ en los cumplidos.
 - **Animación:** solo la carta abierta se anima.
 - **Cartas ganadas:** muestran «Ganada el …» y el botón «Ver revelación».
 - **Vitrina `PRODIGY`:** se dibuja con `ProdigyCard` en el color del karma actual. Animada en la carta grande del jugador y quieta en las vistas previas y en `MiniCard`.
 - Prueba: `__tests__/Prodigies.test.tsx`:
-  - las 6 con «0 de 15»;
+  - las 7 con «0 de 15»;
   - al tocar una aparecen sus 15 desafíos;
   - una ganada muestra «Ganada»;
   - las vistas previas no usan el reloj.

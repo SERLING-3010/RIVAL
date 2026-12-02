@@ -1,4 +1,4 @@
-# Prodigios: 6 poderes con karma y 15 desafíos (diseño, Sprints 44–45)
+# Prodigios: 7 poderes con karma y 15 desafíos (diseño, Sprints 44–45)
 
 Fecha: 01/12/2026. Estado: por aprobar por el dueño.
 
@@ -7,11 +7,13 @@ Fecha: 01/12/2026. Estado: por aprobar por el dueño.
 
 ## Para qué
 
-Es la familia más difícil de RIVAL, por encima de las láminas de leyenda. Son 6 poderes (Voltaje, Escarcha, Brasa, Ceniza, Neón y Hormigón). Cada uno tiene dos caras según el **karma** del jugador: Héroe (juego limpio y de equipo) o Villano (juego despiadado pero legal). **Nada premia el juego sucio.**
+Es la familia más difícil de RIVAL, por encima de las láminas de leyenda. Son 7 poderes (Voltaje, Escarcha, Brasa, Ceniza, Neón, Hormigón y Holograma). Cada uno tiene dos caras según el **karma** del jugador: Héroe (juego limpio y de equipo) o Villano (juego despiadado pero legal). **Nada premia el juego sucio.**
 
 Los nombres y el diseño son propios de RIVAL: no se usa nada de ningún juego (nombre, personajes, símbolos ni términos).
 
 ## Lo que decidió el dueño
+
+- **Séptima carta, Holograma** (01/12/2026): luz sólida digital. Héroe en azul y verde, con alas y espada de luz. Villano en rojo y amarillo, con cuernos y garras. Diseño propio, sin nada de ningún juego. Media 97.
 
 - **Desafíos:** 15 por carta.
 - **Media mínima:** de 95 a 97.
@@ -43,6 +45,7 @@ Un motor aparte duplicaría todo eso y podría quedar con reglas distintas, así
    | `PRODIGIO_CENIZA` | 96 |
    | `PRODIGIO_NEON` | 97 |
    | `PRODIGIO_HORMIGON` | 97 |
+   | `PRODIGIO_HOLOGRAMA` | 97 |
 
    La media se mide al completar el desafío 15. Después la carta no se pierde aunque la media baje.
 2. **Se pueden ganar en cualquier posición**, Hormigón incluido: lo que se mide es el muro del equipo jugando el jugador.
@@ -63,7 +66,7 @@ Un motor aparte duplicaría todo eso y podría quedar con reglas distintas, así
 4. **Color según el karma actual:** el color de la carta sigue al karma de ese momento (se recalcula al abrir la ficha). La carta ganada no se pierde.
    - La ficha muestra el karma («Héroe 14 · Villano 9»).
    - El aviso de carta nueva dice el karma con que se ganó.
-5. **Desafíos:** son los 90 del lienzo, con las mismas reglas antitrampa de las láminas de leyenda:
+5. **Desafíos:** son los 105 del lienzo, con las mismas reglas antitrampa de las láminas de leyenda:
    - partidos confirmados y en la planilla;
    - en vivo válido solo si el marcador y los goles del jugador coinciden con lo confirmado;
    - rachas con 3 rivales distintos o más;
@@ -76,7 +79,7 @@ Un motor aparte duplicaría todo eso y podría quedar con reglas distintas, así
 6. **Cálculo solo cuando sirve:** el avance y la entrega se calculan solo si la media del jugador es de 95 o más. La pantalla «Prodigios» sí muestra el avance completo a cualquiera, igual que las láminas de leyenda.
 7. **La app:**
    - los prototipos pasan a ser los componentes definitivos y la pantalla de prueba se quita;
-   - nueva pantalla «Prodigios», que se abre desde la ficha, con las 6 cartas, su avance de 15 y el karma del jugador;
+   - nueva pantalla «Prodigios», que se abre desde la ficha, con las 7 cartas, su avance de 15 y el karma del jugador;
    - la vitrina acepta el tipo `PRODIGY`, en el color del karma actual;
    - la revelación se muestra al ganarla;
    - solo se anima una carta a la vez: la de la ficha o la que está abierta; las demás van quietas;
@@ -92,7 +95,7 @@ Un motor aparte duplicaría todo eso y podría quedar con reglas distintas, así
 
 - **Sprint 44, backend:**
   - cálculo del karma, con pruebas;
-  - los 90 desafíos en 6 archivos, con pruebas de un caso que cumple y otro que no;
+  - los 105 desafíos en 7 archivos, con pruebas de un caso que cumple y otro que no;
   - avance, entrega y API (`GET /api/v1/users/{id}/prodigios`, con el karma);
   - vitrina `PRODIGY`.
 - **Sprint 45, app:**
