@@ -1,4 +1,4 @@
-// Prototipo Prodigios: los 14 sombreadores compilan en CanvasKit (6 fondos, 6 campos de partículas,
+// Prototipo Prodigios: los 16 sombreadores compilan en CanvasKit (7 fondos, 7 campos de partículas,
 // marco y ráfaga) y las fichas de poder y de karma cambian la carta.
 import { describe, expect, jest, test } from '@jest/globals';
 import { Skia } from '@shopify/react-native-skia';
@@ -21,8 +21,8 @@ const POWER_SKSL: [string, string][] = POWER_ORDER.flatMap((key): [string, strin
 ]);
 
 describe('ProdigyDemoScreen', () => {
-  test('hay 12 sombreadores de poder distintos', () => {
-    expect(new Set(POWER_SKSL.map(([, sksl]) => sksl)).size).toBe(12);
+  test('hay 14 sombreadores de poder distintos', () => {
+    expect(new Set(POWER_SKSL.map(([, sksl]) => sksl)).size).toBe(14);
   });
 
   test.each(POWER_SKSL)('el sombreador %s compila', (_name, sksl) => {
@@ -55,6 +55,6 @@ describe('ProdigyDemoScreen', () => {
     }
     await fireEvent.press(screen.getByText('Ver revelación'));
     await fireEvent.press(screen.getByLabelText('Héroe'));
-    expect(screen.getByLabelText('Carta Hormigón, HÉROE')).toBeTruthy();
+    expect(screen.getByLabelText('Carta Holograma, HÉROE')).toBeTruthy();
   });
 });

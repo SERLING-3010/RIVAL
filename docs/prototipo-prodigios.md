@@ -1,7 +1,7 @@
 # Prototipo: cartas de la familia «Prodigios»
 
 Prototipo desechable (spike) para juzgar en un iPhone real, con Expo Go, las cartas animadas de nivel
-«juego deportivo premium» de los seis poderes, cada uno en Héroe y Villano. Datos fijos, sin
+«juego deportivo premium» de los siete poderes, cada uno en Héroe y Villano. Datos fijos, sin
 backend. Código aislado en `mobile/src/ui/prodigy/` y `mobile/src/ui/screens/ProdigyDemoScreen.tsx`.
 Sin paquetes nuevos: Skia 2.14 y Reanimated 4.7. Voltaje fue el primero y el aprobado; los otros
 cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
@@ -11,7 +11,7 @@ cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
 1. `cd mobile && npx expo start` y abrir el proyecto en Expo Go.
 2. Iniciar sesión → «Láminas de leyenda» → botón «Probar Prodigios» (arriba).
 3. En la pantalla «Prueba: Prodigios»: fichas de poder (Voltaje, Escarcha, Brasa, Ceniza, Neón,
-   Hormigón), fichas Héroe / Villano, una carta grande (300 px) y «Ver revelación», que funciona con
+   Hormigón, Holograma), fichas Héroe / Villano, una carta grande (300 px) y «Ver revelación», que funciona con
    cualquier poder.
 
 ## Estructura
@@ -37,6 +37,7 @@ cinco reutilizan todas sus capas y solo cambian fondo, partículas y colores.
 | Ceniza (96) `ceniza.ts` | La carta arde como papel en ciclos de 6,5 s: un frente de borde orgánico (fbm) avanza desde los bordes y desde abajo, y se abren focos sueltos por dentro (fbm). En el frente, un filo fino incandescente (color de núcleo → brasa); detrás, papel carbonizado con textura de ceniza y brasas que laten; más adentro, agujeros que dejan ver un fondo más oscuro. Delante del frente el papel se tuesta. Luego el frente retrocede y la carta se restaura. Respaldo oscuro suave detrás de los datos. Héroe: brillo naranja y dorado con ceniza clara; Villano: carbón negro con filo y brasas rojas. | Copos de ceniza que se desprenden de la zona quemada (se evalúa el mismo frente, sin fbm) y suben girando; los que nacen junto al frente arden y se consumen. |
 | Neón (97) `neon.ts` | Pared oscura con neblina y líneas de barrido; sello de tubos nítidos (anillo, triángulo, rombo y tubos laterales) con zumbido y apagones breves; estelas que recorren el anillo en sentidos opuestos y suben por los laterales; franja cromática que se abre con la inclinación. | Estelas cortas y muy rápidas que cruzan en horizontal por carriles, hacia ambos lados. |
 | Hormigón (97) `hormigon.ts`, `hexfield.ts` | Campo de columnas hexagonales de piedra (tipo basalto) en falso 3D visto desde arriba: cada columna sube y baja como una ola con su fase, y ~28 % golpean hacia arriba cada 3 s. La cara superior se desplaza hacia arriba según la altura y deja ver las paredes laterales, más oscuras hacia la base (oclusión); cara superior con textura de concreto (fbm) y bisel iluminado desde arriba a la izquierda, con la luz siguiendo la inclinación. Por píxel solo se miran 3 celdas en vertical (y 7 para el polvo), sin recorrer la rejilla. Bocanadas de polvo (fbm) al golpear. Héroe: arenisca y concreto cálido con luz dorada; Villano: pizarra oscura con juntas rojas encendidas (las juntas brillan más cuanto más oscura es la piedra). | Esquirlas angulosas que saltan de cada golpe, giran y caen con gravedad, y pequeñas bocanadas de polvo (6 celdas candidatas por píxel). |
+| Holograma (97) `holograma.ts`, `hologramForm.ts` | Proyección de luz sólida (ciclo de 6 s): cono de proyector desde abajo con polvo en el haz, neblina, líneas de exploración y una banda que sube. Una figura de líneas de luz se dibuja de abajo arriba tras una línea de barrido, se sostiene y parpadea al apagarse. Desfase cromático RGB (se abre con la inclinación y en los fallos), fallos de bloques que desgarran filas o pixelan la figura y se rehacen, y chispas de ruido de datos. Héroe (verde y azul): alas de luz con dos filas de plumas y una espada. Villano (rojo y amarillo): cuernos aserrados, corona dentada, ojos rasgados y garras. La figura se elige por el color principal (verde o rojo), sin uniforme nuevo. Diseño original. | Píxeles cuadrados que suben a saltos de 2 px y parpadean; los que pasan por la figura «encajan» y brillan con el color secundario. |
 
 ## Capas comunes (un solo `<Canvas>` de Skia, 280×400 escalado, recortado con la silueta)
 
@@ -59,6 +60,7 @@ gira de 90° a 0° con resorte y crece de 0,6 a 1 → las capas se encienden (`i
 
 - Fluidez: que no baje de 60 fps en ningún poder, sobre todo Neón (evalúa el sello 3 veces por la
   franja cromática) y Hormigón (6 celdas × 7 elementos por píxel en las partículas).
+- Holograma: que la figura (alas y espada, o cuernos y garras) se lea bien y que los fallos se sientan breves y no molestos.
 - Que cada poder se distinga a primera vista y por el movimiento de sus partículas.
 - Legibilidad del texto en cada karma, en especial Escarcha Héroe (fondo claro en el copo),
   Hormigón Héroe (columnas claras) y Ceniza en el momento de más quemado (el texto queda sobre carbón y agujeros).
@@ -83,6 +85,6 @@ gira de 90° a 0° con resorte y crece de 0,6 a 1 → las capas se encienden (`i
 ## Verificación
 
 - `npx tsc --noEmit`: sin errores. [VERIFICADO EN ENTORNO]
-- `npm test`: node 107/107 y jest 39 suites / 161 pruebas. `__tests__/ProdigyDemo.test.tsx` compila
-  los 12 sombreadores de poder y los 2 compartidos, cambia Héroe/Villano y recorre las seis fichas de
+- `npm test`: node 107/107 y jest 39 suites / 163 pruebas. `__tests__/ProdigyDemo.test.tsx` compila
+  los 14 sombreadores de poder y los 2 compartidos, cambia Héroe/Villano y recorre las siete fichas de
   poder comprobando la etiqueta accesible de la carta. [VERIFICADO EN ENTORNO]

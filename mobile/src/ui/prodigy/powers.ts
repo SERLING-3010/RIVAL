@@ -6,12 +6,13 @@ import type { Karma, KarmaLook } from './palette';
 import { BRASA_BG, BRASA_FX } from './shaders/brasa';
 import { CENIZA_BG, CENIZA_FX } from './shaders/ceniza';
 import { ESCARCHA_BG, ESCARCHA_FX } from './shaders/escarcha';
+import { HOLOGRAMA_BG, HOLOGRAMA_FX } from './shaders/holograma';
 import { HORMIGON_BG, HORMIGON_FX } from './shaders/hormigon';
 import { NEON_BG, NEON_FX } from './shaders/neon';
 import { SPARKS_SKSL } from './shaders/sparks';
 import { STORM_SKSL } from './shaders/storm';
 
-export type PowerKey = 'voltaje' | 'escarcha' | 'brasa' | 'ceniza' | 'neon' | 'hormigon';
+export type PowerKey = 'voltaje' | 'escarcha' | 'brasa' | 'ceniza' | 'neon' | 'hormigon' | 'holograma';
 
 export type PowerDef = {
   key: PowerKey;
@@ -67,7 +68,13 @@ export const POWERS: Record<PowerKey, PowerDef> = {
     background: HORMIGON_BG, particles: HORMIGON_FX,
     looks: looks(['#2A2620', '#E8C07A', '#B8AE9C', '#14110C'], ['#0A0C10', '#FF3030', '#4A4E56', '#050608']),
   },
+  holograma: {
+    key: 'holograma', name: 'Holograma', title: 'HOLOGRAMA', media: '97', position: 'EI',
+    stats: ['REG 96 · VEL 94 · PAS 92', 'TIR 90 · FÍS 68 · DEF 49'],
+    background: HOLOGRAMA_BG, particles: HOLOGRAMA_FX,
+    looks: looks(['#021410', '#2BFFB0', '#7FD8FF', '#011410'], ['#160402', '#FF2A1A', '#FFD23A', '#1A0402']),
+  },
 };
 
 /** Orden de las fichas en la pantalla de prueba. */
-export const POWER_ORDER: readonly PowerKey[] = ['voltaje', 'escarcha', 'brasa', 'ceniza', 'neon', 'hormigon'];
+export const POWER_ORDER: readonly PowerKey[] = ['voltaje', 'escarcha', 'brasa', 'ceniza', 'neon', 'hormigon', 'holograma'];
