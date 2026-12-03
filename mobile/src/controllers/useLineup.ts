@@ -91,7 +91,7 @@ export function useLineup(
     }
     await action.run(
       () => managerApi.lineup(token, contractId, result.players),
-      'Planilla guardada. Los goles con tipo esperan la confirmación del rival.',
+      'Planilla guardada. Los goles con tipo, las asistencias y las atajadas esperan la confirmación del rival.',
       onDone,
     );
   }, [action, contractId, goalkeeper, goals, kinds, onDone, played, stats, teamScore, token]);

@@ -37,7 +37,7 @@ def validate_stats(goals: dict[int, int], team_score: int, stats: dict[int, Play
         if (item.saves or item.penalties_saved) and not item.goalkeeper:
             raise DomainError("SAVES_NOT_GOALKEEPER", "Solo el arquero del partido puede tener atajadas.")
         if item.assists > max(team_score - goals[user_id], 0):
-            raise DomainError("ASSISTS_EXCEED_GOALS", "Un jugador no puede asistir sus propios goles.")
+            raise DomainError("ASSISTS_EXCEED_GOALS", "Un jugador no puede tener más asistencias que goles de sus compañeros.")
     if sum(1 for item in stats.values() if item.goalkeeper) > 1:
         raise DomainError("TWO_GOALKEEPERS", "Solo puede haber un arquero por equipo en el partido.")
     if sum(item.assists for item in stats.values()) > team_score:

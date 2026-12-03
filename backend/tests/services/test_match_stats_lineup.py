@@ -8,7 +8,7 @@ from app.domain.match_stats import PlayerStats
 from app.persistence.models_audit import AuditEvent
 from app.persistence.models_cards import StatClaim
 from app.persistence.models_manager import MatchAppearance
-from app.services import lineup_service
+from app.services import lineup_service, stat_claim_service
 from tests.services.manager_helpers import add_player, confirmed_match
 
 
@@ -57,6 +57,7 @@ def test_correcting_sheet_resets_stat_claims(ctx, clock):
     _record(ctx, s, keeper, {keeper.id: PlayerStats(saves=3, goalkeeper=True)})
     [again] = _claims(ctx)
     assert (again.stat, again.amount, again.status) == ("SAVE", 3, "PENDING")
+    assert stat_claim_service.confirmed_stats(ctx, keeper.id) == {}
 
 
 def test_invalid_stats_refused_and_nothing_saved(ctx, clock):
