@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 
 import { localTextInDays, isoToLocalText, parseLocalDateTime } from '../domain/dateTime';
+import { perSideValue } from '../domain/perSide';
 import type { MatchRequest, PlaceKind, RefereeMode, SearchScope } from '../domain/matchModels';
 import { matchApi } from '../services/matchApi';
 import type { Action } from './useAction';
@@ -17,6 +18,8 @@ export interface RequestForm {
   place: PlaceKind;
   placeNote: string;
   message: string;
+  perSide: string; // Sprint 35: '' = según el equipo, '5', '7'… u OTHER
+  perSideCustom: string;
 }
 
 export interface FormController<F> {
@@ -53,6 +56,8 @@ export function useCreateMatchRequest(
     place: 'TO_AGREE',
     placeNote: '',
     message: '',
+    perSide: '',
+    perSideCustom: '',
   });
   const action = useAction();
   const handleSubmit = useCallback(async () => {
@@ -60,6 +65,11 @@ export function useCreateMatchRequest(
     const end = parseLocalDateTime(form.end);
     if (!start || !end) {
       setError('Escribe las fechas como dd/mm/aaaa hh:mm, por ejemplo 28/11/2026 18:00.');
+      return;
+    }
+    const perSide = perSideValue(form.perSide, form.perSideCustom);
+    if ('error' in perSide) {
+      setError(perSide.error);
       return;
     }
     await action.run(
@@ -74,6 +84,7 @@ export function useCreateMatchRequest(
           place_kind: form.place,
           place_note: form.placeNote.trim() || null,
           message: form.message.trim() || null,
+          players_per_side: perSide.value,
         }),
       targetTeamId ? 'Reto enviado.' : 'Búsqueda publicada.',
       onDone,

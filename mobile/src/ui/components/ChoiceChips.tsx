@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipOn: { borderColor: colors.accent, borderWidth: 2 },
+  chipOn: { borderColor: colors.link, borderWidth: 2 },
   chipText: { color: colors.text, fontSize: font.small },
-  chipTextOn: { color: colors.accent, fontWeight: '700' },
+  chipTextOn: { color: colors.link, fontWeight: '700' },
   error: { color: colors.danger, fontSize: font.small },
 });

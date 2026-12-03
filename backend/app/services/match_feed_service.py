@@ -12,7 +12,7 @@ from app.domain.match_rules import OfferStatus, RequestStatus
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_matches import MatchOffer, MatchRequest
 from app.persistence.models_teams import Team
-from app.services import neighborhood_service
+from app.services import block_service, neighborhood_service
 from app.services.context import ServiceContext
 from app.services.match_request_service import to_view
 from app.services.match_views import MatchRequestView
@@ -37,7 +37,7 @@ def viewer_distances(ctx: ServiceContext, viewer: Team) -> dict[str, float]:
 
 def is_visible_to(request: MatchRequest, owner: Team, viewer: Team, distances: dict[str, float]) -> bool:
     """¿Puede `viewer` ver (y por tanto ofertar a) esta búsqueda?"""
-    if owner.id == viewer.id or (request.sport_code, request.modality_code) != (viewer.sport_code, viewer.modality_code):
+    if owner.id == viewer.id or request.sport_code != viewer.sport_code:  # Sprint 35: cada búsqueda fija su cantidad
         return False
     if request.target_team_id is not None:
         return request.target_team_id == viewer.id
@@ -58,7 +58,7 @@ def open_requests_for(
         select(MatchRequest, Team).join(Team, Team.id == MatchRequest.team_id).where(
             MatchRequest.status == RequestStatus.OPEN, MatchRequest.window_end > ctx.clock.now(),
             MatchRequest.team_id != viewer.id, MatchRequest.sport_code == viewer.sport_code,
-            MatchRequest.modality_code == viewer.modality_code, Team.status == "ACTIVE",
+            Team.status == "ACTIVE",
             or_(
                 MatchRequest.target_team_id == viewer.id,
                 and_(MatchRequest.target_team_id.is_(None), Team.city_key == viewer.city_key,
@@ -67,7 +67,10 @@ def open_requests_for(
         ).order_by(MatchRequest.window_start, MatchRequest.id).limit(MAX_RESULTS * 2)
     ).all()
     visible = []
+    blocked = block_service.blocked_ids(ctx, viewer.id)
     for request, owner in rows:
+        if owner.id in blocked:  # bloqueos entre equipos (Sprint 12)
+            continue
         km = distances.get(owner.neighborhood_key)
         same_barrio = owner.neighborhood_key == viewer.neighborhood_key
         direct = request.target_team_id == viewer.id

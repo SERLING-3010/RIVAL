@@ -19,6 +19,7 @@ class MatchRequestInput:
     target_team_id: int | None = None
     place_note: str | None = None
     message: str | None = None
+    players_per_side: int | None = None  # Sprint 35: sin dato, el de la modalidad del equipo
 
 
 @dataclass
@@ -47,6 +48,7 @@ class MatchRequestView:
     distance_band: DistanceBand | None
     pending_offers: int
     accepted_offer_id: int | None
+    players_per_side: int | None = None
 
 
 @dataclass(frozen=True)

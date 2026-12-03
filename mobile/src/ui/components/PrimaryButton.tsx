@@ -35,7 +35,7 @@ export function PrimaryButton({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? colors.accent : colors.accentText} />
+        <ActivityIndicator color={variant === 'secondary' ? colors.link : colors.accentText} />
       ) : (
         <Text style={[styles.label, variant === 'secondary' && styles.secondaryLabel]}>{label}</Text>
       )}
@@ -52,10 +52,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: { backgroundColor: colors.accent },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.accent },
+  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.link },
   danger: { backgroundColor: colors.danger },
   inactive: { backgroundColor: colors.disabled, borderColor: colors.disabled },
   pressed: { opacity: 0.85 },
   label: { color: colors.accentText, fontSize: font.body, fontWeight: '600' },
-  secondaryLabel: { color: colors.accent },
+  secondaryLabel: { color: colors.link },
 });

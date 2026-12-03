@@ -40,6 +40,15 @@ class ContractTerms:
     cancellation_notice_hours: int
     foul_caller_note: str | None = None
     extra_rules: str | None = None
+    players_per_side: int | None = None  # Sprint 35: 5 vs 5, 3 vs 3…; None = el de la modalidad
+
+
+MIN_PER_SIDE, MAX_PER_SIDE = 2, 11
+
+
+def check_players_per_side(players: int | None) -> None:
+    _check(players is None or MIN_PER_SIDE <= players <= MAX_PER_SIDE, "PLAYERS_PER_SIDE_OUT_OF_RANGE",
+           f"Los jugadores por lado van de {MIN_PER_SIDE} a {MAX_PER_SIDE} (por ejemplo, 3 vs 3 o 11 vs 11).")
 
 
 def default_terms(kickoff: datetime, referee: RefereeMode, place: PlaceKind, place_note: str | None) -> ContractTerms:
@@ -68,6 +77,7 @@ def validate_terms(terms: ContractTerms, now: datetime) -> None:
     _check(host.casefold() != guest.casefold(), "KIT_COLORS_CLASH", "Los uniformes deben ser de colores distintos.")
     _check(terms.referee_mode != RefereeMode.EITHER, "REFEREE_MODE_REQUIRED",
            "Indica si el partido es con o sin árbitro.")
+    check_players_per_side(terms.players_per_side)
     _check(terms.referee_mode == RefereeMode.WITHOUT or not terms.foul_caller_note,
            "FOUL_CALLER_ONLY_WITHOUT_REFEREE", "Quién cobra las faltas solo se pacta en partidos sin árbitro.")
 

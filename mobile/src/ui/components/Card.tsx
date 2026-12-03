@@ -51,11 +51,11 @@ const styles = StyleSheet.create({
   title: { flex: 1, color: colors.text, fontSize: font.heading, fontWeight: '600' },
   subtitle: { color: colors.textMuted, fontSize: font.small },
   badge: {
-    color: colors.accent,
+    color: colors.link,
     fontSize: font.small,
     fontWeight: '700',
     borderWidth: 1,
-    borderColor: colors.accent,
+    borderColor: colors.link,
     borderRadius: radius.sm,
     paddingHorizontal: space.sm,
   },
