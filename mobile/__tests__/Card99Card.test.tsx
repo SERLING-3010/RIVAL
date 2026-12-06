@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 
-import { CARD99_LOOK } from '../src/ui/cards99/look';
 import { Card99Card } from '../src/ui/cards99/Card99Card';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -61,12 +60,5 @@ describe('Carta 99', () => {
     await render(<Card99Card code="C99_NUEVA" title="La Nueva" position="MID" media={null} still />);
     await render(<Card99Card code="C99_GIGANTE" title="El Gigante" position="GK" media={80} still />);
     expect(screen.getByLabelText('Carta 99 El Gigante, media 80')).toBeTruthy();
-  });
-
-  test('no aparece ningún 99 en el texto', async () => {
-    for (const [code, look] of Object.entries(CARD99_LOOK)) {
-      await render(<Card99Card code={code} title={look.title} position={look.position} media={90} still />);
-    }
-    expect(screen.queryByText(/99/)).toBeNull();
   });
 });

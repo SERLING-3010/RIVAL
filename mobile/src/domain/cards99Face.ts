@@ -29,3 +29,10 @@ export const titleFontSize = (
   }
   return min;
 };
+
+// Textos que muestra la carta, en orden: media (si hay), sigla de la posición y título en mayúsculas.
+export const card99Lines = (c: { title: string; position: Position99; media: number | null }): string[] => [
+  ...(c.media === null ? [] : [`${c.media}`]),
+  POSITION_ABBR[c.position],
+  c.title.toUpperCase(),
+];
