@@ -2,14 +2,14 @@
 
 from sqlalchemy import func, select
 
-from app.domain import attribute_rules, card_rules, special_cards
+from app.domain import card_rules, special_cards
 from app.domain.result_rules import ResultStatus
 from app.persistence.models_contracts import MatchContract
 from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import MatchCheckIn
 from app.persistence.models_results import MatchResult
-from app.services import (achievement_queries, attribute_service, elite99_service, elite99_unlock, feat_card_service,
+from app.services import (achievement_queries, card_media as media_source, elite99_service, elite99_unlock,
                           legend_history, legend_service, prodigy_service, special_card_service)
 from app.services.context import ServiceContext
 from app.services.manager_views import (AttributeView, CardFaceView, FeatCardView, FeatGoalView, PlayerStats,
@@ -32,8 +32,7 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
         recent.append("W" if mine > theirs else "D" if mine == theirs else "L")
     user = ctx.db.get(UserAccount, user_id)
     position = user.position if user is not None else None
-    feat_views = feat_card_service.refresh(ctx, user_id, attribute_rules.kind(position))  # Sprint 31: antes de la media
-    sheet = attribute_service.sheet(ctx, user_id, position)  # Sprint 30: la media sale de los atributos
+    feat_views, sheet = media_source.feats_and_sheet(ctx, user_id, position)  # hazañas y luego atributos (Sprints 30-31)
     card_media = sheet.media
     level = card_rules.tier(card_media)
     badges = [b for b in achievement_queries.for_player(ctx, user_id) if b.earned_at is not None]

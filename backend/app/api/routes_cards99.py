@@ -11,7 +11,7 @@ from app.api.dependencies import CtxDep, UserDep
 from app.domain.elite99_rules import ELITE99_MIN_MEDIA
 from app.domain.errors import NotFoundError
 from app.persistence.models_identity import UserAccount
-from app.services import attribute_service, elite99_service, elite99_unlock
+from app.services import card_media, elite99_service, elite99_unlock
 
 router = APIRouter(prefix="/api/v1")
 
@@ -43,7 +43,7 @@ def cards99(user_id: int, ctx: CtxDep, _user: UserDep) -> Cards99PageOut:
     player = ctx.db.get(UserAccount, user_id)
     if player is None:
         raise NotFoundError("PLAYER_NOT_FOUND", "Ese jugador no existe.")
-    media = attribute_service.sheet(ctx, user_id, player.position).media
+    media = card_media.feats_and_sheet(ctx, user_id, player.position)[1].media  # la misma media que la ficha
     unlocked = elite99_unlock.unlock(ctx, user_id, media)  # abre una sola vez; si la media baja, sigue abierta
     page = elite99_service.refresh(ctx, user_id, player.position, unlocked)
     return Cards99PageOut.model_validate({**asdict(page), "min_media": ELITE99_MIN_MEDIA})
