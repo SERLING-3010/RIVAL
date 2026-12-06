@@ -1,7 +1,8 @@
 // Lienzo único de una Carta 99: todas las capas en un solo <Canvas> de Skia, en el viewBox 280×400
-// escalado al ancho pedido y recortado con la silueta. De atrás hacia adelante: aura → ilustración
-// (screen, con paralaje) → brillo holográfico (plus) → marco dorado → placa oscura → datos → barrido.
-import { Canvas, Fill, Group, Image, ImageShader, LinearGradient, Path, Rect, Shader, Skia, useImage } from '@shopify/react-native-skia';
+// escalado al ancho pedido y recortado con la silueta. De atrás hacia adelante: aura → figura con
+// paralaje (resplandor c2 desenfocado → silueta negra → brillo holográfico en plus) → marco dorado
+// → placa oscura → datos → barrido.
+import { BlendColor, Blur, Canvas, Fill, Group, Image, ImageShader, LinearGradient, Path, Rect, Shader, Skia, useImage } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { useDerivedValue } from 'react-native-reanimated';
 
@@ -22,7 +23,7 @@ import type { Position99 } from '../../domain/cards99Models';
 type Props = { width: number; code: string; title: string; position: Position99; media: number | null; motion: CardMotion };
 
 const RESOLUTION = [BASE_W, BASE_H];
-const ART_H = 373;
+const FIG = { x: 54, y: 56, width: 172, height: 229 }; // zona de la silueta (3:4)
 const PARALLAX = 8; // px base por rad de inclinación
 const TIME_PERIOD = 1200; // s: el tiempo da la vuelta para no perder precisión en los sombreadores
 const INK = '#05060A';
@@ -76,11 +77,15 @@ export function Card99Canvas({ width, code, title, position, media, motion }: Pr
           )}
           {art ? (
             <Group transform={shift}>
-              <Image image={art} x={0} y={0} width={BASE_W} height={ART_H} fit="cover" blendMode="screen" />
+              <Image image={art} {...FIG} fit="contain" opacity={0.85}>
+                <BlendColor color={look.c2} mode="srcIn" />
+                <Blur blur={5} />
+              </Image>
+              <Image image={art} {...FIG} fit="contain" />
               {holo ? (
-                <Rect x={0} y={0} width={BASE_W} height={ART_H} blendMode="plus">
+                <Rect {...FIG} blendMode="plus">
                   <Shader source={holo} uniforms={holoU}>
-                    <ImageShader image={art} x={0} y={0} width={BASE_W} height={ART_H} fit="cover" />
+                    <ImageShader image={art} {...FIG} fit="contain" />
                   </Shader>
                 </Rect>
               ) : null}

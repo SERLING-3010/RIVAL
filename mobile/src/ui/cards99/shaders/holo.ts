@@ -1,8 +1,8 @@
 // Brillo holográfico sobre la ilustración de la Carta 99, mezclado en «plus».
 // Bandas finas en diagonal, mitad oro y mitad arcoíris, que corren con la inclinación y muy
 // despacio con el tiempo; una franja ancha de luz las barre y una purpurina fina centellea al inclinar.
-// La fuerza se multiplica por la luminancia de la imagen: brilla sobre la figura y casi nada
-// sobre el negro. Devuelve color premultiplicado con alfa de 0,35 como máximo.
+// La fuerza se multiplica por el alfa de la silueta: brilla solo sobre la figura y nada fuera
+// de ella. Devuelve color premultiplicado con alfa de 0,35 como máximo.
 import { COMMON } from '../../prodigy/shaders/common';
 import { CARD99_UNIFORMS } from './uniforms';
 
@@ -30,9 +30,8 @@ half4 main(float2 xy) {
   float flare = pow(0.5 + 0.5 * sin(gh * 90.0 + tilt.x * 22.0 - tilt.y * 17.0 + time * 0.4), 12.0);
   float glitter = step(0.82, gh) * flare * exp(-dot(gv, gv) * 14.0) * 2.0;
 
-  half4 im = image.eval(xy);
-  float lum = dot(float3(im.rgb), float3(0.299, 0.587, 0.114));
-  float strength = (fine * 0.45 + sweep * 0.7 + glitter * (0.4 + sweep)) * lum;
+  float sil = float(image.eval(xy).a);
+  float strength = (fine * 0.45 + sweep * 0.7 + glitter * (0.4 + sweep)) * sil;
   float a = clamp(strength * 0.5, 0.0, 0.35);
   return half4(half3(tint * a), half(a));
 }

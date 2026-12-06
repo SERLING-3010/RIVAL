@@ -25,7 +25,7 @@ export const CARD99_LOOK: Record<string, Card99Look> = {
   C99_CABRA: L('La Cabra', 'FWD', '#1A0F02', '#B8860B', '#FFE08A', 'POLVO'),
   C99_CANON: L('El Cañón', 'DEF', '#101010', '#5B2A12', '#FF7A2E', 'BRASAS'),
   C99_COLIBRI: L('El Colibrí', 'MID', '#022A1E', '#0F7A52', '#FF4FA3', 'POLVO'),
-  C99_COLOSO: L('El Coloso', 'DEF', '#E4E1DA', '#9C988F', '#B08D4A', 'POLVO'),
+  C99_COLOSO: L('El Coloso', 'DEF', '#1E1D1A', '#9C988F', '#E4E1DA', 'POLVO'),
   C99_FARAON: L('El Faraón', 'FWD', '#0A1F5C', '#1B3E9C', '#F2CF5B', 'POLVO'),
   C99_FRANCOTIRADOR: L('El Francotirador', 'MID', '#02160A', '#0B4020', '#FF3B3B', 'CHISPAS'),
   C99_GIGANTE: L('El Gigante', 'GK', '#1B1E22', '#4A4F57', '#FFB547', 'POLVO'),

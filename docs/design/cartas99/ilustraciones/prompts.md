@@ -1,3 +1,5 @@
+Reemplazadas por `../siluetas/` (06/12).
+
 # Cartas 99 · Pedidos de las ilustraciones
 
 Herramienta: Higgsfield, modelo `nano_banana_2_1`, formato 3:4 a 1k (896 × 1200). Cuesta 1,5 créditos por imagen.

@@ -31,6 +31,11 @@ test('ningún sombreador pide uniformes que la carta no entrega', () => {
   expect(names(GOLD_SHEEN_SKSL).sort()).toEqual(['resolution', 'tilt', 'time']);
 });
 
+test('el brillo pesa por el alfa de la silueta, no por la luminancia', () => {
+  expect(HOLO_SKSL).toMatch(/image\.eval\(xy\)\.a/);
+  expect(HOLO_SKSL).not.toContain('0.587');
+});
+
 test('los caminos del marco se interpretan', () => {
   const f = framePaths();
   for (const d of [f.outer, f.inner, f.ornaments]) expect(Skia.Path.MakeFromSVGString(d)).not.toBeNull();

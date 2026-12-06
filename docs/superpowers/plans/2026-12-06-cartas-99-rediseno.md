@@ -271,6 +271,44 @@ test('no aparece ningún 99 en el texto', …);                 // queryByText(/
 
 ---
 
+### Task 8: Siluetas negras en lugar de ilustraciones (cambio pedido en la revisión del iPhone)
+
+Va después de la Tarea 4 y antes de la Tarea 5. Ver «Cambio del 06/12» en la especificación.
+
+**Files:**
+- Modify: `mobile/scripts/cards99Images.mjs`.
+  - Lee `docs/design/cartas99/siluetas/*.png`: las 20, de 960 × 1280, negro sobre blanco y en escala de grises.
+  - Escribe `mobile/assets/cartas99/<nombre>.png` a 480 × 640, con color `#0A0703` y alfa = 255 − luminancia.
+- Delete: los 6 `mobile/assets/cartas99/*.jpg`.
+- Modify: `mobile/src/ui/cards99/images.ts`.
+  - Tiene las 20 entradas `C99_<CODIGO>` → `require('../../../assets/cartas99/<nombre>.png')`. El nombre es el código sin `C99_` y en minúsculas.
+  - Sigue siendo `Partial`, para los códigos nuevos.
+- Modify: `mobile/src/ui/cards99/look.ts`. El Coloso pasa a c0 `#1E1D1A`, c1 `#9C988F` y c2 `#E4E1DA`.
+- Modify: `mobile/src/ui/cards99/Card99Canvas.tsx` (capas de la figura).
+- Modify: `mobile/src/ui/cards99/shaders/holo.ts`. La fuerza usa `image.eval(xy).a` en lugar de la luminancia, y se actualiza el comentario.
+- Modify: `docs/design/cartas99/ilustraciones/prompts.md`. Se agrega una línea arriba: «Reemplazadas por `../siluetas/` (06/12)».
+- Test: `mobile/tests/cards99Look.test.ts` y `mobile/__tests__/Card99Shaders.test.tsx`.
+
+**Capas de la figura en `Card99Canvas`** (todas dentro del grupo con paralaje):
+- `FIG = { x: 54, y: 56, width: 172, height: 229 }`.
+- Primero, el resplandor: la imagen en `FIG`, teñida de c2 (`BlendColor` en modo `srcIn`), con `Blur` de 5 y opacidad 0,85.
+- Después, la silueta: la imagen en `FIG`, tal cual y sin `screen`.
+- Por último, el brillo: un `Rect` igual a `FIG`, en modo `plus`, con `HOLO_SKSL` y la imagen como `ImageShader` en `FIG`.
+- Se quitan `ART_H` y el modo `screen`.
+
+- [ ] **Paso 1: Pruebas que fallan**
+  - `tests/cards99Look.test.ts`:
+    - cada código de `CARD99_LOOK` tiene su entrada en `CARD99_IMAGES` (20 de 20);
+    - el c0 del Coloso es `#1E1D1A`.
+  - `Card99Shaders.test.tsx`: `HOLO_SKSL` usa el `.a` de `image.eval` y ya no contiene `0.587` (la luminancia).
+- [ ] **Paso 2:** correr. Resultado esperado: FAIL.
+- [ ] **Paso 3:** implementar y correr `node scripts/cards99Images.mjs`.
+- [ ] **Paso 4:** `npx tsc --noEmit && npm test` en `mobile/`. Resultado esperado: PASS.
+- [ ] **Paso 5: Commit** con el mensaje `Draw the 99 cards as black silhouettes from Figma`. Incluye `docs/design/cartas99/siluetas/` y los cambios en la especificación y en el plan.
+- [ ] **Paso 6:** revisión del dueño en el iPhone, como en el Paso 6 de la Tarea 4.
+
+---
+
 ### Task 5: Cuadrícula «Cartas 99» y vitrina (del plan anterior, Tarea 5, adaptada)
 
 **Files:**

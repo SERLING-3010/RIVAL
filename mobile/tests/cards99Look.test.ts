@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { CARD99_LOOK, lookFor } from '../src/ui/cards99/look.ts';
@@ -17,7 +17,17 @@ test('las 20 cartas tienen datos', () => {
   assert.equal(lookFor('C99_NUEVA'), null);
 });
 
-test('cada imagen de la app sale de una ilustración aprobada', () => {
-  for (const name of ['leon', 'cabra', 'androide', 'lobo', 'pulpo', 'tortuga'])
-    assert.ok(existsSync(`assets/cartas99/${name}.jpg`), name);
+test('cada carta tiene su silueta en la app', () => {
+  const src = readFileSync('src/ui/cards99/images.ts', 'utf8');
+  for (const code of Object.keys(CARD99_LOOK)) {
+    const name = code.slice(4).toLowerCase();
+    assert.ok(src.includes(`${code}: require('../../../assets/cartas99/${name}.png')`), code);
+    assert.ok(existsSync(`assets/cartas99/${name}.png`), name);
+  }
+  assert.equal(readdirSync('assets/cartas99').filter((f) => f.endsWith('.jpg')).length, 0);
+});
+
+test('el Coloso es una carta clara con figura negra', () => {
+  assert.equal(CARD99_LOOK.C99_COLOSO?.c0, '#1E1D1A');
+  assert.equal(CARD99_LOOK.C99_COLOSO?.c2, '#E4E1DA');
 });

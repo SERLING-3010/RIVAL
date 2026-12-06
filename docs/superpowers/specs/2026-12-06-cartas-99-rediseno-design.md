@@ -135,3 +135,20 @@ Reemplaza los datos generados desde los SVG. Los colores salen de la paleta apro
 - **Revisión del dueño en el iPhone:**
   - con la pantalla de prueba, primero las 3 muestras y después las 20;
   - al final, la pantalla «Cartas 99» y la vitrina.
+
+## Cambio del 06/12: siluetas negras en lugar de ilustraciones a color
+
+En la revisión en el iPhone el dueño pidió cambiar la figura: **solo la silueta negra, sin ocupar toda la carta, como en el lienzo**.
+
+- **Lo que se probó y se descartó:**
+  - Sacar la silueta automáticamente de las ilustraciones a color: los halos y las chispas se juntan y la figura queda como una mancha.
+  - Siluetas vectoriales dibujadas a mano: el dueño prefirió las de Figma.
+- **Lo elegido:** 20 siluetas generadas con la IA de imágenes de Figma, aprobadas por el dueño. La Cabra se rehízo con barba corta, a pedido suyo.
+  - Fuente: `docs/design/cartas99/siluetas/<nombre>.png`, negro sobre blanco. Los pedidos están en `prompts.md`, en la misma carpeta.
+  - Las ilustraciones a color de `docs/design/cartas99/ilustraciones/` quedan como antecedente.
+- **En la app:** `mobile/assets/cartas99/<nombre>.png`, de 480 × 640, con transparencia: la figura es opaca y el fondo transparente. Las 20 cartas tienen silueta.
+- **Capas nuevas de la figura** (en lugar de la capa b y de la capa c de la tabla de arriba):
+  - La silueta va en una caja de 172 × 229 en (54, 56), como en el lienzo, con el mismo paralaje.
+  - Detrás va un resplandor del color c2 de la carta: la misma silueta teñida y desenfocada.
+  - El brillo holográfico se aplica solo sobre la silueta y usa su transparencia en lugar de la luz de la imagen. Sigue con un alfa de 0,35 como máximo.
+- **El Coloso:** su fondo pasa a ser oscuro (c0 `#1E1D1A`, c2 `#E4E1DA`), para que la media y la posición se lean.
