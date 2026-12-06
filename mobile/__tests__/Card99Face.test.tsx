@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { Card99Face } from '../src/ui/cards99/Card99Face';
 
@@ -24,5 +25,10 @@ describe('cara completa de las Cartas 99', () => {
   test('sin arte no dibuja nada', async () => {
     const s = await render(<Card99Face code="C99_NUEVA" title="Nueva" position="FWD" media={90} />);
     expect(s.toJSON()).toBeNull();
+  });
+  test('el 99 de la insignia tiene su línea base en y 58 del SVG', async () => {
+    const s = await render(<Card99Face code="C99_LEON" title="El León" position="DEF" media={91} />);
+    const style = StyleSheet.flatten(s.getByText('99').props.style) as { top: number };
+    expect(style.top).toBeCloseTo(58 - 22 * 0.8, 5); // top = baseline - tamaño * 0.8, con k = 1
   });
 });

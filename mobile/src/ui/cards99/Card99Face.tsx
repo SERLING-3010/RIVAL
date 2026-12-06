@@ -52,7 +52,7 @@ export function Card99Face({ code, title, position, media, width = BASE_W }: Pro
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {media !== null && <Text style={[styles.heavy, ink, at(56, 70), left(34)]}>{String(media)}</Text>}
         <Text style={[styles.bold, ink, at(18, 92), left(36), { color: GOLD }]}>{POSITION_ABBR[position]}</Text>
-        <Text style={[styles.bold, ink, at(22, 50), centered(234, 60), { color: GOLD }]}>99</Text>
+        <Text style={[styles.bold, ink, at(22, 58), centered(234, 60), { color: GOLD }]}>99</Text>
         <Text
           style={[styles.heavy, ink, at(size, 334), centered(BASE_W / 2, 240)]}
           numberOfLines={1}
