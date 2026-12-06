@@ -1,18 +1,13 @@
 """Familia 99, defensas: el gladiador con casco y escudo, el coloso sereno, el león de melena y el cañón."""
 
-from app.domain.elite99_helpers import clean, leader_wins, leagues
+from app.domain.elite99_helpers import clean, leader_wins, leagues, played
 from app.domain.legend_counts import count_where, sum_where
-from app.domain.legend_record import LegendRecord
 from app.domain.legend_rules import (
     Legend, Objective, any_of, attendance, objective, rating_at_least, streak_where, won_final,
 )
 from app.domain.prodigy_helpers import cups_won, kind, not_lost, won
 
 DEFENDER = frozenset({"DEF"})
-
-
-def _played(_r: LegendRecord) -> bool:
-    return True
 
 
 GLADIADOR = Legend("C99_GLADIADOR", "El Gladiador", (
@@ -38,7 +33,7 @@ COLOSO = Legend("C99_COLOSO", "El Coloso", (
     objective("8 goles de cabeza.", lambda rs: sum_where(rs, kind("CABEZA"), 8)),
     objective("5 seguidos sin recibir gol.", lambda rs: streak_where(rs, clean, 5)),
     objective("40 victorias.", lambda rs: count_where(rs, won, 40)),
-    objective("70 partidos jugados.", lambda rs: count_where(rs, _played, 70)),
+    played("70 partidos jugados.", 70),
     leader_wins("3 victorias contra el primero de la tabla.", 3),
 ), DEFENDER)
 
@@ -47,7 +42,7 @@ LEON = Legend("C99_LEON", "El León", (
     leagues("3 ligas ganadas.", 3),
     objective("1 copa ganada.", lambda rs: cups_won(rs, 1)),
     objective("5 goles de cabeza.", lambda rs: sum_where(rs, kind("CABEZA"), 5)),
-    objective("100 partidos jugados.", lambda rs: count_where(rs, _played, 100)),
+    played("100 partidos jugados.", 100),
     Objective("15 seguidos jugados con su equipo.", False, lambda c: attendance(c, 15)),
     objective("Gol en una final.", lambda rs: any_of(rs, lambda r: r.cup_final and r.goals > 0)),
     objective("60 victorias.", lambda rs: count_where(rs, won, 60)),
@@ -67,5 +62,5 @@ CANON = Legend("C99_CANON", "El Cañón", (
     objective("50 victorias.", lambda rs: count_where(rs, won, 50)),
     objective("Gol y asistencia en el mismo partido 5 veces.",
               lambda rs: count_where(rs, lambda r: r.goals > 0 and r.assists > 0, 5)),
-    objective("80 partidos jugados.", lambda rs: count_where(rs, _played, 80)),
+    played("80 partidos jugados.", 80),
 ), DEFENDER)

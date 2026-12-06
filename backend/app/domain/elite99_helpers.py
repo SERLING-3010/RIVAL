@@ -9,7 +9,7 @@ from app.domain.elite99_rules import Elite99Context
 from app.domain.feat_rules import Progress
 from app.domain.legend_counts import count_where
 from app.domain.legend_record import LegendRecord
-from app.domain.legend_rules import LegendContext, Objective
+from app.domain.legend_rules import LegendContext, Objective, objective
 
 
 def clean(r: LegendRecord) -> bool:
@@ -43,3 +43,8 @@ def leader_wins(title: str, target: int) -> Objective:
             return Progress(0, target, False)
         return count_where(ctx.records, lambda r: r.result == "W" and r.contract_id in ctx.vs_leader, target)
     return Objective(title, False, measure)
+
+
+def played(title: str, target: int) -> Objective:
+    """N partidos jugados, con rivales distintos (`count_where`)."""
+    return objective(title, lambda rs: count_where(rs, lambda r: True, target))

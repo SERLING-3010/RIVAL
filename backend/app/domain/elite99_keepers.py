@@ -1,16 +1,11 @@
 """Familia 99, arqueros: el gigante de piedra, el pulpo de ocho brazos y el ángel con las alas abiertas."""
 
-from app.domain.elite99_helpers import clean, leagues, month_titles
+from app.domain.elite99_helpers import clean, leagues, month_titles, played
 from app.domain.legend_counts import count_where, sum_where
-from app.domain.legend_record import LegendRecord
 from app.domain.legend_rules import Legend, any_of, objective, rating_at_least, streak_where, won_final
 from app.domain.prodigy_helpers import cups_won, not_lost, won
 
 KEEPER = frozenset({"GK"})
-
-
-def _played(_r: LegendRecord) -> bool:
-    return True
 
 
 GIGANTE = Legend("C99_GIGANTE", "El Gigante", (
@@ -36,7 +31,7 @@ PULPO = Legend("C99_PULPO", "El Pulpo", (
     objective("5 penales atajados.", lambda rs: sum_where(rs, lambda r: r.penalties_saved, 5)),
     objective("Valoración de 9 o más en 5 partidos.", lambda rs: count_where(rs, rating_at_least(9), 5)),
     objective("30 partidos sin perder (en total).", lambda rs: count_where(rs, not_lost, 30)),
-    objective("60 partidos jugados.", lambda rs: count_where(rs, _played, 60)),
+    played("60 partidos jugados.", 60),
 ), KEEPER)
 
 ANGEL = Legend("C99_ANGEL", "El Ángel", (
@@ -50,5 +45,5 @@ ANGEL = Legend("C99_ANGEL", "El Ángel", (
     objective("Una final ganada atajando 8 o más.", lambda rs: any_of(rs, lambda r: won_final(r) and r.saves >= 8)),
     objective("50 victorias.", lambda rs: count_where(rs, won, 50)),
     month_titles("Jugador del Mes 1 vez.", 1),
-    objective("80 partidos jugados.", lambda rs: count_where(rs, _played, 80)),
+    played("80 partidos jugados.", 80),
 ), KEEPER)

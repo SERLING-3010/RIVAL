@@ -9,7 +9,7 @@ from app.domain.legend_rules import Legend
 from tests.domain.elite99_defenders_cases import CANON_CASES, COLOSO_CASES, GLADIADOR_CASES, LEON_CASES
 from tests.domain.elite99_keepers_cases import ANGEL_CASES, GIGANTE_CASES, PULPO_CASES
 from tests.domain.elite99_testing import ectx, emeasure
-from tests.domain.legend_helpers import many
+from tests.domain.legend_helpers import many, rec
 
 ALL = [
     (GIGANTE, GIGANTE_CASES), (PULPO, PULPO_CASES), (ANGEL, ANGEL_CASES),
@@ -49,3 +49,8 @@ def test_objective_titles_end_with_a_period() -> None:
 def test_same_rival_does_not_complete_totals() -> None:
     assert not emeasure(GIGANTE.objectives[1], ectx(many(20, rivals=1))).reached
     assert not emeasure(PULPO.objectives[9], ectx(many(60, rivals=1))).reached
+
+
+def test_streak_needs_consecutive_matches() -> None:
+    records = [*many(2), rec(day=2, rival=2, conceded=1), *[rec(day=3 + i, rival=i % 3) for i in range(3)]]
+    assert not emeasure(GIGANTE.objectives[2], ectx(records)).reached
