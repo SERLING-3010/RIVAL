@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { CARD99_LOOK, lookFor } from '../src/ui/cards99/look.ts';
@@ -30,4 +31,13 @@ test('cada carta tiene su silueta en la app', () => {
 test('el Coloso es una carta clara con figura negra', () => {
   assert.equal(CARD99_LOOK.C99_COLOSO?.c0, '#1E1D1A');
   assert.equal(CARD99_LOOK.C99_COLOSO?.c2, '#E4E1DA');
+});
+
+test('el fondo de cada silueta es transparente en las cuatro esquinas', async () => {
+  const Jimp = createRequire(import.meta.url)('jimp-compact');
+  for (const f of readdirSync('assets/cartas99').filter((n) => n.endsWith('.png'))) {
+    const { bitmap } = await Jimp.read(`assets/cartas99/${f}`);
+    for (const { x, y } of [{ x: 0, y: 0 }, { x: bitmap.width - 1, y: 0 }, { x: 0, y: bitmap.height - 1 }, { x: bitmap.width - 1, y: bitmap.height - 1 }])
+      assert.equal(bitmap.data[(y * bitmap.width + x) * 4 + 3], 0, `${f} ${x},${y}`);
+  }
 });
