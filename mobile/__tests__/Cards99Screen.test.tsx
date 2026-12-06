@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Loader } from '../src/controllers/useLoader';
 import type { Card99, Cards99Page, Position99 } from '../src/domain/cards99Models';
+import { Cards99PreviewScreen } from '../src/ui/screens/Cards99PreviewScreen';
 import { Cards99Screen } from '../src/ui/screens/Cards99Screen';
 
 const card = (code: string, title: string, position: Position99, over: Partial<Card99> = {}): Card99 => ({
@@ -86,5 +87,25 @@ describe('Cards99Screen', () => {
     expect(screen.getByText(/Objetivo La Cabra 4$/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
     expect(screen.queryByText(/Objetivo La Cabra 4$/)).toBeNull();
+  });
+
+  test('con onPreview muestra «Ver las 20 (prueba)» y lo llama al tocar', async () => {
+    const onPreview = jest.fn();
+    const controller: Loader<Cards99Page> = { state: { kind: 'success', data: page(null) }, handleReload: jest.fn() };
+    await render(<Cards99Screen controller={controller} media={87} onBack={jest.fn()} onPreview={onPreview} />);
+    await fireEvent.press(screen.getByText('Ver las 20 (prueba)'));
+    expect(onPreview).toHaveBeenCalledTimes(1);
+  });
+
+  test('sin onPreview no muestra el botón de prueba', async () => {
+    await show(page(null));
+    expect(screen.queryByText('Ver las 20 (prueba)')).toBeNull();
+  });
+});
+
+describe('Cards99PreviewScreen', () => {
+  test('muestra las 20 cartas', async () => {
+    await render(<Cards99PreviewScreen onBack={jest.fn()} />);
+    expect(screen.getAllByLabelText(/^Carta 99 /)).toHaveLength(20);
   });
 });

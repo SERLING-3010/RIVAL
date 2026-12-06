@@ -18,6 +18,7 @@ interface Props {
   media: number | null; // la media de la ficha; null mientras carga o si falla
   own?: boolean;
   onBack: () => void;
+  onPreview?: () => void; // botón temporal de prueba; solo en desarrollo
 }
 
 const intro = (page: Cards99Page, media: number | null, own: boolean): string => {
@@ -27,7 +28,7 @@ const intro = (page: Cards99Page, media: number | null, own: boolean): string =>
     : `Se abren cuando llega a media ${page.min_media}.`;
 };
 
-export function Cards99Screen({ controller, media, own = true, onBack }: Props) {
+export function Cards99Screen({ controller, media, own = true, onBack, onPreview }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <Screen title="Cartas 99" tone="dark" onBack={onBack}>
@@ -35,6 +36,11 @@ export function Cards99Screen({ controller, media, own = true, onBack }: Props) 
         {(page) => (
           <ScrollView contentContainerStyle={styles.list}>
             <Text style={styles.help}>{intro(page, media, own)}</Text>
+            {__DEV__ && onPreview ? (
+              <Pressable onPress={onPreview} accessibilityRole="button" style={styles.head}>
+                <Text style={styles.title}>Ver las 20 (prueba)</Text>
+              </Pressable>
+            ) : null}
             {groupByPosition(page.cards).map((g) => (
               <View key={g.position} style={styles.group}>
                 <Text style={styles.heading}>{g.label}</Text>
