@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Card99, Position99 } from '../src/domain/cards99Models.ts';
-import { POSITION_ABBR, titleSize } from '../src/domain/cards99Face.ts';
+import { POSITION_ABBR, titleFontSize, titleSize } from '../src/domain/cards99Face.ts';
 import { groupByPosition, POSITION_LABEL } from '../src/domain/cards99Models.ts';
 
 const card = (code: string, position: Position99): Card99 => ({
@@ -31,4 +31,11 @@ test('sigla por posición y tamaño del título según el largo', () => {
   assert.equal(titleSize('El Arquitecto'), 26);
   assert.equal(titleSize('El Francotirador'), 22);
   assert.equal(titleSize('La Tortuga Guerrera'), 19);
+});
+
+test('titleFontSize achica hasta que cabe en 200', () => {
+  const w = (chars: number) => (size: number) => chars * size * 0.62;
+  assert.equal(titleFontSize(w(7)), 22); // EL LEÓN
+  assert.ok(w(19)(titleFontSize(w(19))) <= 200); // LA TORTUGA GUERRERA
+  assert.equal(titleFontSize(() => 999), 12); // nunca menos que el mínimo
 });

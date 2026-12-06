@@ -16,3 +16,16 @@ export const titleSize = (title: string): number => {
   if (n <= 16) return 22;
   return 19;
 };
+
+// Mayor tamaño entero ≤ start cuyo ancho medido cabe en max; nunca baja de min.
+export const titleFontSize = (
+  measure: (size: number) => number,
+  max = 200,
+  start = 22,
+  min = 12,
+): number => {
+  for (let size = start; size > min; size -= 1) {
+    if (measure(size) <= max) return size;
+  }
+  return min;
+};
