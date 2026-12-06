@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Card99, Position99 } from '../src/domain/cards99Models.ts';
+import { POSITION_ABBR, titleSize } from '../src/domain/cards99Face.ts';
 import { groupByPosition, POSITION_LABEL } from '../src/domain/cards99Models.ts';
 
 const card = (code: string, position: Position99): Card99 => ({
@@ -22,4 +23,12 @@ test('groupByPosition arma 3, 4, 5 y 8 cartas por posición', () => {
   assert.deepEqual(groups.map((g) => g.label), ['Arqueros', 'Defensas', 'Medios', 'Delanteros']);
   assert.deepEqual(groups[0]?.cards.map((c) => c.code), ['GK2', 'GK1', 'GK0']); // conserva el orden recibido
   assert.equal(POSITION_LABEL.GK, 'Arqueros');
+});
+
+test('sigla por posición y tamaño del título según el largo', () => {
+  assert.deepEqual(POSITION_ABBR, { GK: 'POR', DEF: 'DEF', MID: 'MED', FWD: 'DEL' });
+  assert.equal(titleSize('El León'), 30);
+  assert.equal(titleSize('El Arquitecto'), 26);
+  assert.equal(titleSize('El Francotirador'), 22);
+  assert.equal(titleSize('La Tortuga Guerrera'), 19);
 });
