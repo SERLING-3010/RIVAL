@@ -23,9 +23,10 @@ def _cup_run(goals_in_round_2: int) -> list[LegendRecord]:
 
 def _checked(on_sheet: int, elsewhere: int, rivals: int = 3) -> ProdigyContext:
     """50 partidos confirmados en su planilla; check-in en `on_sheet` de ellos y en `elsewhere` partidos que no
-    están en sus registros (sin confirmar, cancelados o fuera de la planilla)."""
+    están en sus registros (sin confirmar, cancelados o fuera de la planilla); estos llevan ids negativos,
+    que `rec` nunca genera."""
     records = many(50, rivals=rivals)
-    ids = {r.contract_id for r in records[:on_sheet]} | {10_000 + i for i in range(elsewhere)}
+    ids = {r.contract_id for r in records[:on_sheet]} | {-1 - i for i in range(elsewhere)}
     return pctx(records, checked_in=frozenset(ids))
 
 
