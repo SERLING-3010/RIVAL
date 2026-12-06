@@ -65,3 +65,9 @@ def test_goals_spread_beyond_the_window_do_not_count() -> None:
 
 def test_away_goals_at_home_do_not_count() -> None:
     assert not emeasure(TORTUGA.objectives[6], ectx(many(5, goals=3))).reached
+
+
+def test_goal_and_assist_must_come_in_the_same_match() -> None:
+    split = [rec(day=i, rival=i % 3, **(dict(goals=1, assists=0) if i % 2 else dict(goals=0, assists=1)))
+             for i in range(20)]
+    assert not emeasure(ALIEN.objectives[5], ectx(split)).reached

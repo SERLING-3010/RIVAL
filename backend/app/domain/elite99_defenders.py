@@ -1,13 +1,11 @@
 """Familia 99, defensas: el gladiador con casco y escudo, el coloso sereno, el león de melena y el cañón."""
 
-from app.domain.elite99_helpers import clean, leader_wins, leagues, played
+from app.domain.elite99_helpers import DEFENDER, clean, leader_wins, leagues, played
 from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_rules import (
     Legend, Objective, any_of, attendance, objective, rating_at_least, streak_where, won_final,
 )
 from app.domain.prodigy_helpers import cups_won, kind, not_lost, won
-
-DEFENDER = frozenset({"DEF"})
 
 
 GLADIADOR = Legend("C99_GLADIADOR", "El Gladiador", (

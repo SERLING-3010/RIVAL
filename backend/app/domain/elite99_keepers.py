@@ -1,11 +1,9 @@
 """Familia 99, arqueros: el gigante de piedra, el pulpo de ocho brazos y el ángel con las alas abiertas."""
 
-from app.domain.elite99_helpers import clean, leagues, month_titles, played
+from app.domain.elite99_helpers import KEEPER, clean, leagues, month_titles, played
 from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_rules import Legend, any_of, objective, rating_at_least, streak_where, won_final
 from app.domain.prodigy_helpers import cups_won, not_lost, won
-
-KEEPER = frozenset({"GK"})
 
 
 GIGANTE = Legend("C99_GIGANTE", "El Gigante", (

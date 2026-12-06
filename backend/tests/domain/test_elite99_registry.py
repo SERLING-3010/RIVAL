@@ -1,5 +1,6 @@
 """Registro de la familia 99: veinte cartas, diez objetivos cada una, sin nombres reales y con posición."""
 
+import unicodedata
 from collections import Counter
 
 from app.domain import elite99
@@ -9,8 +10,13 @@ from tests.domain.legend_helpers import many
 
 FORBIDDEN = (
     "Ronaldo", "Messi", "Haaland", "Mbappé", "Neymar", "Courtois", "Neuer", "Casillas", "Ramos", "Van Dijk",
-    "Puyol", "Carlos", "Modrić", "Pirlo", "Kanté", "Bruyne", "Xavi", "Salah", "Nazário", "Lewandowski",
+    "Puyol", "Carlos", "Cristiano", "Modrić", "Pirlo", "Kanté", "Bruyne", "Xavi", "Salah", "Nazário", "Lewandowski",
 )
+
+
+def plain(text: str) -> str:
+    """Minúsculas y sin acentos, para que «Mbappé» y «Mbappe» cuenten igual."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
 def test_twenty_cards_ten_goals_each() -> None:
@@ -39,7 +45,7 @@ def test_cards_follow_the_design_order() -> None:
 
 def test_no_real_names() -> None:
     texts = [t for card in elite99.ALL for t in (card.title, *(o.title for o in card.objectives))]
-    assert not [(t, name) for t in texts for name in FORBIDDEN if name.lower() in t.lower()]
+    assert not [(t, name) for t in texts for name in FORBIDDEN if plain(name) in plain(t)]
 
 
 def test_progress_covers_every_card_in_order() -> None:

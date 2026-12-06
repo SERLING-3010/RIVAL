@@ -1,26 +1,13 @@
 """Familia 99, medios: la mano con una pieza de ajedrez, el compás con su plano, el colibrí, la mira y el metrónomo."""
 
-from app.domain.elite99_helpers import clean, leagues, month_titles, played
+from app.domain.elite99_helpers import (
+    MIDFIELDER, assists, clean, goals, leagues, month_titles, played, wins,
+)
 from app.domain.legend_counts import count_where, sum_where
 from app.domain.legend_rules import (
     Legend, Objective, any_of, attendance, objective, rating_at_least, streak_where,
 )
-from app.domain.prodigy_helpers import cups_won, kind, not_lost, won
-
-MIDFIELDER = frozenset({"MID"})
-
-
-def assists(n: int) -> Objective:
-    return objective(f"{n} asistencias.", lambda rs: sum_where(rs, lambda r: r.assists, n))
-
-
-def goals(n: int) -> Objective:
-    return objective(f"{n} goles.", lambda rs: sum_where(rs, lambda r: r.goals, n))
-
-
-def wins(n: int) -> Objective:
-    return objective(f"{n} victorias.", lambda rs: count_where(rs, won, n))
-
+from app.domain.prodigy_helpers import cups_won, kind, not_lost
 
 AJEDRECISTA = Legend("C99_AJEDRECISTA", "El Ajedrecista", (
     assists(25),

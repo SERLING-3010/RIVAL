@@ -13,8 +13,6 @@ ONE_PENALTY = dict(kinds={"PENAL": 1})
 ASSIST_FIVE = dict(assists=5)
 NO_ASSIST = dict(assists=0)
 
-
-
 AJEDRECISTA_CASES: list[Case] = [
     (1, ectx(many(5, **ASSIST_FIVE)), ectx(short(5, dict(assists=4), **ASSIST_FIVE))),
     (2, ectx(cups(4, 4)), ectx(cups(4, 3))),

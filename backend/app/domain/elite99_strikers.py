@@ -1,10 +1,9 @@
 """Familia 99, goleadores: el mago con sombrero y varita, el faraón con su tocado, el rinoceronte y el lobo."""
 
-from app.domain.elite99_forwards import (
-    FORWARD, goal_and_assist, goal_streak, hat_tricks, kind_goals, rated_nine, rivals_scored,
+from app.domain.elite99_helpers import (
+    FORWARD, assists, cup_scorer, goal_and_assist, goal_streak, goals, hat_tricks, kind_goals, leagues,
+    month_titles, rated_nine, rivals_scored, wins,
 )
-from app.domain.elite99_helpers import cup_scorer, leagues, month_titles
-from app.domain.elite99_mids import assists, goals, wins
 from app.domain.legend_counts import sum_where, window_days
 from app.domain.legend_rules import Legend, any_of, best_of, objective, won_final
 from app.domain.prodigy_helpers import cups_won, goal_sum, scored
