@@ -46,7 +46,7 @@
 
 ---
 
-### Tarea 1: Arte generado desde los SVG aprobados
+### Task 1: Arte generado desde los SVG aprobados
 
 **Files:**
 - Create: `mobile/scripts/cards99Art.mjs` (script de Node sin dependencias; lo corre quien regenera)
@@ -162,7 +162,7 @@ git commit -m "Generate the 99 card art from the approved designs"
 
 ---
 
-### Tarea 2: Lienzo quieto de la carta (Skia)
+### Task 2: Lienzo quieto de la carta (Skia)
 
 **Files:**
 - Create: `mobile/src/ui/cards99/textureShader.ts` (SkSL y sus uniformes)
@@ -236,7 +236,7 @@ Expected: PASS (4).
 
 ---
 
-### Tarea 3: Carta 99 completa (lienzo y textos)
+### Task 3: Carta 99 completa (lienzo y textos)
 
 **Files:**
 - Create: `mobile/src/domain/cards99Face.ts` (sigla y tamaño del título, sin React)
@@ -313,7 +313,7 @@ Expected: PASS.
 
 ---
 
-### Tarea 4: Pantalla de prueba para el iPhone y revisión del dueño
+### Task 4: Pantalla de prueba para el iPhone y revisión del dueño
 
 **Files:**
 - Create: `mobile/src/ui/screens/Cards99PreviewScreen.tsx`
@@ -339,7 +339,7 @@ Expected: PASS.
 
 ---
 
-### Tarea 5: Las cartas en la pantalla «Cartas 99» y en la vitrina
+### Task 5: Las cartas en la pantalla «Cartas 99» y en la vitrina
 
 **Files:**
 - Modify: `mobile/src/ui/screens/Cards99Screen.tsx` (pasar a cuadrícula; partir en `src/ui/cards99/Card99Tile.tsx` para seguir bajo 150 líneas)
@@ -386,7 +386,7 @@ test('una vitrina C99 desconocida cae a la carta normal', …);       // ref 'C9
 
 ---
 
-### Tarea 6: Cierre (quitar la pantalla de prueba y documentar)
+### Task 6: Cierre (quitar la pantalla de prueba y documentar)
 
 **Files:**
 - Delete: `mobile/src/ui/screens/Cards99PreviewScreen.tsx`, la ruta `cards99Preview` y el botón. Igual que en el Sprint 45, la pantalla de prueba no queda.
