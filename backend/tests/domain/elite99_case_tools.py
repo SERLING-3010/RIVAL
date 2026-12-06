@@ -23,3 +23,8 @@ def cups(n: int, champions: int) -> list[LegendRecord]:
 
 def contracts(records: list[LegendRecord]) -> list[int]:
     return [r.contract_id for r in records]
+
+
+def rivals(n: int, repeat: bool = False) -> list[LegendRecord]:
+    """`n` partidos con gol, cada uno contra un rival distinto; con `repeat`, el último repite el primer rival."""
+    return [rec(day=i, rival=0 if repeat and i == n - 1 else i) for i in range(n)]
