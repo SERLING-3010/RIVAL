@@ -9,8 +9,8 @@ from app.persistence.models_identity import UserAccount
 from app.persistence.models_manager import MatchAppearance
 from app.persistence.models_matchday import MatchCheckIn
 from app.persistence.models_results import MatchResult
-from app.services import (achievement_queries, attribute_service, feat_card_service, legend_history, legend_service,
-                          prodigy_service, special_card_service)
+from app.services import (achievement_queries, attribute_service, elite99_service, elite99_unlock, feat_card_service,
+                          legend_history, legend_service, prodigy_service, special_card_service)
 from app.services.context import ServiceContext
 from app.services.manager_views import (AttributeView, CardFaceView, FeatCardView, FeatGoalView, PlayerStats,
                                         SpecialCardView)
@@ -41,8 +41,13 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
                                        any(b.code == "CUP_CHAMPION" for b in badges), card_media)
     progress = special_cards.progress(feats)
     karma = None
-    if card_media >= legend_service.LEGEND_MIN_MEDIA:  # bajo 85 no se puede ganar ninguna (y es costoso armarlas)
-        base = legend_history.context(ctx, user_id)  # una sola vez: lo comparten láminas y Prodigios
+    unlocked = elite99_unlock.unlock(ctx, user_id, card_media)  # Cartas 99: abierta una vez, sigue aunque baje
+    legend_ok = card_media >= legend_service.LEGEND_MIN_MEDIA  # bajo 85 no se gana ninguna lámina
+    # Una sola vez y solo si hace falta (es costoso): lo comparten láminas, Prodigios y Cartas 99.
+    base = legend_history.context(ctx, user_id) if legend_ok or unlocked is not None else None
+    if base is not None and unlocked is not None:  # antes de `award`: el valor cuenta las cartas nuevas
+        elite99_service.refresh(ctx, user_id, position, unlocked, base)
+    if base is not None and legend_ok:
         legend_service.refresh(ctx, user_id, card_media, position, base)  # antes: el valor cuenta las láminas
         if card_media >= prodigy_service.PRODIGY_MIN_MEDIA:  # bajo 95 no se puede ganar ningún Prodigio
             page = prodigy_service.refresh(ctx, user_id, card_media, base, with_karma=False)
