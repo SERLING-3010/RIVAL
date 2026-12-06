@@ -78,6 +78,7 @@ def test_card_face_keeps_counting_after_media_drops(ctx, monkeypatch):
     with_media(monkeypatch, 90)
     card_queries.face(ctx, user.id, STATS)  # abre la familia; sin partidos no gana nada
     assert owned(ctx, user.id) & set(elite99.CODES) == set()
+    print("POS", repr(ctx.db.get(UserAccount, user.id).position), elite99_service.winnable(ctx, user.id, ctx.db.get(UserAccount, user.id).position))
     with_media(monkeypatch, 80)
     seen: list[int] = []
     real = legend_history.context
@@ -91,3 +92,25 @@ def test_card_face_keeps_counting_after_media_drops(ctx, monkeypatch):
     card_queries.face(ctx, user.id, STATS)
     assert seen == [user.id]  # bajo 85 igual arma la base, una sola vez
     assert owned(ctx, user.id) & set(elite99.CODES) == codes_of("GK")
+
+
+
+def test_card_face_skips_99_when_nothing_left_to_win(ctx, clock, monkeypatch):
+    user = new_user(ctx, "d@r.test")
+    keeper = new_user(ctx, "k@r.test")
+    ctx.db.get(UserAccount, user.id).position = None  # sin posición no puede ganar ninguna
+    ctx.db.get(UserAccount, keeper.id).position = "Arquero"
+    ctx.db.flush()
+    with_media(monkeypatch, 90)
+    card_queries.face(ctx, user.id, STATS)  # abre la familia de los dos
+    card_queries.face(ctx, keeper.id, STATS)
+    all_done(monkeypatch)
+    elite99_service.refresh(ctx, keeper.id, "Arquero", clock.now(), empty())  # ya tiene las 3 de arquero
+    seen: list[int] = []
+    monkeypatch.setattr(legend_history, "context", lambda ctx, user_id: seen.append(user_id))
+    with_media(monkeypatch, 80)
+    card_queries.face(ctx, user.id, STATS)
+    card_queries.face(ctx, keeper.id, STATS)
+    assert seen == []  # bajo 85 y sin nada que ganar: no se arma el historial
+    assert elite99_service.winnable(ctx, keeper.id, "Delantero")
+    assert not elite99_service.winnable(ctx, keeper.id, "Arquero") and not elite99_service.winnable(ctx, user.id, None)

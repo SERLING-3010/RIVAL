@@ -59,3 +59,10 @@ def refresh(ctx: ServiceContext, user_id: int, position: str | None, unlocked_at
                          for o, g in zip(card.objectives, goals, strict=True)])
              for card, goals in progress]
     return Cards99Page(unlocked_at, cards)
+
+
+def winnable(ctx: ServiceContext, user_id: int, position: str | None) -> bool:
+    """¿Le queda alguna carta de su posición por ganar? Si no, la ficha no necesita calcular la familia."""
+    kind = attribute_rules.kind(position) if position is not None else None
+    have = special_card_service.owned(ctx, [user_id])[user_id]
+    return kind is not None and any(elite99.POSITION[c] == kind and c not in have for c in elite99.CODES)

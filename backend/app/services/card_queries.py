@@ -42,9 +42,10 @@ def face(ctx: ServiceContext, user_id: int, stats: PlayerStats) -> CardFaceView:
     karma = None
     unlocked = elite99_unlock.unlock(ctx, user_id, card_media)  # Cartas 99: abierta una vez, sigue aunque baje
     legend_ok = card_media >= legend_service.LEGEND_MIN_MEDIA  # bajo 85 no se gana ninguna lámina
+    chase = unlocked is not None and elite99_service.winnable(ctx, user_id, position)  # algo por ganar
     # Una sola vez y solo si hace falta (es costoso): lo comparten láminas, Prodigios y Cartas 99.
-    base = legend_history.context(ctx, user_id) if legend_ok or unlocked is not None else None
-    if base is not None and unlocked is not None:  # antes de `award`: el valor cuenta las cartas nuevas
+    base = legend_history.context(ctx, user_id) if legend_ok or chase else None
+    if base is not None and chase:  # antes de `award`: el valor cuenta las cartas nuevas
         elite99_service.refresh(ctx, user_id, position, unlocked, base)
     if base is not None and legend_ok:
         legend_service.refresh(ctx, user_id, card_media, position, base)  # antes: el valor cuenta las láminas
