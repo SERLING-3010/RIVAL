@@ -27,6 +27,7 @@ class CupInfo:
     cup_id: int
     round: int
     final: bool
+    semi: bool
     champion_team_id: int | None
 
 
@@ -58,7 +59,8 @@ def cups(ctx: ServiceContext, contract_ids: list[int]) -> dict[int, CupInfo]:
         return {}
     rows = ctx.db.execute(select(CupMatch, LeagueCup).join(LeagueCup, LeagueCup.id == CupMatch.cup_id)
                           .where(CupMatch.contract_id.in_(contract_ids))).all()
-    return {m.contract_id: CupInfo(cup.id, m.round, m.round == cup.rounds, cup.champion_team_id)
+    return {m.contract_id: CupInfo(cup.id, m.round, m.round == cup.rounds, cup.rounds >= 2 and m.round == cup.rounds - 1,
+                                    cup.champion_team_id)
             for m, cup in rows if m.contract_id is not None}
 
 

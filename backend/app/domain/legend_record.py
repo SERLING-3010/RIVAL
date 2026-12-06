@@ -48,6 +48,10 @@ class LegendRecord:
     half_minutes: int | None  # None en modo libre
     timeline: tuple[GoalEvent, ...] | None  # None si no hay en vivo válido
     half_time: tuple[int, int] | None  # (mío, del rival) al descanso
+    assists: int = 0  # asistencias confirmadas por el rival
+    saves: int = 0  # atajadas confirmadas por el rival
+    penalties_saved: int = 0  # penales atajados confirmados por el rival
+    cup_semi: bool = False  # ronda anterior a la final, en copas de 2 rondas o más
 
 
 def winning_goal(r: LegendRecord) -> GoalEvent | None:

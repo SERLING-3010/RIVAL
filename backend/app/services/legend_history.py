@@ -83,4 +83,5 @@ def _record(ctx: ServiceContext, user_id: int, p: Played, contract: MatchContrac
         cup_id=cup.cup_id if cup else None, cup_round=cup.round if cup else None,
         cup_final=cup.final if cup else False, cup_champion=cup is not None and cup.champion_team_id == p.team_id,
         as_guest=as_guest, my_level_before=my_before, opp_level_before=opp_before, my_level_after=my_after,
-        opp_city_top=city_top, half_minutes=live.half_minutes, timeline=live.events, half_time=live.half_time)
+        opp_city_top=city_top, half_minutes=live.half_minutes, timeline=live.events, half_time=live.half_time,
+        cup_semi=cup.semi if cup else False)
