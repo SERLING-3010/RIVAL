@@ -7,8 +7,8 @@ import { font } from '../theme';
 export function Card99Goals({ goals }: { goals: Goal99[] }) {
   return (
     <View style={styles.list}>
-      {goals.map((g) => (
-        <View key={g.title} style={styles.row}>
+      {goals.map((g, i) => (
+        <View key={`${i}|${g.title}`} style={styles.row}>
           <Text style={[styles.title, g.done && styles.done]}>{`${g.done ? '✓ ' : ''}${g.title}`}</Text>
           <Text style={styles.count}>{`${g.current}/${g.target}`}</Text>
         </View>

@@ -20,5 +20,6 @@ test('groupByPosition arma 3, 4, 5 y 8 cartas por posición', () => {
   const groups = groupByPosition(cards.reverse());
   assert.deepEqual(groups.map((g) => g.cards.length), [3, 4, 5, 8]);
   assert.deepEqual(groups.map((g) => g.label), ['Arqueros', 'Defensas', 'Medios', 'Delanteros']);
+  assert.deepEqual(groups[0]?.cards.map((c) => c.code), ['GK2', 'GK1', 'GK0']); // conserva el orden recibido
   assert.equal(POSITION_LABEL.GK, 'Arqueros');
 });

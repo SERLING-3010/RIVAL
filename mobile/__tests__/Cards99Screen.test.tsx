@@ -30,9 +30,9 @@ const page = (unlocked_at: string | null): Cards99Page => ({
   ],
 });
 
-const show = async (p: Cards99Page, own = true) => {
+const show = async (p: Cards99Page, own = true, media: number | null = 87) => {
   const controller: Loader<Cards99Page> = { state: { kind: 'success', data: p }, handleReload: jest.fn() };
-  return render(<Cards99Screen controller={controller} media={87} own={own} onBack={jest.fn()} />);
+  return render(<Cards99Screen controller={controller} media={media} own={own} onBack={jest.fn()} />);
 };
 
 describe('Cards99Screen', () => {
@@ -60,5 +60,31 @@ describe('Cards99Screen', () => {
     await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
     expect(screen.getAllByText(/^(✓ )?Objetivo La Cabra \d+$/)).toHaveLength(10);
     expect(screen.getAllByText('2/2')).toHaveLength(3);
+  });
+
+  test('en la ficha ajena dice «No es de su posición»', async () => {
+    await show(page('2026-11-20T10:00:00Z'), false);
+    expect(screen.getByText('No es de su posición')).toBeTruthy();
+    expect(screen.queryByText('No es de tu posición')).toBeNull();
+  });
+
+  test('sin la media (cargando) no dice «Tu media»', async () => {
+    await show(page(null), true, null);
+    expect(screen.getByText('Se abren cuando tu media llega a 90.')).toBeTruthy();
+    expect(screen.queryByText(/Tu media/)).toBeNull();
+  });
+
+  test('con apertura las fechas llevan día, mes y año', async () => {
+    await show(page('2026-11-20T10:00:00Z'));
+    expect(screen.getByText('Abiertas desde el 20 nov 2026. Los objetivos cuentan desde ese día.')).toBeTruthy();
+    expect(screen.getByText('Ganada el 1 dic 2026')).toBeTruthy();
+  });
+
+  test('tocar de nuevo una carta abierta la cierra', async () => {
+    await show(page('2026-11-20T10:00:00Z'));
+    await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
+    expect(screen.getByText(/Objetivo La Cabra 4$/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
+    expect(screen.queryByText(/Objetivo La Cabra 4$/)).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Loader } from '../../controllers/useLoader';
 import type { Cards99Page } from '../../domain/cards99Models';
 import { goalsDone, groupByPosition } from '../../domain/cards99Models';
-import { formatLocal } from '../../domain/dateTime';
+import { formatDay } from '../../domain/dateTime';
 import { Card99Goals } from '../components/Card99Goals';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -15,15 +15,15 @@ import { font, MIN_TOUCH } from '../theme';
 
 interface Props {
   controller: Loader<Cards99Page>;
-  media: number; // la media de la ficha
+  media: number | null; // la media de la ficha; null mientras carga o si falla
   own?: boolean;
   onBack: () => void;
 }
 
-const intro = (page: Cards99Page, media: number, own: boolean): string => {
-  if (page.unlocked_at) return `Abiertas desde el ${formatLocal(page.unlocked_at)}. Los objetivos cuentan desde ese día.`;
+const intro = (page: Cards99Page, media: number | null, own: boolean): string => {
+  if (page.unlocked_at) return `Abiertas desde el ${formatDay(page.unlocked_at)}. Los objetivos cuentan desde ese día.`;
   return own
-    ? `Se abren cuando tu media llega a ${page.min_media}. Tu media: ${media}.`
+    ? `Se abren cuando tu media llega a ${page.min_media}.${media === null ? '' : ` Tu media: ${media}.`}`
     : `Se abren cuando llega a media ${page.min_media}.`;
 };
 
@@ -49,8 +49,8 @@ export function Cards99Screen({ controller, media, own = true, onBack }: Props) 
                     >
                       <Text style={styles.title}>{c.title}</Text>
                       <Text style={styles.count}>{`${goalsDone(c)} de ${c.goals.length}`}</Text>
-                      {c.earned_at ? <Text style={styles.note}>{`Ganada el ${formatLocal(c.earned_at)}`}</Text> : null}
-                      {!c.eligible ? <Text style={styles.note}>No es de tu posición</Text> : null}
+                      {c.earned_at ? <Text style={styles.note}>{`Ganada el ${formatDay(c.earned_at)}`}</Text> : null}
+                      {!c.eligible ? <Text style={styles.note}>{own ? 'No es de tu posición' : 'No es de su posición'}</Text> : null}
                     </Pressable>
                     {open === c.code ? <Card99Goals goals={c.goals} /> : null}
                   </View>

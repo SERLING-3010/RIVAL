@@ -8,7 +8,7 @@ import type { MatchCtx } from './MatchFlow';
 
 export function Cards99Route({ token, navigator, userId, user }: MatchCtx & { userId: number }) {
   const card = usePlayerCard(token, userId);
-  const media = card.state.kind === 'success' ? faceFromPlayer(card.state.data).media : 0;
+  const media = card.state.kind === 'success' ? faceFromPlayer(card.state.data).media : null;
   return (
     <Cards99Screen
       controller={useCards99(token, userId)}
