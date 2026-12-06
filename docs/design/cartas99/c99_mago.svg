@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="400" viewBox="0 0 280 400" role="img" aria-label="Carta 99 El Mago">
+<defs><clipPath id="c99mago-shape"><path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z"></path></clipPath>
+<linearGradient id="c99mago-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0726"></stop><stop offset="1" stop-color="#3B1C7A"></stop></linearGradient>
+<linearGradient id="c99mago-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"></stop><stop offset="0.45" stop-color="#D4A73A"></stop><stop offset="0.7" stop-color="#8A6418"></stop><stop offset="1" stop-color="#F7D774"></stop></linearGradient>
+<filter id="c99mago-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="2" seed="56"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.7  0 0 0 0 0.6  0 0 0 0 1  0 0 0 1.6 -0.55"></feColorMatrix></filter>
+<radialGradient id="c99mago-glow" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#FFE27A" stop-opacity="0.32"></stop><stop offset="1" stop-color="#FFE27A" stop-opacity="0"></stop></radialGradient></defs>
+<g clip-path="url(#c99mago-shape)"><rect width="280" height="400" fill="url(#c99mago-bg)"></rect>
+<rect width="280" height="400" filter="url(#c99mago-tex)" opacity="0.55"></rect>
+<rect width="280" height="400" fill="url(#c99mago-glow)"></rect>
+
+<g fill="#FFE27A" opacity=".85"><path d="M64 112 L67 120 L75 121 L69 126 L71 134 L64 129 L57 134 L59 126 L53 121 L61 120 Z"/><circle cx="224" cy="150" r="2.5"/><circle cx="58" cy="190" r="2"/><circle cx="236" cy="210" r="2"/></g>
+<ellipse cx="140" cy="254" rx="96" ry="22" fill="#05030F"/>
+<path d="M74 252 C102 236 118 194 126 148 C132 114 142 86 162 72 C178 62 200 66 208 80 C190 76 178 84 172 100 C162 132 166 196 206 252 Z" fill="#05030F"/>
+<path d="M96 230 C124 240 156 240 184 230 L188 246 C158 256 122 256 92 246 Z" fill="#FFE27A"/>
+<rect x="130" y="230" width="20" height="20" rx="3" fill="#05030F" stroke="#FFE27A" stroke-width="3"/>
+<g fill="#FFE27A"><path d="M140 160 L143 168 L151 169 L145 174 L147 182 L140 177 L133 182 L135 174 L129 169 L137 168 Z"/><circle cx="118" cy="204" r="3"/><circle cx="164" cy="196" r="2.5"/><circle cx="150" cy="120" r="2.5"/></g>
+<path d="M134 110 C140 92 152 80 166 74" fill="none" stroke="#C9A8FF" stroke-width="2.5" opacity=".6"/>
+<path d="M0 300 H280 V400 H0 Z" fill="#05060A" opacity="0.78"></path></g>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="#05060A" stroke-width="9"></path>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="url(#c99mago-gold)" stroke-width="4"></path>
+<text x="34" y="70" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="56" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">93</text>
+<text x="36" y="92" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18" fill="#F7D774" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">DEL</text>
+<circle cx="234" cy="50" r="20" fill="#05060A" stroke="url(#c99mago-gold)" stroke-width="3"></circle>
+<text x="234" y="58" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#F7D774">99</text>
+<text x="140" y="334" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="30" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">EL MAGO</text>
+<text x="140" y="356" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" letter-spacing="2" fill="#F7D774">CARTA 99</text>
+</svg>

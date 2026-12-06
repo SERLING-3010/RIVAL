@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="400" viewBox="0 0 280 400" role="img" aria-label="Carta 99 El Rinoceronte">
+<defs><clipPath id="c99rinoceronte-shape"><path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z"></path></clipPath>
+<linearGradient id="c99rinoceronte-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1E14"></stop><stop offset="1" stop-color="#8A6A4A"></stop></linearGradient>
+<linearGradient id="c99rinoceronte-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"></stop><stop offset="0.45" stop-color="#D4A73A"></stop><stop offset="0.7" stop-color="#8A6418"></stop><stop offset="1" stop-color="#F7D774"></stop></linearGradient>
+<filter id="c99rinoceronte-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="105"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.75  0 0 0 0 0.55  0 0 0 1.6 -0.55"></feColorMatrix></filter>
+<radialGradient id="c99rinoceronte-glow" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#F0D9B5" stop-opacity="0.32"></stop><stop offset="1" stop-color="#F0D9B5" stop-opacity="0"></stop></radialGradient></defs>
+<g clip-path="url(#c99rinoceronte-shape)"><rect width="280" height="400" fill="url(#c99rinoceronte-bg)"></rect>
+<rect width="280" height="400" filter="url(#c99rinoceronte-tex)" opacity="0.55"></rect>
+<rect width="280" height="400" fill="url(#c99rinoceronte-glow)"></rect>
+<g transform="translate(-4 6)">
+<g fill="#F0D9B5" opacity=".2"><circle cx="20" cy="270" r="14"/><circle cx="12" cy="248" r="9"/></g>
+<path d="M50 206 C38 202 28 194 22 182 L17 186 C23 200 33 210 46 216 Z M22 182 L14 172 L16 188 Z" fill="#140E09"/>
+<path d="M48 214 C44 176 74 146 120 138 C160 132 200 142 222 164 L228 210 C220 234 198 248 170 252 L92 256 C64 254 50 238 48 214 Z" fill="#140E09"/>
+<path d="M212 150 C236 152 252 166 260 182 C266 194 270 208 272 220 L262 232 C248 236 232 232 220 226 L206 210 Z" fill="#140E09"/>
+<path d="M250 188 C256 160 258 136 252 108 C266 136 272 172 264 206 Z M232 180 L234 158 L244 184 Z M214 154 L216 132 L228 156 Z" fill="#140E09"/>
+<path d="M196 236 C210 248 220 262 216 282 L200 286 C202 268 194 256 180 248 Z M168 246 C176 262 178 274 174 290 L158 290 C162 276 158 264 150 254 Z" fill="#140E09"/>
+<path d="M80 244 C66 260 50 272 30 286 L22 274 C40 262 54 248 62 232 Z M106 252 C100 268 96 280 94 292 L78 292 C80 278 84 264 90 252 Z" fill="#140E09"/>
+<path d="M182 170 C196 188 198 210 188 230 M84 166 C70 184 68 206 78 228 M116 146 C150 138 186 142 210 156" fill="none" stroke="#3A2A1C" stroke-width="3" stroke-linecap="round"/>
+<path d="M114 144 C148 136 184 140 210 154" fill="none" stroke="#F0D9B5" stroke-width="2" opacity=".6"/>
+<circle cx="240" cy="194" r="3.5" fill="#F0D9B5"/></g>
+<path d="M0 300 H280 V400 H0 Z" fill="#05060A" opacity="0.78"></path></g>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="#05060A" stroke-width="9"></path>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="url(#c99rinoceronte-gold)" stroke-width="4"></path>
+<text x="34" y="70" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="56" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">93</text>
+<text x="36" y="92" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18" fill="#F7D774" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">DEL</text>
+<circle cx="234" cy="50" r="20" fill="#05060A" stroke="url(#c99rinoceronte-gold)" stroke-width="3"></circle>
+<text x="234" y="58" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#F7D774">99</text>
+<text x="140" y="334" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">EL RINOCERONTE</text>
+<text x="140" y="356" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" letter-spacing="2" fill="#F7D774">CARTA 99</text>
+</svg>

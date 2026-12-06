@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="400" viewBox="0 0 280 400" role="img" aria-label="Carta 99 El Francotirador">
+<defs><clipPath id="c99francotirador-shape"><path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z"></path></clipPath>
+<linearGradient id="c99francotirador-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02160A"></stop><stop offset="1" stop-color="#0B4020"></stop></linearGradient>
+<linearGradient id="c99francotirador-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"></stop><stop offset="0.45" stop-color="#D4A73A"></stop><stop offset="0.7" stop-color="#8A6418"></stop><stop offset="1" stop-color="#F7D774"></stop></linearGradient>
+<filter id="c99francotirador-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="119"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 1  0 0 0 0 0.4  0 0 0 1.6 -0.55"></feColorMatrix></filter>
+<radialGradient id="c99francotirador-glow" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#FF3B3B" stop-opacity="0.32"></stop><stop offset="1" stop-color="#FF3B3B" stop-opacity="0"></stop></radialGradient></defs>
+<g clip-path="url(#c99francotirador-shape)"><rect width="280" height="400" fill="url(#c99francotirador-bg)"></rect>
+<rect width="280" height="400" filter="url(#c99francotirador-tex)" opacity="0.55"></rect>
+<rect width="280" height="400" fill="url(#c99francotirador-glow)"></rect>
+
+<path d="M0 0 H280 V400 H0 Z M140 92 A 98 98 0 1 0 140.1 92 Z" fill="#000000" fill-rule="evenodd" opacity=".82"/>
+<circle cx="140" cy="190" r="98" fill="none" stroke="#000000" stroke-width="12"/>
+<circle cx="140" cy="190" r="91" fill="none" stroke="#55FF7A" stroke-width="1.5" opacity=".6"/>
+<path d="M42 190 H118 M162 190 H238 M140 92 V168 M140 212 V288" stroke="#000000" stroke-width="3"/>
+<g fill="#000000"><circle cx="70" cy="190" r="2.5"/><circle cx="94" cy="190" r="2.5"/><circle cx="186" cy="190" r="2.5"/><circle cx="210" cy="190" r="2.5"/><circle cx="140" cy="120" r="2.5"/><circle cx="140" cy="144" r="2.5"/><circle cx="140" cy="236" r="2.5"/><circle cx="140" cy="260" r="2.5"/></g>
+<circle cx="140" cy="190" r="13" fill="none" stroke="#FF3B3B" stroke-width="2.5"/>
+<circle cx="140" cy="190" r="4" fill="#FF3B3B"/>
+<path d="M0 300 H280 V400 H0 Z" fill="#05060A" opacity="0.78"></path></g>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="#05060A" stroke-width="9"></path>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="url(#c99francotirador-gold)" stroke-width="4"></path>
+<text x="34" y="70" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="56" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">92</text>
+<text x="36" y="92" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18" fill="#F7D774" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">MED</text>
+<circle cx="234" cy="50" r="20" fill="#05060A" stroke="url(#c99francotirador-gold)" stroke-width="3"></circle>
+<text x="234" y="58" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#F7D774">99</text>
+<text x="140" y="334" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">EL FRANCOTIRADOR</text>
+<text x="140" y="356" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" letter-spacing="2" fill="#F7D774">CARTA 99</text>
+</svg>
