@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { CARD99_ART } from '../src/ui/cards99/art';
 import { artPaths } from '../src/ui/cards99/artPaths';
-import { Card99Canvas } from '../src/ui/cards99/Card99Canvas';
+import { Card99Canvas, GLOW } from '../src/ui/cards99/Card99Canvas';
 import { TEXTURE_SKSL, textureUniforms } from '../src/ui/cards99/textureShader';
 
 // El objeto real del módulo (no la copia del import de espacio de nombres): ahí miraría el lienzo.
@@ -54,6 +54,13 @@ describe('lienzo quieto de las Cartas 99', () => {
     expect(u.resolution).toEqual([280, 400]);
     expect(u.tint).toEqual([...art.tint, 1]);
     expect(u.seed).toBe(art.seed);
+  });
+
+  test('el brillo es la elipse del SVG (r .55 en objectBoundingBox de 280 × 400)', () => {
+    expect(GLOW.cx).toBeCloseTo(140);
+    expect(GLOW.cy).toBeCloseTo(180);
+    expect(GLOW.rx).toBeCloseTo(154);
+    expect(GLOW.ry).toBeCloseTo(220);
   });
 
   test('sin sombreador se pinta el resto, sin textura', async () => {

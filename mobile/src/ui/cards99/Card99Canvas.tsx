@@ -26,6 +26,9 @@ const PLATE_OPACITY = 0.78;
 const GOLD = ['#FFF1B8', '#D4A73A', '#8A6418', '#F7D774'];
 const GOLD_STOPS = [0, 0.45, 0.7, 1];
 const FRAME_D = cardPath(VIEW_W, VIEW_H);
+// Brillo del SVG: radialGradient cx .5 cy .45 r .55 en objectBoundingBox del rect 280 × 400,
+// o sea una elipse (rx 154, ry 220), no un círculo.
+export const GLOW = { cx: VIEW_W * 0.5, cy: VIEW_H * 0.45, rx: VIEW_W * 0.55, ry: VIEW_H * 0.55 };
 
 // «#RRGGBB» con alfa → «rgba(...)», para los stops del brillo.
 const rgba = (hex: string, alpha: number): string => {
@@ -107,8 +110,10 @@ export function Card99Drawing({ art, width, height, effect }: DrawingProps) {
         <Group transform={scale}>
           <Rect x={0} y={0} width={VIEW_W} height={VIEW_H}>
             <RadialGradient
-              c={vec(VIEW_W * 0.5, VIEW_H * 0.45)}
-              r={VIEW_H * 0.55}
+              c={vec(GLOW.cx, GLOW.cy)}
+              r={GLOW.ry}
+              origin={vec(GLOW.cx, GLOW.cy)}
+              transform={[{ scaleX: GLOW.rx / GLOW.ry }]}
               colors={[rgba(art.glow, GLOW_OPACITY), rgba(art.glow, 0)]}
             />
           </Rect>
