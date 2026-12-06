@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Reemplazado en parte (06/12/2026):** las Tareas 1 a 3 quedan sin efecto por el rediseño (`docs/superpowers/plans/2026-12-06-cartas-99-rediseno.md`). Las Tareas 5 y 6 continúan allí.
+
 **Goal:** Las 20 Cartas 99 aprobadas en el lienzo se ven en la app tal como se aprobaron. Aparecen en la pantalla «Cartas 99» y en la vitrina (`C99`). El dueño las revisa en el iPhone con una pantalla de prueba.
 
 **Architecture:**
