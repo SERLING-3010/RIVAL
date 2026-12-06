@@ -35,6 +35,8 @@ class UserAccount(Base):
     card_name_choice: Mapped[str] = mapped_column(String(10), default="FULL", server_default="FULL")
     # Sprint 36: la carta que muestra: TIER:ORO, FEAT:PEAK o EVENT:12. Sin dato, su mejor carta.
     showcase: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # Cartas 99: la primera vez que su carta llegó a media 90. Se guarda una vez y no se recalcula.
+    elite99_unlocked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 
     roles: Mapped[list["UserRoleRow"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", lazy="selectin"
