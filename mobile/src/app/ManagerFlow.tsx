@@ -77,6 +77,7 @@ export function PlayerCardRoute({ token, navigator, userId, user }: MatchCtx & {
       newExtra={newExtra}
       onLegends={() => navigator.push({ name: 'legends', userId })}
       onProdigies={() => navigator.push({ name: 'prodigies', userId })}
+      onCards99={() => navigator.push({ name: 'cards99', userId })}
     />
   );
 }

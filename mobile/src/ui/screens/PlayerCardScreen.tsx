@@ -36,6 +36,7 @@ interface Props {
   newExtra?: NewExtraController; // Sprint 36: hazañas y eventos recién ganados
   onLegends?: () => void; // láminas de leyenda del jugador
   onProdigies?: () => void; // cartas Prodigio del jugador
+  onCards99?: () => void; // Cartas 99 del jugador
 }
 
 export function PlayerCardScreen({
@@ -49,6 +50,7 @@ export function PlayerCardScreen({
   newExtra,
   onLegends,
   onProdigies,
+  onCards99,
 }: Props) {
   return (
     <Screen title="Ficha del jugador" tone="dark" onBack={onBack}>
@@ -101,6 +103,7 @@ export function PlayerCardScreen({
             <CardProgress card={card.card} />
             {onLegends ? <PrimaryButton label="Láminas de leyenda" onPress={onLegends} /> : null}
             {onProdigies ? <PrimaryButton label="Prodigios" onPress={onProdigies} /> : null}
+            {onCards99 ? <PrimaryButton label="Cartas 99" onPress={onCards99} /> : null}
             <PrimaryButton label="Insignias" onPress={() => onBadges(card.user_id, card.display_name)} />
             <Pressable
               onPress={() => onReport(card.user_id, card.display_name)}
