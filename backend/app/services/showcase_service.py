@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import select
 
-from app.domain import card_rules, feat_cards, legends, prodigies, special_cards
+from app.domain import card_rules, elite99, feat_cards, legends, prodigies, special_cards
 from app.domain.errors import DomainError
 from app.persistence.models_cards import EventCard, FeatCard, SpecialCard
 from app.persistence.models_identity import UserAccount
@@ -17,12 +17,12 @@ from app.services.audit_service import record_event
 from app.services.context import ServiceContext
 from app.services.event_card_service import EventCardView
 
-KINDS = ("TIER", "FEAT", "EVENT", "LEGEND", "PRODIGY")
+KINDS = ("TIER", "FEAT", "EVENT", "LEGEND", "PRODIGY", "C99")
 
 
 @dataclass(frozen=True)
 class ShowcaseView:
-    kind: str  # TIER, FEAT, LEGEND, PRODIGY o EVENT
+    kind: str  # TIER, FEAT, LEGEND, PRODIGY, C99 o EVENT
     ref: str  # código del nivel o de la hazaña, o id de la carta de evento
     event: EventCardView | None = None
     karma: str | None = None  # solo PRODIGY: lado actual del dueño (HEROE o VILLANO), el color de la carta
@@ -41,6 +41,9 @@ def _owns(ctx: ServiceContext, user: UserAccount, kind: str, ref: str) -> EventC
             SpecialCard.user_id == user.id, SpecialCard.code == ref)) is not None
     if kind == "PRODIGY":
         return ref in prodigies.CODES and ctx.db.scalar(select(SpecialCard.id).where(
+            SpecialCard.user_id == user.id, SpecialCard.code == ref)) is not None
+    if kind == "C99":
+        return ref in elite99.CODES and ctx.db.scalar(select(SpecialCard.id).where(
             SpecialCard.user_id == user.id, SpecialCard.code == ref)) is not None
     card = ctx.db.get(EventCard, int(ref)) if ref.isdigit() else None
     return card if card is not None and card.user_id == user.id else False
