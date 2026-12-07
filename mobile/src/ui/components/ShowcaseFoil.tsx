@@ -53,9 +53,10 @@ export function showcaseSkin(showcase: Showcase | null | undefined): Skin | null
   return null;
 }
 
+/** Una Carta 99 conocida en la vitrina: su reverso lleva carboncillo y marco dorado. */
 const C99_INK = '#F2E6C4'; // dorado claro: se lee sobre el carboncillo
 
-const isCard99 = (showcase: Showcase | null | undefined): boolean =>
+export const isCard99 = (showcase: Showcase | null | undefined): boolean =>
   showcase?.kind === 'C99' && lookFor(showcase.ref) !== null;
 
 /** La tinta del reverso: la de la carta que se muestra o la del nivel. */

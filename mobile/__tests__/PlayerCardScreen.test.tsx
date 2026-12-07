@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import { SPECIAL_CODES } from '../src/domain/cardTiers';
 import type { PlayerCard } from '../src/domain/managerModels';
+import { CardBack } from '../src/ui/components/CardBack';
 import { PlayerCardScreen } from '../src/ui/screens/PlayerCardScreen';
 import { team } from './fixtures';
 
@@ -96,5 +99,18 @@ describe('PlayerCardScreen', () => {
     expect(screen.getByLabelText('Velocidad 82, 42 % para SPD 83')).toBeTruthy(); // barra del atributo
     await fireEvent.press(screen.getByText('Insignias'));
     expect(onBadges).toHaveBeenCalledWith(7, 'Andrés Mejía');
+  });
+
+  test('con una Carta 99 en la vitrina, el reverso va apretado y los resultados en el negro de la silueta', async () => {
+    const flat = (st: unknown): ViewStyle & TextStyle => StyleSheet.flatten(st as StyleProp<ViewStyle & TextStyle>) ?? {};
+    await render(<CardBack player={{ ...card, showcase: { kind: 'C99', ref: 'C99_LEON', event: null } }} />);
+    // La «G» del resultado (no la de los hechos): la que va en una caja de resultado de alto fijo.
+    const result = () => screen.getAllByText('G').find((g) => flat(g.parent?.props.style).height !== undefined);
+    const win = result();
+    expect(flat(win?.parent?.props.style).backgroundColor).toBe('#0A0703');
+    expect(flat(win?.props.style).color).toBe('#F2E6C4');
+    expect(flat(screen.getByText('ÚLTIMOS PARTIDOS').props.style).fontSize).toBe(8);
+    await render(<CardBack player={card} />);
+    expect(flat(result()?.parent?.props.style).backgroundColor).toBe('#2BD46B');
   });
 });

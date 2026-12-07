@@ -172,3 +172,4 @@ Al verlas en el iPhone, el dueño pidió:
 ## Cambio del 06/12 (4): reverso igual al diseño
 
 Cuando la Carta 99 está en la vitrina, su reverso (la ficha completa, y el reverso de la carta chica) lleva el mismo fondo de carboncillo y el mismo marco dorado del frente, sin silueta ni datos de la carta. La letra del reverso es dorada clara (`#F2E6C4`), porque la ficha tiene mucho texto chico y el negro no se leería sobre el carboncillo.
+- Ajuste del dueño: en el reverso de la Carta 99 la ficha va más adentro (margen 30, abajo 84) y con letra más chica, para no salirse del escudo. Se muestran hasta 3 insignias y los resultados de los últimos partidos van en el negro de la silueta con letra dorada clara.
