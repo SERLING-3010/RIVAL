@@ -1,4 +1,6 @@
-// Datos de la Carta 99 en texto de Skia (viewBox 280×400): media, sigla y título, con contorno oscuro.
+// Datos de la Carta 99 en texto de Skia (viewBox 280×400), con la disposición de las demás
+// láminas: media grande arriba a la izquierda, la sigla debajo en el color de la carta y el
+// título centrado abajo, achicado hasta caber dentro del marco. Contorno oscuro para que se lea.
 import { Group, matchFont, Text } from '@shopify/react-native-skia';
 import type { SkFont } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
@@ -10,7 +12,10 @@ import type { Position99 } from '../../domain/cards99Models';
 const FAMILY = Platform.select({ ios: 'Avenir Next Condensed', default: 'sans-serif-condensed' });
 const HALO = '#05060A';
 const WHITE = '#FFFFFF';
-const MAX_TITLE_W = 200;
+const MID = 140;
+// Ancho máximo del título: entre los adornos de las esquinas de abajo (x 50..230).
+const MAX_TITLE_W = 180;
+const TITLE_Y = 322;
 
 type Weight = '800' | '900';
 
@@ -37,11 +42,11 @@ function Outlined({ text, f, x, y, color }: LineProps) {
 
 export function Card99Text({ title, position, media, accent }: Props) {
   const fonts = useMemo(() => {
-    const big = font(30, '900');
-    const abbr = font(14, '800');
+    const big = font(56, '900');
+    const abbr = font(22, '800');
     const lines = card99Lines({ title, position, media });
     const upper = lines[lines.length - 1] ?? '';
-    const size = titleFontSize((s) => font(s, '900')?.measureText(upper).width ?? 0, MAX_TITLE_W);
+    const size = titleFontSize((s) => font(s, '900')?.measureText(upper).width ?? 0, MAX_TITLE_W, 30, 14);
     const name = font(size, '900');
     return big && abbr && name ? { big, abbr, name, lines } : null;
   }, [title, position, media]);
@@ -50,12 +55,12 @@ export function Card99Text({ title, position, media, accent }: Props) {
   const titleLine = lines[lines.length - 1] ?? '';
   const abbrLine = lines[lines.length - 2] ?? '';
   const mediaLine = lines.length > 2 ? lines[0] : undefined;
-  const left = 140 - fonts.name.measureText(titleLine).width / 2;
+  const left = MID - fonts.name.measureText(titleLine).width / 2;
   return (
     <Group>
-      {mediaLine === undefined ? null : <Outlined text={mediaLine} f={fonts.big} x={26} y={52} color={WHITE} />}
-      <Outlined text={abbrLine} f={fonts.abbr} x={28} y={70} color={accent} />
-      <Outlined text={titleLine} f={fonts.name} x={left} y={352} color={WHITE} />
+      {mediaLine === undefined ? null : <Outlined text={mediaLine} f={fonts.big} x={36} y={92} color={WHITE} />}
+      <Outlined text={abbrLine} f={fonts.abbr} x={39} y={118} color={accent} />
+      <Outlined text={titleLine} f={fonts.name} x={left} y={TITLE_Y} color={WHITE} />
     </Group>
   );
 }

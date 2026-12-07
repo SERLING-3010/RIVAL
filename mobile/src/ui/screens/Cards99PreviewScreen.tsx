@@ -1,4 +1,4 @@
-// Pantalla temporal de prueba: la carta elegida en vivo y las 20 quietas debajo.
+// Pantalla temporal de prueba: la carta elegida en grande y las 20 en pequeño debajo.
 // No pide nada al backend. Se quita en la Tarea 5.
 
 import { useState } from 'react';
@@ -53,7 +53,6 @@ export function Cards99PreviewScreen({ onBack }: { onBack: () => void }) {
                 position={look.position}
                 media={SAMPLE_MEDIA[look.position]}
                 width={100}
-                still
               />
             </Pressable>
           ))}

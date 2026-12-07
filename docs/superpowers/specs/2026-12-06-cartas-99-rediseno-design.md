@@ -152,3 +152,13 @@ En la revisión en el iPhone el dueño pidió cambiar la figura: **solo la silue
   - Detrás va un resplandor del color c2 de la carta: la misma silueta teñida y desenfocada.
   - El brillo holográfico se aplica solo sobre la silueta y usa su transparencia en lugar de la luz de la imagen. Sigue con un alfa de 0,35 como máximo.
 - **El Coloso:** su fondo pasa a ser oscuro (c0 `#1E1D1A`, c2 `#E4E1DA`), para que la media y la posición se lean.
+
+## Cambio del 06/12 (2): carta fija con fondo de carboncillo
+
+Al verlas en el iPhone, el dueño pidió:
+
+- **Sin brillo y sin animación.** El brillo hacía parecer que la carta estaba dentro de una vitrina. Se quitan el aura animada, el brillo holográfico, el resplandor alrededor de la silueta, el barrido, el paralaje y el giro 3D. La carta no usa reloj ni sensor.
+- **El marco se queda** como estaba, con el oro congelado (el mismo sombreador, con tiempo e inclinación en cero).
+- **Fondo de carboncillo oscuro y rasposo:** gris carbón apenas teñido con el color profundo de cada carta, manchas de difuminado, trazos diagonales y grano fino. Es un poco más claro detrás de la figura para que la silueta negra se lea.
+- **Texto como las demás láminas:** media grande arriba a la izquierda, la sigla debajo en el color de la carta y el título centrado abajo, achicado hasta caber entre los adornos del marco (ancho máximo 180, de 30 a 14 puntos).
+- La silueta queda un poco más chica (156 × 208, desde x 62, y 74) para no chocar con la media.

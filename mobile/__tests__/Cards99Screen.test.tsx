@@ -112,7 +112,7 @@ describe('Cards99Screen', () => {
 });
 
 describe('Cards99PreviewScreen', () => {
-  test('muestra las 20 cartas quietas con su media de muestra', async () => {
+  test('muestra las 20 cartas con su media de muestra', async () => {
     await render(<Cards99PreviewScreen onBack={jest.fn()} />);
     expect(screen.getAllByLabelText(/^Carta 99 /)).toHaveLength(20);
     expect(screen.getByLabelText('Carta 99 El Lobo, media 93')).toBeTruthy();
@@ -125,9 +125,9 @@ describe('Cards99PreviewScreen', () => {
     expect(screen.getByTestId('cards99-big', { includeHiddenElements: true }).props.accessibilityHint).toBe('El Lobo');
   });
 
-  test('solo una carta llama a useClock', async () => {
+  test('ninguna carta llama a useClock: todas son fijas', async () => {
     mockClock.mockClear();
     await render(<Cards99PreviewScreen onBack={jest.fn()} />);
-    expect(mockClock).toHaveBeenCalledTimes(1);
+    expect(mockClock).not.toHaveBeenCalled();
   });
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Card99, Position99 } from '../src/domain/cards99Models.ts';
-import { card99Lines, POSITION_ABBR, titleFontSize, titleSize } from '../src/domain/cards99Face.ts';
+import { card99Lines, POSITION_ABBR, titleFontSize } from '../src/domain/cards99Face.ts';
 import { CARD99_LOOK } from '../src/ui/cards99/look.ts';
 import { groupByPosition, POSITION_LABEL } from '../src/domain/cards99Models.ts';
 
@@ -26,12 +26,16 @@ test('groupByPosition arma 3, 4, 5 y 8 cartas por posición', () => {
   assert.equal(POSITION_LABEL.GK, 'Arqueros');
 });
 
-test('sigla por posición y tamaño del título según el largo', () => {
+test('sigla por posición', () => {
   assert.deepEqual(POSITION_ABBR, { GK: 'POR', DEF: 'DEF', MID: 'MED', FWD: 'DEL' });
-  assert.equal(titleSize('El León'), 30);
-  assert.equal(titleSize('El Arquitecto'), 26);
-  assert.equal(titleSize('El Francotirador'), 22);
-  assert.equal(titleSize('La Tortuga Guerrera'), 19);
+});
+
+test('con los valores de la carta (30 → 14, ancho 180) todos los títulos caben dentro del marco', () => {
+  for (const look of Object.values(CARD99_LOOK)) {
+    const w = (size: number) => look.title.length * size * 0.55; // letra condensada
+    const size = titleFontSize(w, 180, 30, 14);
+    assert.ok(size >= 14 && w(size) <= 180, look.title);
+  }
 });
 
 test('titleFontSize achica hasta que cabe en 200', () => {
