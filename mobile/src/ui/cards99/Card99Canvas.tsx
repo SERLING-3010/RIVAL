@@ -33,7 +33,6 @@ export function Card99Canvas({ width, code, title, position, media, bare = false
     return {
       outer: Skia.Path.MakeFromSVGString(p.outer),
       inner: Skia.Path.MakeFromSVGString(p.inner),
-      ornaments: Skia.Path.MakeFromSVGString(p.ornaments),
     };
   }, []);
   const img = bare ? undefined : CARD99_IMAGES[code];
@@ -65,11 +64,6 @@ export function Card99Canvas({ width, code, title, position, media, bare = false
               </Path>
             ) : null,
           )}
-          {frame.ornaments ? (
-            <Path path={frame.ornaments} color={look.c2}>
-              {gold}
-            </Path>
-          ) : null}
           {bare ? null : <Card99Text title={title} position={position} media={media} />}
         </Group>
       </Group>

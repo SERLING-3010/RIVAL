@@ -14,7 +14,7 @@ const FAMILY = Platform.select({ ios: 'Avenir Next Condensed', default: 'sans-se
 const INK = '#0A0703'; // el color de la silueta
 const EDGE = 'rgba(255, 255, 255, 0.22)';
 const MID = 140;
-// Ancho máximo del nombre: entre los adornos de las esquinas de abajo (x 50..230).
+// Ancho máximo del nombre: dentro del marco, donde el escudo empieza a cerrarse (x 50..230).
 const MAX_TITLE_W = 180;
 const TITLE_Y = 318;
 

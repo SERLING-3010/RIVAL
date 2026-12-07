@@ -22,18 +22,15 @@ test('el carboncillo solo pide resolución y c0: nada que lo anime', () => {
 
 test('los caminos del marco se interpretan', () => {
   const f = framePaths();
-  for (const d of [f.outer, f.inner, f.ornaments]) expect(Skia.Path.MakeFromSVGString(d)).not.toBeNull();
+  for (const d of [f.outer, f.inner]) expect(Skia.Path.MakeFromSVGString(d)).not.toBeNull();
 });
 
-test('el marco interior queda dentro del exterior y los adornos caben en la carta', () => {
+test('el marco interior queda dentro del exterior y no hay adornos en las esquinas', () => {
   const f = framePaths();
   const outer = Skia.Path.MakeFromSVGString(f.outer)!.computeTightBounds();
   const inner = Skia.Path.MakeFromSVGString(f.inner)!.computeTightBounds();
-  const orn = Skia.Path.MakeFromSVGString(f.ornaments)!.computeTightBounds();
   expect(inner.x).toBeCloseTo(outer.x + 9, 0);
   expect(inner.y).toBeCloseTo(outer.y + 9, 0);
   expect(inner.x + inner.width).toBeCloseTo(outer.x + outer.width - 9, 0);
-  expect(orn.x).toBeGreaterThanOrEqual(0);
-  expect(orn.x + orn.width).toBeLessThanOrEqual(280);
-  expect(orn.y + orn.height).toBeLessThanOrEqual(400);
+  expect(Object.keys(f).sort()).toEqual(['inner', 'outer']);
 });
