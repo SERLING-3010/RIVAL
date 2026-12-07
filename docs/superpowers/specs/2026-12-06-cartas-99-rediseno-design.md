@@ -168,3 +168,7 @@ Al verlas en el iPhone, el dueño pidió:
 - Media, sigla y nombre van en el negro de la silueta (`#0A0703`), con un filo claro tenue para que se lean sobre el carboncillo, y más chicos: media 40, sigla 16 y nombre de 22 a 12 puntos.
 - El nombre va sin artículo («LEÓN», no «EL LEÓN»). La Cabra dice **GOAT** y la Tortuga Guerrera dice **SAMURÁI**. Solo cambia lo que se lee en la carta: el título del catálogo y la etiqueta para el lector de pantalla siguen iguales.
 - Se quita la franja oscura de abajo, que tapaba el nombre negro.
+
+## Cambio del 06/12 (4): reverso igual al diseño
+
+Cuando la Carta 99 está en la vitrina, su reverso (la ficha completa, y el reverso de la carta chica) lleva el mismo fondo de carboncillo y el mismo marco dorado del frente, sin silueta ni datos de la carta. La letra del reverso es dorada clara (`#F2E6C4`), porque la ficha tiene mucho texto chico y el negro no se leería sobre el carboncillo.

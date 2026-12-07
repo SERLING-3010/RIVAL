@@ -1,6 +1,7 @@
 // Lienzo único de una Carta 99, fijo (sin animación): todas las capas en un solo <Canvas> de Skia,
 // en el viewBox 280×400 escalado al ancho pedido y recortado con la silueta. De atrás hacia
-// adelante: fondo de carboncillo → silueta negra → marco dorado → datos.
+// adelante: fondo de carboncillo → silueta negra → marco dorado → datos. `bare` dibuja solo el
+// fondo y el marco: la lámina del reverso.
 import { Canvas, Fill, Group, Image, Path, Shader, Skia, useImage } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
@@ -15,14 +16,14 @@ import { CHARCOAL_SKSL } from './shaders/charcoal';
 import { GOLD_SHEEN_SKSL } from './shaders/goldSheen';
 import type { Position99 } from '../../domain/cards99Models';
 
-type Props = { width: number; code: string; title: string; position: Position99; media: number | null };
+type Props = { width: number; code: string; title: string; position: Position99; media: number | null; bare?: boolean };
 
 const RESOLUTION = [BASE_W, BASE_H];
 const FIG = { x: 62, y: 74, width: 156, height: 208 }; // zona de la silueta (3:4)
 const SHEEN_U = { time: 0, resolution: RESOLUTION, tilt: [0, 0] }; // el oro del marco, congelado
 const INK = '#05060A';
 
-export function Card99Canvas({ width, code, title, position, media }: Props) {
+export function Card99Canvas({ width, code, title, position, media, bare = false }: Props) {
   const look = lookFor(code) ?? { ...DEFAULT_LOOK, title, position };
   const coal = useMemo(() => Skia.RuntimeEffect.Make(CHARCOAL_SKSL), []);
   const sheen = useMemo(() => Skia.RuntimeEffect.Make(GOLD_SHEEN_SKSL), []);
@@ -35,7 +36,7 @@ export function Card99Canvas({ width, code, title, position, media }: Props) {
       ornaments: Skia.Path.MakeFromSVGString(p.ornaments),
     };
   }, []);
-  const img = CARD99_IMAGES[code];
+  const img = bare ? undefined : CARD99_IMAGES[code];
   const art = useImage(img ?? null);
   const coalU = useMemo(() => ({ resolution: RESOLUTION, c0: hexToVec4(look.c0) }), [look.c0]);
   const gold = sheen ? <Shader source={sheen} uniforms={SHEEN_U} /> : null;
@@ -43,8 +44,8 @@ export function Card99Canvas({ width, code, title, position, media }: Props) {
   return (
     <Canvas
       style={{ width, height: scale * BASE_H }}
-      accessibilityLabel={`Carta 99 ${title}${media === null ? '' : `, media ${media}`}`}
-      testID="card99-canvas"
+      accessibilityLabel={bare ? undefined : `Carta 99 ${title}${media === null ? '' : `, media ${media}`}`}
+      testID={bare ? 'card99-back' : 'card99-canvas'}
     >
       <Group transform={[{ scale }]}>
         <Group clip={clip ?? undefined}>
@@ -69,7 +70,7 @@ export function Card99Canvas({ width, code, title, position, media }: Props) {
               {gold}
             </Path>
           ) : null}
-          <Card99Text title={title} position={position} media={media} />
+          {bare ? null : <Card99Text title={title} position={position} media={media} />}
         </Group>
       </Group>
     </Canvas>

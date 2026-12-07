@@ -1,5 +1,6 @@
 // La lámina del reverso según la carta que se muestra (Sprint 36): si el frente es una carta de evento o de
 // hazaña, el reverso lleva su mismo fondo y su tinta, como una carta de verdad. Si no, la lámina del nivel.
+// Una Carta 99 lleva su carboncillo y su marco dorado (Sprint 48), con letra dorada clara.
 
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
@@ -13,6 +14,8 @@ import { featLook } from '../../domain/featLooks';
 import { LEGEND_LOOK } from '../../domain/legendModels';
 import type { LegendCode } from '../../domain/legendModels';
 import type { TierBg, TierFx } from '../../domain/tierFx';
+import { Card99Backdrop } from '../cards99/Card99Backdrop';
+import { lookFor } from '../cards99/look';
 import { CARD_SHAPE, TierFoil } from './TierFoil';
 import { TierBgLayer } from './TierBg';
 
@@ -50,8 +53,14 @@ export function showcaseSkin(showcase: Showcase | null | undefined): Skin | null
   return null;
 }
 
+const C99_INK = '#F2E6C4'; // dorado claro: se lee sobre el carboncillo
+
+const isCard99 = (showcase: Showcase | null | undefined): boolean =>
+  showcase?.kind === 'C99' && lookFor(showcase.ref) !== null;
+
 /** La tinta del reverso: la de la carta que se muestra o la del nivel. */
 export function showcaseInk(showcase: Showcase | null | undefined, tier: CardTier): string {
+  if (isCard99(showcase)) return C99_INK;
   const shown = showcase?.kind === 'TIER' && showcase.ref in TIERS ? (showcase.ref as CardTier) : tier;
   return showcaseSkin(showcase)?.ink ?? TIERS[shown].ink;
 }
@@ -65,6 +74,14 @@ interface Props {
 }
 
 export function ShowcaseFoil({ showcase, tier, frameWidth = 3, style, children }: Props) {
+  if (showcase && isCard99(showcase)) {
+    return (
+      <View style={styles.face}>
+        <Card99Backdrop code={showcase.ref} />
+        <View style={[StyleSheet.absoluteFill, style]}>{children}</View>
+      </View>
+    );
+  }
   const skin = showcaseSkin(showcase);
   if (!skin) {
     const shown = showcase?.kind === 'TIER' && showcase.ref in TIERS ? (showcase.ref as CardTier) : tier;
