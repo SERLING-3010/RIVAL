@@ -24,7 +24,7 @@ const SHEEN_U = { time: 0, resolution: RESOLUTION, tilt: [0, 0] }; // el oro del
 const INK = '#05060A';
 
 export function Card99Canvas({ width, code, title, position, media, bare = false }: Props) {
-  const look = lookFor(code) ?? { ...DEFAULT_LOOK, title, position };
+  const look = lookFor(code) ?? DEFAULT_LOOK;
   const coal = useMemo(() => Skia.RuntimeEffect.Make(CHARCOAL_SKSL), []);
   const sheen = useMemo(() => Skia.RuntimeEffect.Make(GOLD_SHEEN_SKSL), []);
   const clip = useMemo(() => Skia.Path.MakeFromSVGString(cardPath(BASE_W, BASE_H)), []);

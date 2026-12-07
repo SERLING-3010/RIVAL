@@ -3,7 +3,8 @@
 import { expect, test } from '@jest/globals';
 import { Skia } from '@shopify/react-native-skia';
 
-import { framePaths, GOLD_SHEEN_SKSL } from '../src/ui/cards99/frame';
+import { framePaths } from '../src/ui/cards99/frame';
+import { GOLD_SHEEN_SKSL } from '../src/ui/cards99/shaders/goldSheen';
 import { CHARCOAL_SKSL } from '../src/ui/cards99/shaders/charcoal';
 
 const names = (s: string) => {

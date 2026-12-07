@@ -42,6 +42,7 @@ describe('Carta 99', () => {
 
   test('sin ilustración ni datos igual se dibuja', async () => {
     await render(<Card99Card code="C99_NUEVA" title="La Nueva" position="MID" media={null} />);
+    expect(screen.getByLabelText('Carta 99 La Nueva')).toBeTruthy();
     await render(<Card99Card code="C99_GIGANTE" title="El Gigante" position="GK" media={80} />);
     expect(screen.getByLabelText('Carta 99 El Gigante, media 80')).toBeTruthy();
   });

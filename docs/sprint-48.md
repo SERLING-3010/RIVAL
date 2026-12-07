@@ -3,7 +3,7 @@
 - **Fecha:** 06/12/2026
 - **Meta (PO):** que las 20 Cartas 99 se vean en la app con un diseño a la altura de lo difícil que es ganarlas, en su pantalla y en la vitrina.
 - **Diseño:** `docs/superpowers/specs/2026-12-06-cartas-99-rediseno-design.md`, con los cambios que el dueño pidió al revisarlas en el iPhone, anotados al final.
-- **Plan:** `docs/superpowers/plans/2026-12-06-cartas-99-rediseno.md`. Cada tarea pasó por una revisión independiente. La revisión de toda la rama está pendiente.
+- **Plan:** `docs/superpowers/plans/2026-12-06-cartas-99-rediseno.md`. Cada tarea pasó por una revisión independiente. La revisión de toda la rama dio LISTA (0 críticos, 0 importantes) y sus menores se corrigieron en el commit de limpieza.
 - **Estado:** verificado en pruebas y en el iPhone, donde el dueño aprobó cada paso. Solo cambia la app: no hay cambios en el backend ni migraciones.
 
 ## Cómo llegó al diseño final

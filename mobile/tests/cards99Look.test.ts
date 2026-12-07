@@ -9,12 +9,11 @@ test('las 20 cartas tienen datos', () => {
   assert.equal(Object.keys(CARD99_LOOK).length, 20);
   for (const [code, l] of Object.entries(CARD99_LOOK)) {
     assert.match(code, /^C99_[A-Z]+$/);
-    for (const c of [l.c0, l.c1, l.c2]) assert.match(c, /^#[0-9A-F]{6}$/i);
-    assert.ok(['BRASAS', 'POLVO', 'CHISPAS', 'BURBUJAS', 'NIEBLA'].includes(l.motif));
+    for (const c of [l.c0, l.c2]) assert.match(c, /^#[0-9A-F]{6}$/i);
     assert.doesNotMatch(l.title, /99/);
   }
-  assert.deepEqual([CARD99_LOOK.C99_LEON?.title, CARD99_LOOK.C99_LEON?.position, CARD99_LOOK.C99_LEON?.motif],
-    ['El León', 'DEF', 'BRASAS']);
+  assert.deepEqual([CARD99_LOOK.C99_LEON?.title, CARD99_LOOK.C99_LEON?.position],
+    ['El León', 'DEF']);
   assert.equal(lookFor('C99_NUEVA'), null);
 });
 

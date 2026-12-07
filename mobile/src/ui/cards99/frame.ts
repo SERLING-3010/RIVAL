@@ -3,8 +3,6 @@
 // GOLD_SHEEN_SKSL. Sin React: solo caminos SVG.
 import { cardPath } from '../legend/cardPath';
 
-export { GOLD_SHEEN_SKSL } from './shaders/goldSheen';
-
 // Escudo interior: cada lado del de `cardPath` desplazado 9 hacia adentro. Los chaflanes
 // (x - y = 230 en el exterior) bajan 9·√2; la punta y las curvas se recalculan sobre las rectas
 // desplazadas. Calculado a mano y redondeado a centésimas.

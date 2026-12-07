@@ -1,7 +1,6 @@
 // Oro del marco de las Cartas 99: el `sheen` de las Prodigio con oro fijo y sin `ignite`.
-// Metal cepillado en tres tonos de oro; la banda de luz y un leve tornasol se desplazan con la
-// inclinación (la luz «rebota») y un destello lento recorre el borde. Se pinta solo dentro del
-// marco y los adornos.
+// Metal cepillado en tres tonos de oro. En la carta se dibuja congelado (tiempo 0, inclinación 0),
+// así que la banda de luz y el destello no se mueven. Se pinta solo dentro del marco; no hay adornos.
 import { COMMON } from '../../prodigy/shaders/common';
 import { CARD99_UNIFORMS } from './uniforms';
 

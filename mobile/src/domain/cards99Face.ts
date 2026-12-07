@@ -11,7 +11,7 @@ export const POSITION_ABBR: Record<Position99, string> = {
 // Mayor tamaño entero ≤ start cuyo ancho medido cabe en max; nunca baja de min.
 export const titleFontSize = (
   measure: (size: number) => number,
-  max = 200,
+  max = 180,
   start = 22,
   min = 12,
 ): number => {

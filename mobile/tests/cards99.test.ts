@@ -40,10 +40,10 @@ test('con los valores de la carta (22 → 12, ancho 180) todos los nombres caben
   }
 });
 
-test('titleFontSize achica hasta que cabe en 200', () => {
+test('titleFontSize, con sus valores por omisión (ancho 180, 22 → 12), achica hasta que cabe', () => {
   const w = (chars: number) => (size: number) => chars * size * 0.62;
-  assert.equal(titleFontSize(w(7)), 22); // EL LEÓN
-  assert.ok(w(19)(titleFontSize(w(19))) <= 200); // LA TORTUGA GUERRERA
+  assert.equal(titleFontSize(w(7)), 22); // 7 letras ya caben a 22
+  assert.ok(w(19)(titleFontSize(w(19))) <= 180); // 19 letras se achican
   assert.equal(titleFontSize(() => 999), 12); // nunca menos que el mínimo
 });
 
