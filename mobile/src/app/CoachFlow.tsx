@@ -13,7 +13,6 @@ import { CoachCardScreen } from '../ui/screens/CoachCardScreen';
 import { RateCoachScreen } from '../ui/screens/RateCoachScreen';
 import { useLegends } from '../controllers/useLegends';
 import { LegendsRoute } from './LegendsRoute';
-import { Cards99PreviewScreen } from '../ui/screens/Cards99PreviewScreen';
 import { Cards99Route } from './Cards99Route';
 import { useCards99 } from '../controllers/useCards99';
 import { ProdigiesRoute } from './ProdigiesRoute';
@@ -59,7 +58,6 @@ export function coachRoute(route: Route, ctx: MatchCtx) {
   if (route.name === 'legends') return <LegendsRoute {...ctx} userId={route.userId} />;
   if (route.name === 'prodigies') return <ProdigiesRoute {...ctx} userId={route.userId} />;
   if (route.name === 'cards99') return <Cards99Route {...ctx} userId={route.userId} />;
-  if (route.name === 'cards99Preview') return <Cards99PreviewScreen onBack={ctx.navigator.goBack} />;
   return null;
 }
 

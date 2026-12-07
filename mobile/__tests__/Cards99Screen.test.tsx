@@ -4,7 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Loader } from '../src/controllers/useLoader';
 import type { Card99, Cards99Page, Position99 } from '../src/domain/cards99Models';
-import { Cards99PreviewScreen } from '../src/ui/screens/Cards99PreviewScreen';
 import { Cards99Screen } from '../src/ui/screens/Cards99Screen';
 
 const card = (code: string, title: string, position: Position99, over: Partial<Card99> = {}): Card99 => ({
@@ -118,39 +117,5 @@ describe('Cards99Screen', () => {
     expect(screen.getAllByLabelText('Carta 99 La Cabra, media 87')).toHaveLength(1);
     expect(screen.getAllByLabelText('Carta 99 El Muro, media 87')).toHaveLength(2);
     expect(screen.queryByText(/Objetivo La Cabra/)).toBeNull(); // solo una abierta
-  });
-
-  test('con onPreview muestra «Ver las 20 (prueba)» y lo llama al tocar', async () => {
-    const onPreview = jest.fn();
-    const controller: Loader<Cards99Page> = { state: { kind: 'success', data: page(null) }, handleReload: jest.fn() };
-    await render(<Cards99Screen controller={controller} media={87} onBack={jest.fn()} onPreview={onPreview} />);
-    await fireEvent.press(screen.getByText('Ver las 20 (prueba)'));
-    expect(onPreview).toHaveBeenCalledTimes(1);
-  });
-
-  test('sin onPreview no muestra el botón de prueba', async () => {
-    await show(page(null));
-    expect(screen.queryByText('Ver las 20 (prueba)')).toBeNull();
-  });
-});
-
-describe('Cards99PreviewScreen', () => {
-  test('muestra las 20 cartas con su media de muestra', async () => {
-    await render(<Cards99PreviewScreen onBack={jest.fn()} />);
-    expect(screen.getAllByLabelText(/^Carta 99 /)).toHaveLength(20);
-    expect(screen.getByLabelText('Carta 99 El Lobo, media 93')).toBeTruthy();
-  });
-
-  test('al tocar El Lobo la carta grande pasa a ser El Lobo', async () => {
-    await render(<Cards99PreviewScreen onBack={jest.fn()} />);
-    expect(screen.getByTestId('cards99-big', { includeHiddenElements: true }).props.accessibilityHint).not.toBe('El Lobo');
-    await fireEvent.press(screen.getByLabelText('Carta 99 El Lobo, media 93'));
-    expect(screen.getByTestId('cards99-big', { includeHiddenElements: true }).props.accessibilityHint).toBe('El Lobo');
-  });
-
-  test('ninguna carta llama a useClock: todas son fijas', async () => {
-    mockClock.mockClear();
-    await render(<Cards99PreviewScreen onBack={jest.fn()} />);
-    expect(mockClock).not.toHaveBeenCalled();
   });
 });

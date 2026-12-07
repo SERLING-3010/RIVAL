@@ -2,7 +2,7 @@
 // Todas las cartas son láminas quietas; la abierta se ve grande sobre su grupo.
 
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Loader } from '../../controllers/useLoader';
 import type { Cards99Page } from '../../domain/cards99Models';
@@ -13,14 +13,13 @@ import { Card99Tile } from '../cards99/Card99Tile';
 import { Card99Goals } from '../components/Card99Goals';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
-import { font, MIN_TOUCH } from '../theme';
+import { font } from '../theme';
 
 interface Props {
   controller: Loader<Cards99Page>;
   media: number | null; // la media de la ficha; null mientras carga o si falla
   own?: boolean;
   onBack: () => void;
-  onPreview?: () => void; // botón temporal de prueba; solo en desarrollo
 }
 
 const intro = (page: Cards99Page, media: number | null, own: boolean): string => {
@@ -30,7 +29,7 @@ const intro = (page: Cards99Page, media: number | null, own: boolean): string =>
     : `Se abren cuando llega a media ${page.min_media}.`;
 };
 
-export function Cards99Screen({ controller, media, own = true, onBack, onPreview }: Props) {
+export function Cards99Screen({ controller, media, own = true, onBack }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <Screen title="Cartas 99" tone="dark" onBack={onBack}>
@@ -38,11 +37,6 @@ export function Cards99Screen({ controller, media, own = true, onBack, onPreview
         {(page) => (
           <ScrollView contentContainerStyle={styles.list}>
             <Text style={styles.help}>{intro(page, media, own)}</Text>
-            {__DEV__ && onPreview ? (
-              <Pressable onPress={onPreview} accessibilityRole="button" style={styles.head}>
-                <Text style={styles.title}>Ver las 20 (prueba)</Text>
-              </Pressable>
-            ) : null}
             {groupByPosition(page.cards).map((g) => {
               const opened = g.cards.find((c) => c.code === open);
               return (
@@ -81,8 +75,6 @@ const styles = StyleSheet.create({
   help: { color: '#9DB8A8', fontSize: font.small },
   group: { gap: 8 },
   heading: { color: '#EAF5EE', fontSize: font.heading, fontWeight: '700' },
-  head: { minHeight: MIN_TOUCH, justifyContent: 'center', gap: 2 },
-  title: { color: '#EAF5EE', fontSize: font.body, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   big: { alignItems: 'center', gap: 8 },
 });

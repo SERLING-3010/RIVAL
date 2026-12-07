@@ -68,7 +68,6 @@ export type Route =
   | { name: 'legends'; userId: number } // láminas de leyenda
   | { name: 'prodigies'; userId: number } // cartas Prodigio
   | { name: 'cards99'; userId: number } // Cartas 99
-  | { name: 'cards99Preview' } // prueba temporal de las 20 cartas
   | { name: 'chat'; contractId: number }
   | { name: 'checkIn'; contractId: number }
   | { name: 'cup'; leagueId: number; canManage: boolean }

@@ -15,7 +15,6 @@ export function Cards99Route({ token, navigator, userId, user }: MatchCtx & { us
       media={media}
       own={userId === user.id}
       onBack={navigator.goBack}
-      onPreview={() => navigator.push({ name: 'cards99Preview' })}
     />
   );
 }
