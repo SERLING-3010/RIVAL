@@ -5,6 +5,8 @@ const COLOMBIA_OFFSET_MINUTES = -5 * 60;
 const PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/;
 const DAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** "28/11/2026 18:30" → "2026-11-28T18:30:00-05:00", o null si la fecha u hora no existen. */
@@ -31,6 +33,14 @@ export function formatLocal(iso: string): string {
   const local = new Date(instant + COLOMBIA_OFFSET_MINUTES * 60_000);
   const day = DAYS[local.getUTCDay()] ?? '';
   return `${day} ${pad(local.getUTCDate())}/${pad(local.getUTCMonth() + 1)} ${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
+}
+
+/** Fecha ISO → "6 dic 2026" en hora de Colombia. */
+export function formatDay(iso: string): string {
+  const instant = Date.parse(iso);
+  if (Number.isNaN(instant)) return iso;
+  const local = new Date(instant + COLOMBIA_OFFSET_MINUTES * 60_000);
+  return `${local.getUTCDate()} ${MONTHS[local.getUTCMonth()] ?? ''} ${local.getUTCFullYear()}`;
 }
 
 /** Texto dd/mm/aaaa hh:mm para dentro de `days` días a la hora indicada (hora de Colombia). */

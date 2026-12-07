@@ -22,6 +22,21 @@ class UserAccount(Base):
     neighborhood_key: Mapped[str] = mapped_column(String(60))
     position: Mapped[str | None] = mapped_column(String(40), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    # Sprint 27: versión de Términos y Privacidad aceptada y cuándo; fecha de eliminación (anonimizada).
+    terms_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    # Sprint 32: datos de la ficha. Jugador: pie hábil y apodo para la carta. DT: formación y estilo.
+    preferred_foot: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    card_nickname: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    coach_formation: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    coach_style: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    # Sprint 35: qué nombre va en la carta: FULL (nombre completo) o NICKNAME (apodo).
+    card_name_choice: Mapped[str] = mapped_column(String(10), default="FULL", server_default="FULL")
+    # Sprint 36: la carta que muestra: TIER:ORO, FEAT:PEAK o EVENT:12. Sin dato, su mejor carta.
+    showcase: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # Cartas 99: la primera vez que su carta llegó a media 90. Se guarda una vez y no se recalcula.
+    elite99_unlocked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 
     roles: Mapped[list["UserRoleRow"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", lazy="selectin"

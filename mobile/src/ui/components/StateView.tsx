@@ -29,7 +29,7 @@ export function StateView<T>({ state, onRetry, emptyAction, children }: Props<T>
   if (state.kind === 'loading') {
     return (
       <View style={styles.box} accessibilityLabel="Cargando" accessibilityLiveRegion="polite">
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator color={colors.link} />
         <View style={styles.skeleton} />
         <View style={[styles.skeleton, styles.skeletonShort]} />
       </View>

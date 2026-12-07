@@ -1,0 +1,15 @@
+# Proxy HTTPS de RIVAL (Sprint 41). Caddy saca y renueva solo el certificado de Let's Encrypt.
+# RIVAL_DOMAIN y ACME_EMAIL salen del .env (ver .env.example). El dominio debe apuntar ya a este servidor.
+{
+	email {$ACME_EMAIL}
+}
+
+{$RIVAL_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	reverse_proxy api:8000
+}

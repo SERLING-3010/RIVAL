@@ -29,6 +29,7 @@ class MatchRequest(Base):
     place_kind: Mapped[str] = mapped_column(String(20))
     place_note: Mapped[str | None] = mapped_column(String(120), nullable=True)
     message: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    players_per_side: Mapped[int | None] = mapped_column(nullable=True)  # Sprint 35: 5 vs 5, 3 vs 3…
     status: Mapped[str] = mapped_column(String(20), default="OPEN", index=True)
     accepted_offer_id: Mapped[int | None] = mapped_column(nullable=True)
     created_by: Mapped[int] = mapped_column(ForeignKey("user_account.id"))

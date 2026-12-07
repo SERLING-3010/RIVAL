@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: colors.danger },
   toggle: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: space.sm },
-  toggleText: { color: colors.accent, fontSize: font.small },
+  toggleText: { color: colors.link, fontSize: font.small },
   error: { color: colors.danger, fontSize: font.small },
   hint: { color: colors.textMuted, fontSize: font.small },
 });

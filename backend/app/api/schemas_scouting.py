@@ -11,6 +11,8 @@ from app.domain.match_rules import PlaceKind, RefereeMode
 class RivalOut(BaseModel):
     team: TeamSummaryOut
     distance_band: DistanceBand | None
+    level: int | None
+    level_reliable: bool
 
 
 class RivalPageOut(BaseModel):
@@ -72,6 +74,7 @@ class MatchRequestBody(StrictModel):
     place_kind: PlaceKind
     place_note: str | None = Field(default=None, max_length=120)
     message: str | None = Field(default=None, max_length=200)
+    players_per_side: int | None = Field(default=None, ge=2, le=11)  # Sprint 35
 
 
 class OfferBody(StrictModel):
@@ -98,6 +101,7 @@ class MatchRequestOut(BaseModel):
     distance_band: DistanceBand | None
     pending_offers: int
     accepted_offer_id: int | None
+    players_per_side: int | None = None
 
 
 class OfferOut(BaseModel):

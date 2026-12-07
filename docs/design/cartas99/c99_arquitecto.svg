@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="400" viewBox="0 0 280 400" role="img" aria-label="Carta 99 El Arquitecto">
+<defs><clipPath id="c99arquitecto-shape"><path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z"></path></clipPath>
+<linearGradient id="c99arquitecto-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A2A5C"></stop><stop offset="1" stop-color="#1450A3"></stop></linearGradient>
+<linearGradient id="c99arquitecto-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"></stop><stop offset="0.45" stop-color="#D4A73A"></stop><stop offset="0.7" stop-color="#8A6418"></stop><stop offset="1" stop-color="#F7D774"></stop></linearGradient>
+<filter id="c99arquitecto-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="2" seed="98"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.7  0 0 0 0 0.85  0 0 0 0 1  0 0 0 1.6 -0.55"></feColorMatrix></filter>
+<radialGradient id="c99arquitecto-glow" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#7FC4FF" stop-opacity="0.32"></stop><stop offset="1" stop-color="#7FC4FF" stop-opacity="0"></stop></radialGradient></defs>
+<g clip-path="url(#c99arquitecto-shape)"><rect width="280" height="400" fill="url(#c99arquitecto-bg)"></rect>
+<rect width="280" height="400" filter="url(#c99arquitecto-tex)" opacity="0.55"></rect>
+<rect width="280" height="400" fill="url(#c99arquitecto-glow)"></rect>
+
+<g stroke="#FFFFFF" stroke-width="1" opacity=".25"><path d="M46 130 H234 M46 160 H234 M46 190 H234 M46 220 H234 M46 250 H234 M46 280 H234 M70 120 V292 M100 120 V292 M130 120 V292 M160 120 V292 M190 120 V292 M220 120 V292"/></g>
+<path d="M70 262 H120 V214 H178 V262 H214" fill="none" stroke="#7FC4FF" stroke-width="2.5"/>
+<path d="M90 284 A 52 52 0 0 1 190 284" fill="none" stroke="#7FC4FF" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="M134 116 L90 284 L98 286 L144 122 Z M146 116 L190 284 L182 286 L136 122 Z" fill="#EAF3FF"/>
+<rect x="136" y="82" width="8" height="22" rx="3" fill="#EAF3FF"/>
+<circle cx="140" cy="112" r="11" fill="#EAF3FF"/><circle cx="140" cy="112" r="4" fill="#0A2A5C"/>
+<path d="M0 300 H280 V400 H0 Z" fill="#05060A" opacity="0.78"></path></g>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="#05060A" stroke-width="9"></path>
+<path d="M40 10 H240 L270 40 V300 Q270 330 240 345 L140 392 L40 345 Q10 330 10 300 V40 Z" fill="none" stroke="url(#c99arquitecto-gold)" stroke-width="4"></path>
+<text x="34" y="70" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="56" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">92</text>
+<text x="36" y="92" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18" fill="#F7D774" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">MED</text>
+<circle cx="234" cy="50" r="20" fill="#05060A" stroke="url(#c99arquitecto-gold)" stroke-width="3"></circle>
+<text x="234" y="58" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#F7D774">99</text>
+<text x="140" y="334" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="26" fill="#FFFFFF" stroke="#05060A" stroke-width="5" stroke-linejoin="round" paint-order="stroke">EL ARQUITECTO</text>
+<text x="140" y="356" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" letter-spacing="2" fill="#F7D774">CARTA 99</text>
+</svg>

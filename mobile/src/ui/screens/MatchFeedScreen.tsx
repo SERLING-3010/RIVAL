@@ -1,6 +1,7 @@
 import type { FeedController } from '../../controllers/useMatches';
 import { formatLocal } from '../../domain/dateTime';
 import { PLACE_LABEL, REFEREE_LABEL, SCOPE_LABEL, distanceText } from '../../domain/matchLabels';
+import { perSideLabel } from '../../domain/perSide';
 import type { MatchRequest, SearchScope } from '../../domain/matchModels';
 import { Card } from '../components/Card';
 import { ChoiceChips } from '../components/ChoiceChips';
@@ -33,7 +34,7 @@ export function MatchFeedScreen({ controller, isAdmin, onOffer, onMyOffers, onBa
             <Card
               key={request.id}
               title={request.team.name}
-              subtitle={`${request.team.neighborhood} ${distanceText(request.distance_band)} · ${formatLocal(request.window_start)} → ${formatLocal(request.window_end)} · ${REFEREE_LABEL[request.referee_mode]} · ${PLACE_LABEL[request.place_kind]}`}
+              subtitle={`${request.team.neighborhood} ${distanceText(request.distance_band)} · ${formatLocal(request.window_start)} → ${formatLocal(request.window_end)} · ${perSideLabel(request.players_per_side) ?? request.team.modality_code} · ${REFEREE_LABEL[request.referee_mode]} · ${PLACE_LABEL[request.place_kind]}`}
               badge={request.target_team_id ? 'Te retaron' : undefined}
             >
               {isAdmin ? <PrimaryButton label="Hacer oferta" onPress={() => onOffer(request)} /> : null}

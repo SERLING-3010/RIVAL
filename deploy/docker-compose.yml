@@ -1,0 +1,92 @@
+# Despliegue de RIVAL con Docker Compose (Sprint 28). Ver docs/despliegue.md.
+# Uso:  cd deploy && cp .env.example .env  (y llenar los valores)  &&  docker compose --profile https up -d --build
+# La API queda solo en 127.0.0.1:8000. La publica por HTTPS el servicio caddy (perfil «https», Sprint 41),
+# que saca y renueva solo el certificado para RIVAL_DOMAIN. Sin el perfil (como en el CI) no se levanta.
+
+x-backend: &backend
+  build: ../backend
+  image: rival-backend:latest
+  env_file: .env
+  environment:
+    RIVAL_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    RIVAL_AUTO_SCHEMA: "false"  # las tablas las crea Alembic (servicio migrate), no el arranque
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:  # sube las migraciones y termina; los demás esperan a que salga bien
+    <<: *backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  avisos:  # enviador de notificaciones push, cada minuto
+    <<: *backend
+    command: ["python", "-m", "app.tools.push_worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  mantenimiento:  # una vez al día: borra sesiones vencidas y otorga las cartas de evento (Sprint 36)
+    <<: *backend
+    command: ["sh", "-c", "while true; do python -m app.tools.purge_sessions; python -m app.tools.event_cards; sleep 86400; done"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:  # proxy HTTPS (Sprint 41): certificado automático de Let's Encrypt para RIVAL_DOMAIN
+    image: caddy:2
+    profiles: ["https"]
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.28.0.10  # la API solo confía en esta IP para leer la IP real (FORWARDED_ALLOW_IPS)
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          ip_range: 172.28.0.128/25  # las IP automáticas van de .128 en adelante: la .10 queda para caddy
+
+volumes:
+  pgdata:
+  caddy_data:  # certificados: si se borra, Caddy los vuelve a pedir
+  caddy_config:
