@@ -1,5 +1,6 @@
 // Qué cartas puede mostrar el jugador (Sprint 36): su básica actual, sus especiales, sus hazañas y sus eventos.
 
+import type { Card99 } from './cards99Models.ts';
 import { BASE_CODES, TIER_LABEL } from './cardTiers.ts';
 import type { CardTier } from './cardTiers.ts';
 import type { Showcase } from './eventModels.ts';
@@ -22,6 +23,7 @@ export function showcaseOptions(
   legends: Legend[] = [],
   prodigies: Prodigy[] = [],
   karma: KarmaSide = 'HEROE', // color de las vistas previas de los prodigios
+  cards99: Card99[] = [],
 ): ShowcaseOption[] {
   const tier = (code: CardTier): ShowcaseOption => ({
     kind: 'TIER',
@@ -63,7 +65,15 @@ export function showcaseOptions(
       title: d.title,
       showcase: { kind: 'PRODIGY', ref: d.code, event: null, karma },
     }));
-  return [...basic, ...specials, ...feats, ...events, ...legendCards, ...prodigyCards];
+  const c99 = cards99
+    .filter((c) => c.earned_at)
+    .map((c): ShowcaseOption => ({
+      kind: 'C99',
+      ref: c.code,
+      title: c.title,
+      showcase: { kind: 'C99', ref: c.code, event: null },
+    }));
+  return [...basic, ...specials, ...feats, ...events, ...legendCards, ...prodigyCards, ...c99];
 }
 
 export const isShown = (o: ShowcaseOption, current: Showcase | null | undefined): boolean =>

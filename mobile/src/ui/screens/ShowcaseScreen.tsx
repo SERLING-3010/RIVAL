@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Loader } from '../../controllers/useLoader';
 import { toAppError } from '../../domain/appError';
 import { faceFromPlayer } from '../../domain/cardModels';
+import type { Card99 } from '../../domain/cards99Models';
 import type { Legend } from '../../domain/legendModels';
 import type { PlayerCard } from '../../domain/managerModels';
 import type { KarmaSide, Prodigy } from '../../domain/prodigyModels';
@@ -24,11 +25,12 @@ interface Props {
   legends?: Legend[]; // láminas de leyenda ganadas, para poder mostrarlas
   prodigies?: Prodigy[]; // cartas Prodigio ganadas
   karma?: KarmaSide; // color de los prodigios
+  cards99?: Card99[]; // Cartas 99 ganadas
   onChoose: (option: ShowcaseOption | null) => Promise<void>;
   onBack: () => void;
 }
 
-export function ShowcaseScreen({ controller, legends, prodigies, karma, onChoose, onBack }: Props) {
+export function ShowcaseScreen({ controller, legends, prodigies, karma, cards99, onChoose, onBack }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const choose = async (option: ShowcaseOption | null) => {
     try {
@@ -46,7 +48,7 @@ export function ShowcaseScreen({ controller, legends, prodigies, karma, onChoose
         {(player) => (
           <>
             <ScrollView contentContainerStyle={styles.grid}>
-              {showcaseOptions(player, legends, prodigies, karma).map((o) => (
+              {showcaseOptions(player, legends, prodigies, karma, cards99).map((o) => (
                 <Pressable
                   key={`${o.kind}-${o.ref}`}
                   onPress={() => void choose(o)}

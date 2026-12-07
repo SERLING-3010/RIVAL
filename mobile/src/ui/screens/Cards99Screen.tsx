@@ -1,13 +1,15 @@
 // Cartas 99: se abren con media 90; cuatro grupos por posición, «n de 10» y los objetivos al tocar.
-// Sin siluetas todavía (Parte 3).
+// Todas las cartas son láminas quietas; la abierta se ve grande sobre su grupo.
 
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Loader } from '../../controllers/useLoader';
 import type { Cards99Page } from '../../domain/cards99Models';
-import { goalsDone, groupByPosition } from '../../domain/cards99Models';
+import { groupByPosition } from '../../domain/cards99Models';
 import { formatDay } from '../../domain/dateTime';
+import { Card99Card } from '../cards99/Card99Card';
+import { Card99Tile } from '../cards99/Card99Tile';
 import { Card99Goals } from '../components/Card99Goals';
 import { Screen } from '../components/Screen';
 import { StateView } from '../components/StateView';
@@ -41,28 +43,32 @@ export function Cards99Screen({ controller, media, own = true, onBack, onPreview
                 <Text style={styles.title}>Ver las 20 (prueba)</Text>
               </Pressable>
             ) : null}
-            {groupByPosition(page.cards).map((g) => (
-              <View key={g.position} style={styles.group}>
-                <Text style={styles.heading}>{g.label}</Text>
-                {g.cards.map((c) => (
-                  <View key={c.code}>
-                    <Pressable
-                      onPress={() => setOpen(open === c.code ? null : c.code)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${c.title}, ${goalsDone(c)} de ${c.goals.length}`}
-                      accessibilityState={{ expanded: open === c.code }}
-                      style={styles.head}
-                    >
-                      <Text style={styles.title}>{c.title}</Text>
-                      <Text style={styles.count}>{`${goalsDone(c)} de ${c.goals.length}`}</Text>
-                      {c.earned_at ? <Text style={styles.note}>{`Ganada el ${formatDay(c.earned_at)}`}</Text> : null}
-                      {!c.eligible ? <Text style={styles.note}>{own ? 'No es de tu posición' : 'No es de su posición'}</Text> : null}
-                    </Pressable>
-                    {open === c.code ? <Card99Goals goals={c.goals} /> : null}
+            {groupByPosition(page.cards).map((g) => {
+              const opened = g.cards.find((c) => c.code === open);
+              return (
+                <View key={g.position} style={styles.group}>
+                  <Text style={styles.heading}>{g.label}</Text>
+                  {opened ? (
+                    <View style={styles.big}>
+                      <Card99Card code={opened.code} title={opened.title} position={opened.position} media={media} width={280} />
+                      <Card99Goals goals={opened.goals} />
+                    </View>
+                  ) : null}
+                  <View style={styles.grid}>
+                    {g.cards.map((c) => (
+                      <Card99Tile
+                        key={c.code}
+                        card={c}
+                        media={media}
+                        own={own}
+                        open={open === c.code}
+                        onPress={() => setOpen(open === c.code ? null : c.code)}
+                      />
+                    ))}
                   </View>
-                ))}
-              </View>
-            ))}
+                </View>
+              );
+            })}
           </ScrollView>
         )}
       </StateView>
@@ -77,6 +83,6 @@ const styles = StyleSheet.create({
   heading: { color: '#EAF5EE', fontSize: font.heading, fontWeight: '700' },
   head: { minHeight: MIN_TOUCH, justifyContent: 'center', gap: 2 },
   title: { color: '#EAF5EE', fontSize: font.body, fontWeight: '600' },
-  count: { color: '#EAF5EE', fontSize: font.small },
-  note: { color: '#9DB8A8', fontSize: font.small },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  big: { alignItems: 'center', gap: 8 },
 });

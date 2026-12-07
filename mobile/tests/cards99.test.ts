@@ -6,6 +6,8 @@ import type { Card99, Position99 } from '../src/domain/cards99Models.ts';
 import { card99FaceName, card99Lines, POSITION_ABBR, titleFontSize } from '../src/domain/cards99Face.ts';
 import { CARD99_LOOK } from '../src/ui/cards99/look.ts';
 import { groupByPosition, POSITION_LABEL } from '../src/domain/cards99Models.ts';
+import type { PlayerCard } from '../src/domain/managerModels.ts';
+import { showcaseOptions } from '../src/domain/showcaseModels.ts';
 
 const card = (code: string, position: Position99): Card99 => ({
   code,
@@ -63,4 +65,16 @@ test('las líneas de la carta nunca llevan 99 y la media nula no deja línea', (
     const noMedia = card99Lines({ title: look.title, position: look.position, media: null });
     assert.deepEqual(noMedia, [POSITION_ABBR[look.position], card99FaceName(look.title)]);
   }
+});
+
+test('la vitrina ofrece solo las Cartas 99 ganadas', () => {
+  const player = { card: { tier: 'BRONCE', specials: [], feats: [] }, events: [] } as unknown as PlayerCard;
+  const cards = [
+    { ...card('C99_LEON', 'DEF'), title: 'El León', earned_at: '2026-12-01T10:00:00Z' },
+    card('C99_LOBO', 'FWD'),
+  ];
+  const options = showcaseOptions(player, [], [], 'HEROE', cards).filter((o) => o.kind === 'C99');
+  assert.deepEqual(options.map((o) => [o.ref, o.title]), [['C99_LEON', 'El León']]);
+  assert.deepEqual(options[0]?.showcase, { kind: 'C99', ref: 'C99_LEON', event: null });
+  assert.equal(showcaseOptions(player).some((o) => o.kind === 'C99'), false);
 });

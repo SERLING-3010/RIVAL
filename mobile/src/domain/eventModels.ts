@@ -17,7 +17,7 @@ export interface EventCard {
 
 /** La carta que el jugador eligió mostrar; null = su mejor carta. */
 export interface Showcase {
-  kind: 'TIER' | 'FEAT' | 'EVENT' | 'LEGEND' | 'PRODIGY';
+  kind: 'TIER' | 'FEAT' | 'EVENT' | 'LEGEND' | 'PRODIGY' | 'C99';
   ref: string;
   event: EventCard | null;
   karma?: KarmaSide | null; // solo PRODIGY: lado actual del dueño, el color de la carta (sin dato, Héroe)

@@ -97,6 +97,29 @@ describe('Cards99Screen', () => {
     expect(screen.queryByText(/Objetivo La Cabra 4$/)).toBeNull();
   });
 
+  test('cada carta de la cuadrícula está quieta y muestra su estado', async () => {
+    mockClock.mockClear();
+    await show(page('2026-11-20T10:00:00Z'));
+    expect(mockClock).not.toHaveBeenCalled();
+    expect(screen.getAllByLabelText(/^Carta 99 /)).toHaveLength(2);
+    expect(screen.getAllByText('3 de 10')).toHaveLength(2);
+    expect(screen.getByText('No es de tu posición')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
+    expect(mockClock).not.toHaveBeenCalled(); // tampoco con una abierta
+  });
+
+  test('al abrir una carta se muestra una sola grande', async () => {
+    await show(page('2026-11-20T10:00:00Z'));
+    expect(screen.getAllByLabelText('Carta 99 La Cabra, media 87')).toHaveLength(1);
+    await fireEvent.press(screen.getByLabelText('La Cabra, 3 de 10'));
+    expect(screen.getAllByLabelText('Carta 99 La Cabra, media 87')).toHaveLength(2); // la de la cuadrícula y la grande
+    expect(screen.getAllByText(/^(✓ )?Objetivo La Cabra \d+$/)).toHaveLength(10);
+    await fireEvent.press(screen.getByLabelText('El Muro, 3 de 10'));
+    expect(screen.getAllByLabelText('Carta 99 La Cabra, media 87')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Carta 99 El Muro, media 87')).toHaveLength(2);
+    expect(screen.queryByText(/Objetivo La Cabra/)).toBeNull(); // solo una abierta
+  });
+
   test('con onPreview muestra «Ver las 20 (prueba)» y lo llama al tocar', async () => {
     const onPreview = jest.fn();
     const controller: Loader<Cards99Page> = { state: { kind: 'success', data: page(null) }, handleReload: jest.fn() };

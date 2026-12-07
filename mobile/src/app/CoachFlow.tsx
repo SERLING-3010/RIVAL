@@ -15,6 +15,7 @@ import { useLegends } from '../controllers/useLegends';
 import { LegendsRoute } from './LegendsRoute';
 import { Cards99PreviewScreen } from '../ui/screens/Cards99PreviewScreen';
 import { Cards99Route } from './Cards99Route';
+import { useCards99 } from '../controllers/useCards99';
 import { ProdigiesRoute } from './ProdigiesRoute';
 import { useProdigies } from '../controllers/useProdigies';
 import type { Route } from '../controllers/useNavigator';
@@ -65,6 +66,7 @@ export function coachRoute(route: Route, ctx: MatchCtx) {
 function ShowcaseRoute({ token, navigator, user }: MatchCtx) {
   const legends = useLegends(token, user.id);
   const prodigies = useProdigies(token, user.id);
+  const cards99 = useCards99(token, user.id);
   const page = prodigies.state.kind === 'success' ? prodigies.state.data : null;
   return (
     <ShowcaseScreen
@@ -72,6 +74,7 @@ function ShowcaseRoute({ token, navigator, user }: MatchCtx) {
       legends={legends.state.kind === 'success' ? legends.state.data : []}
       prodigies={page?.cards ?? []}
       karma={page?.karma.side}
+      cards99={cards99.state.kind === 'success' ? cards99.state.data.cards : []}
       onChoose={async (option) => {
         await showcaseApi.choose(token, option?.kind ?? null, option?.ref ?? null);
         navigator.goBack(); // la ficha se vuelve a cargar con la carta elegida

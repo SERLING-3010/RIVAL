@@ -11,6 +11,8 @@ import { LEGEND_LOOK } from '../../domain/legendModels';
 import type { LegendCode } from '../../domain/legendModels';
 import { PRODIGY_POWER } from '../../domain/prodigyModels';
 import type { ProdigyCode } from '../../domain/prodigyModels';
+import { Card99Card } from '../cards99/Card99Card';
+import { lookFor } from '../cards99/look';
 import { LegendShowcase } from '../legend/LegendShowcase';
 import { faceProps } from '../prodigy/cardData';
 import { ProdigyCard } from '../prodigy/ProdigyCard';
@@ -87,6 +89,14 @@ export function ShowcaseFront({
           {...faceProps(face)}
           still={still}
         />
+      </Fit>
+    );
+  }
+  const look = showcase?.kind === 'C99' ? lookFor(showcase.ref) : null;
+  if (look) {
+    return (
+      <Fit w={280} h={400}>
+        <Card99Card code={showcase?.ref ?? ''} title={look.title} position={look.position} media={face.media} />
       </Fit>
     );
   }
