@@ -1,7 +1,7 @@
 // Lienzo único de una Carta 99, fijo (sin animación): todas las capas en un solo <Canvas> de Skia,
 // en el viewBox 280×400 escalado al ancho pedido y recortado con la silueta. De atrás hacia
-// adelante: fondo de carboncillo → silueta negra → marco dorado → placa oscura → datos.
-import { Canvas, Fill, Group, Image, LinearGradient, Path, Rect, Shader, Skia, useImage } from '@shopify/react-native-skia';
+// adelante: fondo de carboncillo → silueta negra → marco dorado → datos.
+import { Canvas, Fill, Group, Image, Path, Shader, Skia, useImage } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
 import { cardPath } from '../legend/cardPath';
@@ -21,7 +21,6 @@ const RESOLUTION = [BASE_W, BASE_H];
 const FIG = { x: 62, y: 74, width: 156, height: 208 }; // zona de la silueta (3:4)
 const SHEEN_U = { time: 0, resolution: RESOLUTION, tilt: [0, 0] }; // el oro del marco, congelado
 const INK = '#05060A';
-const PLATE = [`${INK}00`, `${INK}E6`];
 
 export function Card99Canvas({ width, code, title, position, media }: Props) {
   const look = lookFor(code) ?? { ...DEFAULT_LOOK, title, position };
@@ -57,9 +56,6 @@ export function Card99Canvas({ width, code, title, position, media }: Props) {
             <Fill color={INK} />
           )}
           {art ? <Image image={art} {...FIG} fit="contain" /> : null}
-          <Rect x={0} y={290} width={BASE_W} height={BASE_H - 290}>
-            <LinearGradient start={{ x: 0, y: 290 }} end={{ x: 0, y: BASE_H }} colors={PLATE} />
-          </Rect>
           {frame.outer ? <Path path={frame.outer} style="stroke" strokeWidth={12} color={INK} /> : null}
           {[frame.outer, frame.inner].map((p, i) =>
             p ? (
@@ -73,7 +69,7 @@ export function Card99Canvas({ width, code, title, position, media }: Props) {
               {gold}
             </Path>
           ) : null}
-          <Card99Text title={title} position={position} media={media} accent={look.c2} />
+          <Card99Text title={title} position={position} media={media} />
         </Group>
       </Group>
     </Canvas>

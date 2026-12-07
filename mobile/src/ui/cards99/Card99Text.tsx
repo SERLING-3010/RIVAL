@@ -1,6 +1,7 @@
 // Datos de la Carta 99 en texto de Skia (viewBox 280×400), con la disposición de las demás
-// láminas: media grande arriba a la izquierda, la sigla debajo en el color de la carta y el
-// título centrado abajo, achicado hasta caber dentro del marco. Contorno oscuro para que se lea.
+// láminas: media arriba a la izquierda, la sigla debajo y el nombre centrado abajo, achicado hasta
+// caber dentro del marco. Todo en el negro de la silueta, con un filo claro tenue para que se lea
+// sobre el carboncillo.
 import { Group, matchFont, Text } from '@shopify/react-native-skia';
 import type { SkFont } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
@@ -10,12 +11,12 @@ import { card99Lines, titleFontSize } from '../../domain/cards99Face';
 import type { Position99 } from '../../domain/cards99Models';
 
 const FAMILY = Platform.select({ ios: 'Avenir Next Condensed', default: 'sans-serif-condensed' });
-const HALO = '#05060A';
-const WHITE = '#FFFFFF';
+const INK = '#0A0703'; // el color de la silueta
+const EDGE = 'rgba(255, 255, 255, 0.22)';
 const MID = 140;
-// Ancho máximo del título: entre los adornos de las esquinas de abajo (x 50..230).
+// Ancho máximo del nombre: entre los adornos de las esquinas de abajo (x 50..230).
 const MAX_TITLE_W = 180;
-const TITLE_Y = 322;
+const TITLE_Y = 318;
 
 type Weight = '800' | '900';
 
@@ -28,25 +29,25 @@ const font = (size: number, weight: Weight): SkFont | null => {
   }
 };
 
-type Props = { title: string; position: Position99; media: number | null; accent: string };
-type LineProps = { text: string; f: SkFont; x: number; y: number; color: string };
+type Props = { title: string; position: Position99; media: number | null };
+type LineProps = { text: string; f: SkFont; x: number; y: number };
 
-function Outlined({ text, f, x, y, color }: LineProps) {
+function Outlined({ text, f, x, y }: LineProps) {
   return (
     <>
-      <Text x={x} y={y} text={text} font={f} color={HALO} style="stroke" strokeWidth={4} strokeJoin="round" />
-      <Text x={x} y={y} text={text} font={f} color={color} />
+      <Text x={x} y={y} text={text} font={f} color={EDGE} style="stroke" strokeWidth={2} strokeJoin="round" />
+      <Text x={x} y={y} text={text} font={f} color={INK} />
     </>
   );
 }
 
-export function Card99Text({ title, position, media, accent }: Props) {
+export function Card99Text({ title, position, media }: Props) {
   const fonts = useMemo(() => {
-    const big = font(56, '900');
-    const abbr = font(22, '800');
+    const big = font(40, '900');
+    const abbr = font(16, '800');
     const lines = card99Lines({ title, position, media });
     const upper = lines[lines.length - 1] ?? '';
-    const size = titleFontSize((s) => font(s, '900')?.measureText(upper).width ?? 0, MAX_TITLE_W, 30, 14);
+    const size = titleFontSize((s) => font(s, '900')?.measureText(upper).width ?? 0, MAX_TITLE_W, 22, 12);
     const name = font(size, '900');
     return big && abbr && name ? { big, abbr, name, lines } : null;
   }, [title, position, media]);
@@ -58,9 +59,9 @@ export function Card99Text({ title, position, media, accent }: Props) {
   const left = MID - fonts.name.measureText(titleLine).width / 2;
   return (
     <Group>
-      {mediaLine === undefined ? null : <Outlined text={mediaLine} f={fonts.big} x={36} y={92} color={WHITE} />}
-      <Outlined text={abbrLine} f={fonts.abbr} x={39} y={118} color={accent} />
-      <Outlined text={titleLine} f={fonts.name} x={left} y={TITLE_Y} color={WHITE} />
+      {mediaLine === undefined ? null : <Outlined text={mediaLine} f={fonts.big} x={38} y={78} />}
+      <Outlined text={abbrLine} f={fonts.abbr} x={40} y={97} />
+      <Outlined text={titleLine} f={fonts.name} x={left} y={TITLE_Y} />
     </Group>
   );
 }

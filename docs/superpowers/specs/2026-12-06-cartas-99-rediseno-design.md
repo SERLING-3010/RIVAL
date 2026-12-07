@@ -162,3 +162,9 @@ Al verlas en el iPhone, el dueño pidió:
 - **Fondo de carboncillo oscuro y rasposo:** gris carbón apenas teñido con el color profundo de cada carta, manchas de difuminado, trazos diagonales y grano fino. Es un poco más claro detrás de la figura para que la silueta negra se lea.
 - **Texto como las demás láminas:** media grande arriba a la izquierda, la sigla debajo en el color de la carta y el título centrado abajo, achicado hasta caber entre los adornos del marco (ancho máximo 180, de 30 a 14 puntos).
 - La silueta queda un poco más chica (156 × 208, desde x 62, y 74) para no chocar con la media.
+
+## Cambio del 06/12 (3): texto en el negro de la silueta
+
+- Media, sigla y nombre van en el negro de la silueta (`#0A0703`), con un filo claro tenue para que se lean sobre el carboncillo, y más chicos: media 40, sigla 16 y nombre de 22 a 12 puntos.
+- El nombre va sin artículo («LEÓN», no «EL LEÓN»). La Cabra dice **GOAT** y la Tortuga Guerrera dice **SAMURÁI**. Solo cambia lo que se lee en la carta: el título del catálogo y la etiqueta para el lector de pantalla siguen iguales.
+- Se quita la franja oscura de abajo, que tapaba el nombre negro.
